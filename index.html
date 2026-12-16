@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0C0E13">
+<meta name="description" content="CrownFall — chess, tetromino land and go walls in one 7×7 royal duel.">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="크라운폴">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CrownFall">
+<meta property="og:title" content="크라운폴 · CrownFall — 체스 × 블록 타일 × 바둑">
+<meta property="og:description" content="7×7 왕좌 대결. 왕 1칸, 선봉 2칸, 영토 타일로 상대 왕을 가두거나 왕좌에서 2턴 버티면 승리.">
+<meta property="og:url" content="https://cr7nhjjh7d-maker.github.io/crownfall/">
+<meta property="og:image" content="https://cr7nhjjh7d-maker.github.io/crownfall/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="크라운폴 · CrownFall">
+<meta name="twitter:image" content="https://cr7nhjjh7d-maker.github.io/crownfall/og-image.png">
+
+<link rel="stylesheet" href="style.css">
+<title>크라운폴</title>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= 홈 ================= -->
+  <section id="scHome" class="screen">
+    <div class="topbar">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="mk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#F7D27E"/><stop offset="1" stop-color="#C08A2C"/>
+            </linearGradient>
+          </defs>
+          <path d="M6 27h28l2.4-15-7.6 5L20 8l-8.8 9L3.6 12z" fill="url(#mk)"/>
+          <rect x="7" y="29" width="26" height="4.6" rx="2.2" fill="url(#mk)"/>
+          <circle cx="20" cy="19" r="2" fill="#0C0E13" opacity=".35"/>
+        </svg>
+        <span class="bt"><b data-i18n="title"></b></span>
+      </div>
+      <button class="ico" id="btnRules" aria-label="rules">ⓘ</button>
+    </div>
+
+    <p class="tag" data-i18n="tagline"></p>
+
+    <ol class="strip" id="ruleStrip">
+      <li class="rc"><figure data-fig="1"></figure><div class="tx"><b data-i18n="r1"></b><span data-i18n="r1d"></span></div><i class="n">1</i></li>
+      <li class="rc"><figure data-fig="2"></figure><div class="tx"><b data-i18n="r2"></b><span data-i18n="r2d"></span></div><i class="n">2</i></li>
+      <li class="rc"><figure data-fig="3"></figure><div class="tx"><b data-i18n="r3"></b><span data-i18n="r3d"></span></div><i class="n">3</i></li>
+    </ol>
+
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFDE93"/><stop offset=".55" stop-color="#E9B44C"/><stop offset="1" stop-color="#A9803A"/>
+      </linearGradient></defs>
+        <path d="M2.9 17.6 L3.9 7 L6.1 10.6 L8.1 5.6 L10.1 10.6 L12 4.6 L13.9 10.6 L15.9 5.6 L17.9 10.6 L20.1 7 L21.1 17.6 Z" fill="url(#hg)"/>
+        <rect x="2.7" y="18.2" width="18.6" height="3.1" rx="1.5" fill="url(#hg)"/>
+      </svg>
+    </div>
+    <div class="playbox">
+      <div class="seg" id="segDiff" role="group">
+        <button data-d="0" data-i18n="diff0" aria-pressed="false"></button>
+        <button data-d="1" data-i18n="diff1" aria-pressed="true"></button>
+        <button data-d="2" data-i18n="diff2" aria-pressed="false"></button>
+      </div>
+      <div class="seg" id="segMode" role="group">
+        <button data-m="ai" data-i18n="modeAI" aria-pressed="true"></button>
+        <button data-m="2p" data-i18n="mode2P" aria-pressed="false"></button>
+      </div>
+      <button class="cta" id="btnPlay"><span data-i18n="play"></span></button>
+    </div>
+
+    <div class="foot">
+      <div class="seg lang" id="segLang" role="group" aria-label="language">
+        <button data-l="ko" aria-pressed="true">KO</button>
+        <button data-l="en" aria-pressed="false">EN</button>
+        <button data-l="ja" aria-pressed="false">日本語</button>
+        <button data-l="zh" aria-pressed="false">中文</button>
+      </div>
+      <button class="ico" id="btnSound" aria-label="sound">♪</button>
+      <button class="ico" id="btnTheme" aria-label="theme">◐</button>
+    </div>
+    <div class="copyright">© 2026 CrownFall · Original work</div>
+  </section>
+
+  <!-- ================= 게임 ================= -->
+  <section id="scGame" class="screen hide">
+    <header class="hud">
+      <button class="ico" id="btnQuit" aria-label="home">‹</button>
+      <div class="hudmid">
+        <div class="turnline"><i class="dot" id="turnDot"></i><b id="turnTxt"></b><span class="num" id="turnNum"></span></div>
+        <div class="steps"><i id="stMove"></i><i id="stPlace"></i></div>
+      </div>
+      <div class="hudtool">
+        <button class="ico" id="btnHint" aria-label="hint">💡</button>
+        <button class="ico" id="btnUndo" aria-label="undo">↶</button>
+      </div>
+    </header>
+
+    <div class="scorebar">
+      <div class="side p1"><i class="dot" style="width:8px;height:8px;border-radius:50%;background:var(--p1);box-shadow:0 0 8px var(--p1)"></i><b id="sc1">0</b><span data-i18n="terr"></span></div>
+      <div class="thronechip"><b id="thTxt">–</b><span data-i18n="throne"></span></div>
+      <div class="side p2"><span data-i18n="terr"></span><b id="sc2">0</b><i class="dot" style="width:8px;height:8px;border-radius:50%;background:var(--p2);box-shadow:0 0 8px var(--p2)"></i></div>
+    </div>
+
+    <div class="boardwrap"><div id="board" class="board" role="grid"></div></div>
+
+    <div class="dock">
+      <div class="tray" id="tray"></div>
+      <div class="dockbtns">
+        <button class="ico big" id="btnRot" aria-label="rotate">⟳</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+  </section>
+</div>
+
+<!-- ================= 규칙 시트 ================= -->
+<div id="sheetRules" class="sheet hide">
+  <div class="card">
+    <div class="grab"></div>
+    <h2 data-i18n="rulesTitle"></h2>
+    <ul class="rl" id="rulesList"></ul>
+    <div class="seg lang" id="segLang2" role="group"></div>
+    <div style="height:10px"></div>
+    <button class="close" data-i18n="gotit" data-close="sheetRules"></button>
+  </div>
+</div>
+
+<!-- ================= 온보딩 ================= -->
+<div id="sheetObs" class="sheet hide">
+  <div class="card">
+    <div class="grab"></div>
+    <h2 data-i18n="onboardTitle"></h2>
+    <div class="obsteps" id="obsSteps"></div>
+    <button class="cta" id="btnObsGo" data-i18n="onboardGo"></button>
+  </div>
+</div>
+
+<!-- ================= 결과 ================= -->
+<div id="sheetEnd" class="sheet hide">
+  <div class="card">
+    <div class="grab"></div>
+    <div class="rmark" id="endMark"></div>
+    <div class="result-title" id="endTitle"></div>
+    <div class="result-why" id="endWhy"></div>
+    <div class="statrow">
+      <div class="stat"><b id="endTurnN">0</b><span data-i18n="statTurn"></span></div>
+      <div class="stat"><b id="endTerr">0:0</b><span data-i18n="statTerr"></span></div>
+      <div class="stat"><b id="endCap">0:0</b><span data-i18n="statCap"></span></div>
+    </div>
+    <div class="btnrow">
+      <button class="cta" id="btnAgain" data-i18n="again"></button>
+      <button class="ghostbtn" id="btnHome" data-i18n="home"></button>
+    </div>
+  </div>
+</div>
+
+<script src="engine-crownfall.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
