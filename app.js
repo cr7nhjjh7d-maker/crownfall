@@ -106,7 +106,7 @@
           else if ((x === 0 && y === 1) || (x === 2 && y === 1) || (x === 1 && y === 0) || (x === 1 && y === 2) ||
                    (x === 0 && y === 0) || (x === 2 && y === 0) || (x === 0 && y === 2) || (x === 2 && y === 2)) fill = 'var(--p2)';
           if (fill === 'var(--p2)') {
-            out.push('<rect x="' + cx(x) + '" y="' + cx(y) + '" width="' + C + '" height="' + C + '" rx="3" fill="var(--p2)" opacity=".55"/>');
+            out.push('<rect x="' + cx(x) + '" y="' + cx(y) + '" width="' + C + '" height="' + C + '" rx="3" fill="var(--p2)" opacity=".42"/>');
             continue;
           }
         }
@@ -134,7 +134,7 @@
       out.push('<path d="M' + (cx(2) + C / 2) + ' ' + (cx(2) + C / 2 - 3.4) + ' a3.4 3.4 0 1 1 -3.2 4.6" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round"/>');
     } else {
       /* 왕좌 위 왕 + 왕관 배지 */
-      out.push('<g transform="translate(' + (cx(1) + 1.8) + ',' + (cx(1) + 1.2) + ') scale(' + (10 / 24) + ')">' +
+      out.push('<g transform="translate(' + (cx(1) + 2.2) + ',' + (cx(1) + 1.6) + ') scale(' + (9 / 24) + ')">' +
         '<path d="M3.4 17.6 L4.6 7.6 L8.6 11.4 L12 4.9 L15.4 11.4 L19.4 7.6 L20.6 17.6 Z" fill="#241a06"/>' +
         '<rect x="3.1" y="18.2" width="17.8" height="3.1" rx="1.5" fill="#241a06"/></g>');
       /* 2턴 표시 핍 */
