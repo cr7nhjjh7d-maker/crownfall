@@ -27,13 +27,27 @@
   var CROWN = 1, VANGUARD = 2;
   var P1 = 0, P2 = 1;
 
-  /* ---------- 타일(폴리오미노) 정의 : 1~3칸 ---------- */
+  /* ---------- 타일(폴리오미노) 정의 : 1~3칸 (+ 카드 전용 2×2 큰 타일) ---------- */
   var TILE_DEFS = {
     M1: { id: 'M1', cells: [[0, 0]] },
     D2: { id: 'D2', cells: [[0, 0], [1, 0]] },
     I3: { id: 'I3', cells: [[0, 0], [1, 0], [2, 0]] },
-    L3: { id: 'L3', cells: [[0, 0], [1, 0], [0, 1]] }
+    L3: { id: 'L3', cells: [[0, 0], [1, 0], [0, 1]] },
+    Q4: { id: 'Q4', cells: [[0, 0], [1, 0], [0, 1], [1, 1]] }   /* 카드 「2×2 큰 타일」 전용 */
   };
+
+  /* ---------- 전술 카드 (카드 전술 모드 전용 · 8종) ----------
+     - 매 턴 손패 3장을 새로 받아 최대 1장 사용
+     - 3턴마다(턴 종료 기준) 보상 카드 3장 중 1장을 덱에 추가 */
+  var CARD_IDS = ['dash', 'shield', 'reroll', 'bigtile', 'vswap', 'shove', 'blast', 'cswap'];
+  var CARD_TARGET = {
+    dash: 'none', shield: 'cell', reroll: 'none', bigtile: 'none',
+    vswap: 'enemy', shove: 'enemy', blast: 'cell', cswap: 'vanguard'
+  };
+  var CARD_WEIGHT = { dash: 3, shield: 3, reroll: 2, bigtile: 3, vswap: 2, shove: 2, blast: 3, cswap: 2 };
+  var CARD_AI_PICK = { dash: 3, shield: 3, reroll: 1, bigtile: 3, vswap: 2, shove: 2, blast: 3, cswap: 2 };
+  var START_DECK = ['dash', 'dash', 'shield', 'shield', 'reroll', 'bigtile'];
+  var DIAG4 = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 
   var ROT_CACHE = {};
   function rotCells(id, rot) {
@@ -80,6 +94,15 @@
   }
 
   /* ---------- 규칙 세트 ---------- */
+  var START_POS = [
+    { p: 0, k: 1, x: 1, y: 3 },   /* 선: 왕 */
+    { p: 0, k: 2, x: 1, y: 1 },   /* 선: 선봉 */
+    { p: 0, k: 2, x: 1, y: 5 },
+    { p: 1, k: 1, x: 5, y: 3 },   /* 후: 왕 */
+    { p: 1, k: 2, x: 5, y: 5 },
+    { p: 1, k: 2, x: 5, y: 1 }
+  ];
+  var BAG_SPEC = [['M1', 4], ['D2', 6], ['L3', 3], ['I3', 1]];   /* 14장: 7×7 보드에 맞춘 타일 경제 */
   var VARIANTS = {
     crownfall: {
       id: 'crownfall',
@@ -88,17 +111,24 @@
       throne: THRONE,
       holdNeed: 2,
       maxRounds: 30,
-      bagSpec: [['M1', 4], ['D2', 6], ['L3', 3], ['I3', 1]],   /* 14장: 7×7 보드에 맞춘 타일 경제 */
+      bagSpec: BAG_SPEC,
       secondBonus: 'mono',        /* 후공 보너스: 첫 턴 타일 1회 추가(1칸) */
       checkRule: true,
-      start: [
-        { p: 0, k: 1, x: 1, y: 3 },   /* 선: 왕 */
-        { p: 0, k: 2, x: 1, y: 1 },   /* 선: 선봉 */
-        { p: 0, k: 2, x: 1, y: 5 },
-        { p: 1, k: 1, x: 5, y: 3 },   /* 후: 왕 */
-        { p: 1, k: 2, x: 5, y: 5 },
-        { p: 1, k: 2, x: 5, y: 1 }
-      ]
+      cards: false,
+      start: START_POS
+    },
+    cards: {
+      id: 'cards',
+      name: 'CrownFall Card Tactics',
+      size: SIZE,
+      throne: THRONE,
+      holdNeed: 2,
+      maxRounds: 30,
+      bagSpec: BAG_SPEC,
+      secondBonus: 'mono',
+      checkRule: true,
+      cards: true,                /* 전술 카드 3장 손패 · 1턴 1장 · 3턴마다 보상 1장 */
+      start: START_POS
     }
   };
 
@@ -119,7 +149,10 @@
       occ: [], kind: [], terr: [],
       thumb: [0, 0], cap: [0, 0], placedCount: [0, 0],
       hands: [[], []], bags: [[], []], bonusTile: [0, 0],
-      moved: false, placed: false, placeCredit: 0, secondBonus: vr.secondBonus, bonusUsed: 0, seq: 0, firstNoPlace: false,
+      moved: false, placed: false, placeCredit: 0, moveCredit: 0, secondBonus: vr.secondBonus, bonusUsed: 0, seq: 0, firstNoPlace: false,
+      cards: !!vr.cards, cardUsed: false, turnsTaken: [0, 0], cardSeq: 0,
+      deck: [[], []], cDiscard: [[], []], cHand: [[], []], rewards: [],
+      autoReward: opts.autoReward ? [!!opts.autoReward[0], !!opts.autoReward[1]] : [false, false],
       winner: -1, reason: '', winBy: -1,
       rng: (opts.seed === undefined ? 20260529 : (opts.seed | 0)) >>> 0,
       hist: []
@@ -141,6 +174,13 @@
       if (vr.secondBonus === 'tile' && p === P2) s.bonusTile[p] = 1;
     });
     ensureHand(s, s.turn);
+    if (s.cards) {
+      [P1, P2].forEach(function (p) {
+        s.deck[p] = (opts.startDeck || START_DECK).slice();
+        shuffle(s, s.deck[p]);
+      });
+      refreshCardHand(s, s.turn);
+    }
     if (opts.firstNoPlace) { s.placed = true; s.hands[P1] = []; s.firstNoPlace = true; }
     return s;
   }
@@ -155,7 +195,13 @@
       hands: [s.hands[0].slice(), s.hands[1].slice()],
       bags: [s.bags[0].slice(), s.bags[1].slice()],
       bonusTile: s.bonusTile.slice(),
-      moved: s.moved, placed: s.placed, placeCredit: s.placeCredit, secondBonus: s.secondBonus, bonusUsed: s.bonusUsed, seq: s.seq,
+      moved: s.moved, placed: s.placed, placeCredit: s.placeCredit, moveCredit: s.moveCredit, secondBonus: s.secondBonus, bonusUsed: s.bonusUsed, seq: s.seq,
+      cards: s.cards, cardUsed: s.cardUsed, turnsTaken: s.turnsTaken.slice(), cardSeq: s.cardSeq,
+      deck: [s.deck[0].slice(), s.deck[1].slice()],
+      cDiscard: [s.cDiscard[0].slice(), s.cDiscard[1].slice()],
+      cHand: [s.cHand[0].slice(), s.cHand[1].slice()],
+      rewards: (s.rewards || []).map(function (r) { return { p: r.p, options: r.options.slice() }; }),
+      autoReward: s.autoReward.slice(),
       winner: s.winner, reason: s.reason, winBy: s.winBy,
       rng: s.rng, hist: []
     };
@@ -363,17 +409,278 @@
     }
 
     while (s.hands[p].length) s.bags[p].unshift(s.hands[p].pop());
+    s.turnsTaken[p] += 1;
     s.turn = other(p);
     s.moved = false;
     s.placed = false;
     s.placeCredit = 0;
+    s.moveCredit = 0;
+    s.cardUsed = false;
     s.seq += 1;
     if (s.turn === P1) s.round += 1;
     if (s.round > s.maxRounds) { s.round = s.maxRounds; finishByTerritory(s); return; }
     if (tilesLeft(s, P1) === 0 && tilesLeft(s, P2) === 0) { finishByTerritory(s); return; }
     ensureHand(s, s.turn);
+    if (s.cards) refreshCardHand(s, s.turn);
     grantSecondBonus(s);
     checkTrap(s, s.turn);
+    if (s.winner < 0 && s.cards) grantReward(s, p);
+  }
+
+  /* ---------- 전술 카드 : 덱 · 손패 · 보상 ---------- */
+  function refreshCardHand(s, p) {
+    var old = s.cHand[p] || [];
+    for (var i = 0; i < old.length; i++) s.cDiscard[p].push(old[i].id);
+    s.cHand[p] = [];
+    drawCards(s, p, 3);
+  }
+  function drawCards(s, p, n) {
+    for (var k = 0; k < n; k++) {
+      if (!s.deck[p].length) {
+        if (!s.cDiscard[p].length) break;
+        s.deck[p] = shuffle(s, s.cDiscard[p]);
+        s.cDiscard[p] = [];
+      }
+      var id = s.deck[p].pop();
+      s.cHand[p].push({ id: id, uid: 'c' + p + '-' + (s.cardSeq++) });
+    }
+  }
+  function rollRewardOptions(s) {
+    var pool = CARD_IDS.slice(), out = [];
+    while (out.length < 3 && pool.length) {
+      var total = 0, i;
+      for (i = 0; i < pool.length; i++) total += CARD_WEIGHT[pool[i]] || 1;
+      var r = nextRand(s) * total, pick = 0;
+      for (i = 0; i < pool.length; i++) {
+        r -= CARD_WEIGHT[pool[i]] || 1;
+        if (r <= 0) { pick = i; break; }
+      }
+      out.push(pool.splice(pick, 1)[0]);
+    }
+    return out;
+  }
+  function aiPickReward(s, p, options) {
+    if (!options || !options.length) return null;
+    var total = 0, i;
+    for (i = 0; i < options.length; i++) total += CARD_AI_PICK[options[i]] || 1;
+    var r = nextRand(s) * total;
+    for (i = 0; i < options.length; i++) {
+      r -= CARD_AI_PICK[options[i]] || 1;
+      if (r <= 0) return options[i];
+    }
+    return options[0];
+  }
+  function grantReward(s, p) {
+    if (s.turnsTaken[p] % 3 !== 0) return;
+    var opts = rollRewardOptions(s);
+    if (s.autoReward[p]) {
+      var pick = aiPickReward(s, p, opts);
+      if (pick) s.deck[p].push(pick);
+    } else {
+      s.rewards.push({ p: p, options: opts });
+    }
+  }
+  function takeReward(s, p, cardId) {
+    var idx = -1, i;
+    for (i = 0; i < s.rewards.length; i++) if (s.rewards[i].p === p) { idx = i; break; }
+    if (idx < 0) return { ok: false, err: 'noreward' };
+    var opts = s.rewards[idx].options;
+    var added = (cardId && opts.indexOf(cardId) >= 0) ? cardId : null;
+    if (added) s.deck[p].push(added);
+    s.rewards.splice(idx, 1);
+    return { ok: true, added: added };
+  }
+
+  /* ---------- 전술 카드 : 합법 수 ---------- */
+  function adjacent4(s, p, cell) {
+    var x = xOf(cell), y = yOf(cell);
+    for (var d = 0; d < 4; d++) {
+      var nx = x + DIRS8[d][0], ny = y + DIRS8[d][1];
+      if (!inBoard(nx, ny)) continue;
+      var n = idx(nx, ny);
+      if (s.terr[n] === p || s.occ[n] === p) return true;
+    }
+    return false;
+  }
+  function swapSafe(s, p, cr, v) {
+    var s2 = clone(s);
+    s2.kind[cr] = VANGUARD; s2.kind[v] = CROWN;
+    s2.occ[cr] = p; s2.occ[v] = p;
+    if (attackedBy(s2, other(p), v)) return false;
+    var ec = findCrown(s2, other(p));
+    if (ec >= 0 && Math.max(Math.abs(xOf(v) - xOf(ec)), Math.abs(yOf(v) - yOf(ec))) <= 1) return false;
+    return true;
+  }
+  function cardActions(s, p, chi) {
+    if (!s.cards || s.winner >= 0) return [];
+    if (p !== s.turn || s.cardUsed) return [];
+    var card = s.cHand[p][chi];
+    if (!card) return [];
+    var id = card.id, out = [], i;
+    if (id === 'bigtile') {
+      out.push({ t: 'card', id: id, chi: chi });
+    } else if (id === 'dash') {
+      /* ⚡ 2칸 질주 : 내 선봉 하나를 2칸 이내(8방향) 빈 칸으로 — 잡기 불가 */
+      var dvs = findVanguards(s, p);
+      for (i = 0; i < dvs.length; i++) {
+        var vx = xOf(dvs[i]), vy = yOf(dvs[i]);
+        for (var ddy = -2; ddy <= 2; ddy++) {
+          for (var ddx = -2; ddx <= 2; ddx++) {
+            if (!ddx && !ddy) continue;
+            var dx2 = vx + ddx, dy2 = vy + ddy;
+            if (!inBoard(dx2, dy2)) continue;
+            var dt = idx(dx2, dy2);
+            if (dt === s.throne || s.occ[dt] !== EMPTY || s.terr[dt] === other(p)) continue;
+            out.push({ t: 'card', id: id, chi: chi, from: dvs[i], cell: dt });
+          }
+        }
+      }
+    } else if (id === 'reroll') {
+      if (s.bags[p].length > 0 && s.hands[p].length > 0) out.push({ t: 'card', id: id, chi: chi });
+    } else if (id === 'shield') {
+      var c = findCrown(s, p);
+      if (c >= 0) {
+        var cx = xOf(c), cy = yOf(c);
+        for (var dy = -1; dy <= 1; dy++) {
+          for (var dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            var tx = cx + dx, ty = cy + dy;
+            if (!inBoard(tx, ty)) continue;
+            var t = idx(tx, ty);
+            if (t === s.throne || s.occ[t] !== EMPTY || s.terr[t] !== EMPTY) continue;
+            out.push({ t: 'card', id: id, chi: chi, cell: t });
+          }
+        }
+      }
+    } else if (id === 'blast') {
+      for (i = 0; i < s.terr.length; i++) {
+        if (s.terr[i] !== other(p)) continue;
+        if (adjacent4(s, p, i)) out.push({ t: 'card', id: id, chi: chi, cell: i });
+      }
+    } else if (id === 'shove') {
+      var evs = findVanguards(s, other(p)), seen = {};
+      for (i = 0; i < evs.length; i++) {
+        var e = evs[i], ex = xOf(e), ey = yOf(e);
+        for (var d = 0; d < 4; d++) {
+          var ddx = DIAG4[d][0], ddy = DIAG4[d][1];
+          var mx = ex - ddx, my = ey - ddy;
+          if (!inBoard(mx, my)) continue;
+          if (s.occ[idx(mx, my)] !== p) continue;      /* 대각으로 맞붙은 내 기물 */
+          var px = ex + ddx, py = ey + ddy;
+          if (!inBoard(px, py)) continue;
+          var dest = idx(px, py);
+          if (dest === s.throne || s.occ[dest] !== EMPTY || s.terr[dest] === p) continue;
+          if (seen[e + ':' + dest]) continue;
+          seen[e + ':' + dest] = 1;
+          out.push({ t: 'card', id: id, chi: chi, cell: e, dest: dest });
+        }
+      }
+    } else if (id === 'vswap') {
+      var mine = findVanguards(s, p), evs2 = findVanguards(s, other(p)), pairs = [];
+      for (i = 0; i < mine.length; i++) {
+        for (var j = 0; j < evs2.length; j++) {
+          var mv = mine[i], ev = evs2[j];
+          if (s.terr[mv] === p || s.terr[ev] === other(p)) continue;  /* 영토 위 선봉은 교환 불가 */
+          pairs.push({ mine: mv, cell: ev, dist: cheb(mv, ev), ord: i * 8 + j });
+        }
+      }
+      pairs.sort(function (a, b) { return a.dist - b.dist || a.ord - b.ord; });
+      for (i = 0; i < pairs.length; i++) out.push({ t: 'card', id: id, chi: chi, cell: pairs[i].cell, mine: pairs[i].mine });
+    } else if (id === 'cswap') {
+      var cr = findCrown(s, p);
+      if (cr >= 0 && cr !== s.throne) {
+        var vgs = findVanguards(s, p);
+        for (i = 0; i < vgs.length; i++) {
+          if (vgs[i] === s.throne) continue;
+          if (swapSafe(s, p, cr, vgs[i])) out.push({ t: 'card', id: id, chi: chi, cell: vgs[i] });
+        }
+      }
+    }
+    return out;
+  }
+  function applyCardEffect(s, p, a) {
+    var id = a.id;
+    if (id === 'dash') {
+      s.occ[a.cell] = p; s.kind[a.cell] = VANGUARD;
+      s.occ[a.from] = EMPTY; s.kind[a.from] = 0;
+    } else if (id === 'bigtile') {
+      s.hands[p].push({ id: 'Q4', uid: 'q4-' + p + '-' + (s.cardSeq++), bonus: 1 });
+      if (s.placed) s.placed = false; else s.placeCredit += 1;
+    } else if (id === 'reroll') {
+      var old = s.hands[p];
+      s.hands[p] = [];
+      for (var i = old.length - 1; i >= 0; i--) s.bags[p].push(old[i]);
+      shuffle(s, s.bags[p]);
+      ensureHand(s, p);
+    } else if (id === 'shield') {
+      s.terr[a.cell] = p;
+      s.placedCount[p] += 1;
+    } else if (id === 'blast') {
+      s.terr[a.cell] = EMPTY;
+    } else if (id === 'shove') {
+      s.occ[a.dest] = s.occ[a.cell]; s.kind[a.dest] = s.kind[a.cell];
+      s.occ[a.cell] = EMPTY; s.kind[a.cell] = 0;
+    } else if (id === 'vswap') {
+      s.occ[a.mine] = other(p); s.kind[a.mine] = VANGUARD;
+      s.occ[a.cell] = p; s.kind[a.cell] = VANGUARD;
+    } else if (id === 'cswap') {
+      var cr = findCrown(s, p);
+      s.occ[a.cell] = p; s.kind[a.cell] = CROWN;
+      s.occ[cr] = p; s.kind[cr] = VANGUARD;
+    }
+    return { ok: true };
+  }
+  function cardLegalMoves(s, p, lv) {
+    /* AI용 : 손패의 모든 카드 × 합법 대상 */
+    var out = [];
+    if (!s.cards || s.cardUsed) return out;
+    for (var chi = 0; chi < s.cHand[p].length; chi++) {
+      var id = s.cHand[p][chi].id;
+      if (id === 'reroll') {
+        out.push({ act: { t: 'card', id: id, chi: chi }, gain: rerollGain(s, p), chi: chi, id: id });
+        continue;
+      }
+      var acts = cardActions(s, p, chi);
+      for (var i = 0; i < acts.length; i++) out.push({ act: acts[i], gain: 0, chi: chi, id: id });
+    }
+    return out;
+  }
+  function rerollGain(s, p) {
+    if (!canPlaceAny(s, p)) return 6;
+    return -1;
+  }
+  function cardGain(s, p, entry, rnd) {
+    var id = entry.id, baseline = evaluate(s, p);
+    if (id === 'reroll') return entry.gain;
+    if (id === 'bigtile') {
+      var s2 = clone(s);
+      applyCardEffect(s2, p, entry.act);
+      s2.cardUsed = true;
+      var canQ = legalPlacements(s2, p).some(function (pl) { return pl.id === 'Q4'; });
+      var canOther = legalPlacements(s2, p).some(function (pl) { return pl.id !== 'Q4'; });
+      return (canQ ? 8 : 3) + (canOther ? 2.5 : 0);
+    }
+    var st = clone(s);
+    var r = applyAction(st, entry.act);
+    if (!r.ok) return -999;
+    var gain = evaluate(st, p) - baseline;
+    if (id === 'blast') gain += 1.2;
+    if (id === 'shield') gain += 1.0;
+    if (id === 'dash') gain += 0.6;
+    if (rnd) gain += rnd() * 0.4;
+    return gain;
+  }
+  function chooseCardAction(s, p, level, rnd) {
+    var entries = cardLegalMoves(s, p, level), best = null;
+    for (var i = 0; i < entries.length; i++) {
+      var g = cardGain(s, p, entries[i], rnd);
+      if (g <= 0) continue;
+      if (!best || g > best.gain) best = { act: entries[i].act, gain: g, id: entries[i].id, chi: entries[i].chi };
+    }
+    if (!best) return null;
+    var th = level === 0 ? 9 : (level === 1 ? 1.0 : 0.2);
+    if (best.gain < th) return null;
+    return best;
   }
 
   /* 후공 보너스: 첫 턴에 타일 한 번 더 */
@@ -400,7 +707,7 @@
       s.occ[act.to] = p;
       s.kind[act.from] = 0;
       s.occ[act.from] = EMPTY;
-      s.moved = true;
+      if (s.moveCredit > 0) s.moveCredit -= 1; else s.moved = true;
       s.seq += 1;
       if (legal.cap) {
         s.cap[p] += 1;
@@ -410,7 +717,7 @@
       if (s.winner < 0) checkTrap(s, p);
     } else if (act.t === 'skip') {
       if (s.moved) return { ok: false, err: 'moved' };
-      s.moved = true; s.seq += 1;
+      s.moved = true; s.moveCredit = 0; s.seq += 1;
       s.hist.push({ t: 'skip', p: p });
     } else if (act.t === 'place') {
       if (s.placed) return { ok: false, err: 'placed' };
@@ -428,8 +735,30 @@
       checkTrap(s, p);
     } else if (act.t === 'skipPlace') {
       if (s.placed) return { ok: false, err: 'placed' };
-      s.placed = true; s.seq += 1;
+      s.placed = true; s.placeCredit = 0; s.seq += 1;
       s.hist.push({ t: 'skipPlace', p: p });
+    } else if (act.t === 'card') {
+      if (!s.cards) return { ok: false, err: 'bad' };
+      if (s.cardUsed) return { ok: false, err: 'cardused' };
+      var cands2 = cardActions(s, p, act.chi);
+      var hit = null;
+      for (var ci = 0; ci < cands2.length; ci++) {
+        var ca = cands2[ci];
+        if (ca.id !== act.id) continue;
+        if ((ca.cell === undefined ? -1 : ca.cell) !== (act.cell === undefined ? -1 : act.cell)) continue;
+        if ((ca.dest === undefined ? -1 : ca.dest) !== (act.dest === undefined ? -1 : act.dest)) continue;
+        if ((ca.mine === undefined ? -1 : ca.mine) !== (act.mine === undefined ? -1 : act.mine)) continue;
+        if ((ca.from === undefined ? -1 : ca.from) !== (act.from === undefined ? -1 : act.from)) continue;
+        hit = ca; break;
+      }
+      if (!hit) return { ok: false, err: 'illegal' };
+      applyCardEffect(s, p, hit);
+      s.cHand[p].splice(act.chi, 1);
+      s.cDiscard[p].push(hit.id);        /* 사용한 카드는 버림더미로 (덱 순환 유지) */
+      s.cardUsed = true;
+      s.seq += 1;
+      s.hist.push({ t: 'card', p: p, id: hit.id, cell: hit.cell === undefined ? -1 : hit.cell, dest: hit.dest === undefined ? -1 : hit.dest });
+      checkTrap(s, p);
     } else {
       return { ok: false, err: 'bad' };
     }
@@ -555,6 +884,10 @@
 
   function chooseTurn(s, level, rnd) {
     var p = s.turn;
+    if (s.cards && !s.cardUsed) {
+      var cb = chooseCardAction(s, p, level, rnd);
+      if (cb) return { move: null, place: null, card: cb.act, cardId: cb.id, reason: ['center'], score: 0 };
+    }
     if (s.moved) {
       /* 이미 이동을 마친 상태: 배치만 고른다 */
       var only = rankPlacements(s, p, 1, rnd);
@@ -651,6 +984,7 @@
   return {
     SIZE: SIZE, THRONE: THRONE, EMPTY: EMPTY, P1: P1, P2: P2, CROWN: CROWN, VANGUARD: VANGUARD,
     TILE_DEFS: TILE_DEFS, VARIANTS: VARIANTS,
+    CARD_IDS: CARD_IDS, CARD_TARGET: CARD_TARGET, START_DECK: START_DECK,
     createGame: createGame, clone: clone,
     idx: idx, inBoard: inBoard, xOf: xOf, yOf: yOf, other: other, cheb: cheb,
     rotCells: rotCells, rotCount: rotCount, cellsOfPlacement: cellsOfPlacement,
@@ -658,6 +992,7 @@
     crownMoves: crownMoves, legalMoves: legalMoves, legalPlacements: legalPlacements,
     attackMap: attackMap, attackedBy: attackedBy, inCheck: inCheck,
     canPlaceAny: canPlaceAny, applyAction: applyAction,
+    cardActions: cardActions, takeReward: takeReward,
     evaluate: evaluate, chooseTurn: chooseTurn, explain: explain,
     territoryCount: territoryCount, tilesLeft: tilesLeft, stateSummary: stateSummary,
     nextRand: nextRand

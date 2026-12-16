@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CrownFall">
 <meta property="og:title" content="크라운폴 · CrownFall — 체스 × 블록 타일 × 바둑">
-<meta property="og:description" content="7×7 왕좌 대결. 왕 1칸, 선봉 2칸, 영토 타일로 상대 왕을 가두거나 왕좌에서 2턴 버티면 승리.">
+<meta property="og:description" content="7×7 왕좌 대결. 왕 1칸, 선봉 2칸, 영토 타일로 상대 왕을 가두거나 왕좌에서 2턴 버티면 승리. 전술 카드 8종 + 3턴마다 덱빌딩 보상!">
 <meta property="og:url" content="https://cr7nhjjh7d-maker.github.io/crownfall/">
 <meta property="og:image" content="https://cr7nhjjh7d-maker.github.io/crownfall/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -66,6 +66,10 @@
       </svg>
     </div>
     <div class="playbox">
+      <div class="seg" id="segVariant" role="group" aria-label="mode">
+        <button data-v="classic" data-i18n="variantClassic" aria-pressed="true"></button>
+        <button data-v="cards" data-i18n="variantCards" aria-pressed="false"></button>
+      </div>
       <div class="seg" id="segDiff" role="group">
         <button data-d="0" data-i18n="diff0" aria-pressed="false"></button>
         <button data-d="1" data-i18n="diff1" aria-pressed="true"></button>
@@ -113,6 +117,8 @@
 
     <div class="boardwrap"><div id="board" class="board" role="grid"></div></div>
 
+    <div class="handbar hide" id="handbar" role="group"></div>
+
     <div class="dock">
       <div class="tray" id="tray"></div>
       <div class="dockbtns">
@@ -130,6 +136,8 @@
     <div class="grab"></div>
     <h2 data-i18n="rulesTitle"></h2>
     <ul class="rl" id="rulesList"></ul>
+    <h3 class="rlh" data-i18n="rulesCardTitle"></h3>
+    <ul class="rl" id="cardRulesList"></ul>
     <div class="seg lang" id="segLang2" role="group"></div>
     <div style="height:10px"></div>
     <button class="close" data-i18n="gotit" data-close="sheetRules"></button>
@@ -143,6 +151,32 @@
     <h2 data-i18n="onboardTitle"></h2>
     <div class="obsteps" id="obsSteps"></div>
     <button class="cta" id="btnObsGo" data-i18n="onboardGo"></button>
+  </div>
+</div>
+
+<!-- ================= 전술 카드 시트 ================= -->
+<div id="sheetCard" class="sheet hide">
+  <div class="card cardsheet">
+    <div class="grab"></div>
+    <div class="cardhero" id="cardHero"></div>
+    <h2 id="cardName"></h2>
+    <p class="carddesc" id="cardDesc"></p>
+    <p class="cardnote" id="cardNote"></p>
+    <div class="btnrow">
+      <button class="cta" id="btnCardPlay" data-i18n="cardUse"></button>
+      <button class="ghostbtn" id="btnCardClose" data-i18n="cardCancel"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 보상 카드 시트 ================= -->
+<div id="sheetReward" class="sheet hide">
+  <div class="card">
+    <div class="grab"></div>
+    <h2 data-i18n="rewardTitle"></h2>
+    <p class="cardsub" data-i18n="rewardSub"></p>
+    <div class="rewlist" id="rewList"></div>
+    <button class="close" id="btnRewardSkip" data-i18n="rewardSkip"></button>
   </div>
 </div>
 

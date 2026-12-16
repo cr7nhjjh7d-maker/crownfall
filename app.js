@@ -25,6 +25,7 @@
     sound: LS('cf.sound') !== '0',
     diff: parseInt(LS('cf.diff') || '1', 10),
     mode: LS('cf.mode') || 'ai',
+    variant: LS('cf.variant') === 'cards' ? 'cards' : 'classic',
     obs: LS('cf.obs') === '1',
     hintDone: LS('cf.hintDone') === '1'
   };
@@ -56,6 +57,7 @@
     else if (kind === 'cap') { tone(180, 0.16, 'square', 0.10); tone(120, 0.2, 'sine', 0.09, 0.05); }
     else if (kind === 'deny') { tone(150, 0.09, 'sawtooth', 0.06); }
     else if (kind === 'tap') { tone(760, 0.04, 'sine', 0.05); }
+    else if (kind === 'card') { tone(660, 0.07, 'triangle', 0.10); tone(880, 0.09, 'triangle', 0.08, 0.05); tone(1040, 0.12, 'sine', 0.07, 0.10); }
     else if (kind === 'win') { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.28, 'triangle', 0.11, i * 0.09); }); }
     else if (kind === 'lose') { [392, 330, 262].forEach(function (f, i) { tone(f, 0.3, 'sine', 0.10, i * 0.11); }); }
   }
@@ -89,9 +91,31 @@
     return p === 0 ? SVG_VANG_A : SVG_VANG_B;
   }
 
+  /* ---- 전술 카드 자체 SVG 아이콘 8종 (외부 에셋 0) ---- */
+  var CARD_SVG = {
+    dash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 L10 12 L4 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 18 L18 12 L12 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="12" r="1.6" fill="currentColor"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 L20 5.8 V12.2 C20 16.9 16.5 20.3 12 21.7 C7.5 20.3 4 16.9 4 12.2 V5.8 Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><rect x="8" y="7.4" width="3.6" height="3.6" rx=".8" fill="currentColor"/><rect x="12.4" y="7.4" width="3.6" height="3.6" rx=".8" fill="currentColor" opacity=".7"/><rect x="8" y="11.8" width="3.6" height="3.6" rx=".8" fill="currentColor" opacity=".7"/><rect x="12.4" y="11.8" width="3.6" height="3.6" rx=".8" fill="currentColor"/></svg>',
+    reroll: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 10.4 A7.2 7.2 0 0 1 18.2 8.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20.2 4.4 L19 9.4 L14.4 8.2 Z" fill="currentColor"/><path d="M18.8 13.6 A7.2 7.2 0 0 1 5.8 15.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.8 19.6 L5 14.6 L9.6 15.8 Z" fill="currentColor"/><rect x="10.2" y="10.2" width="3.6" height="3.6" rx=".9" fill="currentColor" opacity=".85"/></svg>',
+    bigtile: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="8" height="8" rx="2" fill="currentColor"/><rect x="12.5" y="3.5" width="8" height="8" rx="2" fill="currentColor" opacity=".78"/><rect x="3.5" y="12.5" width="8" height="8" rx="2" fill="currentColor" opacity=".78"/><rect x="12.5" y="12.5" width="8" height="8" rx="2" fill="currentColor"/></svg>',
+    vswap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.4 L10.6 7 L7 10.6 L3.4 7 Z" fill="currentColor"/><path d="M17 13.4 L20.6 17 L17 20.6 L13.4 17 Z" fill="currentColor" opacity=".8"/><path d="M12.4 6.2 C15.2 6.2 17.2 7.9 18.1 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19.4 11.8 L15.9 9.8 L19.2 8.4 Z" fill="currentColor"/><path d="M11.6 17.8 C8.8 17.8 6.8 16.1 5.9 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4.6 12.2 L8.1 14.2 L4.8 15.6 Z" fill="currentColor"/></svg>',
+    shove: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20.6 L2.8 16.4 L7 12.2 L11.2 16.4 Z" fill="currentColor" opacity=".78"/><path d="M9.8 16.2 L17.2 8.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M21.4 4.6 L13.4 7 L19 12.6 Z" fill="currentColor"/></svg>',
+    blast: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12 L15.97 13.65 L18.7 18.7 L13.65 15.97 L12 21.5 L10.35 15.97 L5.3 18.7 L8.03 13.65 L2.5 12 L8.03 10.35 L5.3 5.3 L10.35 8.03 L12 2.5 L13.65 8.03 L18.7 5.3 L15.97 10.35 Z" fill="currentColor"/><rect x="9.8" y="9.8" width="4.4" height="4.4" rx="1" fill="var(--bg)" opacity=".62" transform="rotate(45 12 12)"/></svg>',
+    cswap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 11.4 L5.4 4.8 L8.5 7.6 L12 3.4 L15.5 7.6 L18.6 4.8 L19.6 11.4 Z" fill="currentColor"/><rect x="4.2" y="12" width="15.6" height="2.4" rx="1.2" fill="currentColor"/><path d="M5.6 18.2 C8.4 21 15.6 21 18.4 18.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.6 14.8 L20.4 19.6 L15.6 19.5 Z" fill="currentColor" opacity=".85"/></svg>'
+  };
+  function cardIcon(id) { return CARD_SVG[id] || ''; }
+
   /* ---- 규칙 도식(4×4 미니 보드) : 그림만으로 룰 3컷 ---- */
   function miniFig(kind) {
     kind = parseInt(kind, 10) || 1;
+    if (kind === 4) {
+      /* 카드 전술 : 카드 3장 손패(가운데 1장 사용) */
+      return '<svg viewBox="0 0 62 62" aria-hidden="true">' +
+        '<rect x="8" y="15" width="19" height="28" rx="4" fill="var(--panel2)" stroke="var(--line)" stroke-width="1.4" transform="rotate(-14 17.5 29)"/>' +
+        '<rect x="35" y="15" width="19" height="28" rx="4" fill="var(--panel2)" stroke="var(--line)" stroke-width="1.4" transform="rotate(14 44.5 29)"/>' +
+        '<rect x="21.5" y="16" width="19" height="29" rx="4" fill="var(--panel2)" stroke="var(--gold)" stroke-width="1.9"/>' +
+        '<path d="M32.8 20.6 L26.4 30 H31.6 L29.4 40.4 L37.2 29.4 H31.8 Z" fill="var(--gold)"/>' +
+        '</svg>';
+    }
     var N = 4, C = 13, G = 1.7, PAD = 2;
     var W = N * C + (N - 1) * G + PAD * 2;
     var out = ['<svg viewBox="0 0 ' + W + ' ' + W + '" aria-hidden="true">'];
@@ -150,8 +174,8 @@
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
 
   var UI = {
-    game: null, sel: { piece: -1, tile: -1, rot: 0 }, busy: false,
-    undo: [], hint: null, cells: [], lastMove: null, pop: -1, flash: []
+    game: null, sel: { piece: -1, tile: -1, rot: 0, card: -1 }, busy: false,
+    undo: [], hint: null, cells: [], lastMove: null, pop: -1, flash: [], rewardP: -1, endG: null
   };
 
   /* ---------------- i18n ---------------- */
@@ -169,6 +193,7 @@
     $('btnQuit').setAttribute('aria-label', T('home'));
     $('btnTheme').setAttribute('aria-label', CFG.theme === 'dark' ? T('light') : T('dark'));
     $('board').setAttribute('aria-label', T('a11yBoard'));
+    $('handbar').setAttribute('aria-label', T('cardHandLbl'));
     /* 언어 세그먼트 */
     [[$('segLang'), 0], [$('segLang2'), 1]].forEach(function (pair) {
       var box = pair[0]; if (!box) return;
@@ -193,9 +218,13 @@
     /* 규칙 목록 */
     var rl = $('rulesList'); rl.innerHTML = '';
     (T('rulesBody') || []).forEach(function (line) { rl.appendChild(el('li', '', line)); });
+    var crl = $('cardRulesList'); crl.innerHTML = '';
+    (T('rulesCard') || []).forEach(function (line) { crl.appendChild(el('li', '', line)); });
     /* 온보딩 스텝 */
     var obs = $('obsSteps'); obs.innerHTML = '';
-    [['1', 'onboard1'], ['2', 'onboard2'], ['3', 'onboard3']].forEach(function (p) {
+    var steps = [['1', 'onboard1'], ['2', 'onboard2'], ['3', 'onboard3']];
+    if (CFG.variant === 'cards') steps.push(['4', 'onboardCard']);
+    steps.forEach(function (p) {
       var row = el('div', 'obstep');
       var fg = el('figure'); fg.innerHTML = miniFig(p[0]);
       row.appendChild(fg);
@@ -203,6 +232,7 @@
       obs.appendChild(row);
     });
     render();
+    if (UI.endG) renderEnd(UI.endG);
   }
   function setLang(l) {
     CFG.lang = l; LS('cf.lang', l);
@@ -244,9 +274,99 @@
   function render() {
     var g = UI.game;
     buildHeader(g);
-    if (!g) { buildBoard(); renderTray(null); return; }
+    if (!g) { buildBoard(); renderTray(null); renderHand(null); return; }
     drawBoard(g);
     renderTray(g);
+    renderHand(g);
+  }
+
+  /* ---------------- 전술 카드 손패 바 ---------------- */
+  function renderHand(g) {
+    var bar = $('handbar');
+    bar.innerHTML = '';
+    $('toast').classList.toggle('up', !!(g && g.cards));
+    if (!g || !g.cards) { bar.classList.add('hide'); return; }
+    bar.classList.remove('hide');
+    var p = g.turn;
+    var myTurn = CFG.mode === '2p' ? true : (p === HUMAN);
+    var myTurnNow = !UI.busy && g.winner < 0 && myTurn;
+    var hand = g.cHand[p] || [];
+    if (UI.sel.card >= hand.length) UI.sel.card = -1;
+    hand.forEach(function (card, hi) {
+      var acts = E.cardActions(g, p, hi);
+      var usable = myTurnNow && !g.cardUsed && acts.length > 0;
+      var b = el('button', 'ccard' + (UI.sel.card === hi ? ' sel' : '') + (usable ? '' : ' off'));
+      b.setAttribute('type', 'button');
+      b.setAttribute('data-card', card.id);
+      b.setAttribute('aria-label', T('cname_' + card.id));
+      b.setAttribute('aria-pressed', UI.sel.card === hi ? 'true' : 'false');
+      b.innerHTML = '<span class="ci">' + cardIcon(card.id) + '</span><span class="cnm">' + T('cname_' + card.id) + '</span>';
+      b.addEventListener('click', function () {
+        if (!myTurnNow) return;
+        if (g.cardUsed) { sfx('deny'); toast(T('cardUsed')); return; }
+        if (!usable) { sfx('deny'); toast(T('cardNoTarget')); return; }
+        UI.sel.card = hi; UI.sel.piece = -1; UI.sel.tile = -1; UI.sel.rot = 0;
+        UI.hint = null;
+        sfx('tap'); render(); openCardSheet(hi);
+      });
+      bar.appendChild(b);
+    });
+  }
+
+  function openCardSheet(hi) {
+    var g = UI.game; if (!g || !g.cards) return;
+    var p = g.turn, card = g.cHand[p] && g.cHand[p][hi];
+    if (!card) return;
+    var acts = E.cardActions(g, p, hi);
+    $('cardHero').innerHTML = cardIcon(card.id);
+    $('cardName').textContent = T('cname_' + card.id);
+    $('cardDesc').textContent = T('cdesc_' + card.id);
+    $('cardNote').textContent = (acts.length && acts[0].cell !== undefined) ? T('cardPickTarget') : '';
+    $('btnCardPlay').disabled = acts.length === 0;
+    $('sheetCard').classList.remove('hide');
+  }
+
+  function hideCardSheet() {
+    $('sheetCard').classList.add('hide');
+    $('cardHero').innerHTML = '';
+    $('cardName').textContent = '';
+    $('cardDesc').textContent = '';
+    $('cardNote').textContent = '';
+  }
+
+  function hideRewardSheet() {
+    $('sheetReward').classList.add('hide');
+    $('rewList').innerHTML = '';
+  }
+
+  function closeCardSheet() {
+    hideCardSheet();
+    UI.sel.card = -1;
+    sfx('tap'); render();
+  }
+
+  function playSelectedCard() {
+    var g = UI.game;
+    if (!g || !g.cards || g.winner >= 0 || UI.busy) return;
+    var hi = UI.sel.card; if (hi < 0) return;
+    var p = g.turn;
+    var myTurn = CFG.mode === '2p' ? true : (p === HUMAN);
+    if (!myTurn) return;
+    var acts = E.cardActions(g, p, hi);
+    if (!acts.length) { sfx('deny'); toast(T('cardNoTarget')); return; }
+    if (acts[0].cell !== undefined) {
+      hideCardSheet();
+      sfx('tap');
+      toast(T('cardPickTarget'));
+      render();
+      return;
+    }
+    pushUndo();
+    E.applyAction(g, acts[0]);
+    UI.sel.card = -1;
+    hideCardSheet();
+    sfx('card');
+    afterAction();
   }
 
   function buildHeader(g) {
@@ -289,6 +409,10 @@
         pl.cells.forEach(function (c) { phSet[c] = 1; });
       });
     }
+    var ctSet = {};
+    if (canAct && g.cards && sel.card >= 0 && !g.cardUsed) {
+      E.cardActions(g, p, sel.card).forEach(function (a) { if (a.cell !== undefined && a.cell >= 0) ctSet[a.cell] = 1; });
+    }
     var hint = UI.hint || null;
     var chkP = [-1, -1];
     if (g.winner < 0) { if (E.inCheck(g, 0)) chkP[0] = 0; if (E.inCheck(g, 1)) chkP[1] = 1; }
@@ -304,6 +428,7 @@
       if (i === sel.piece) cls += ' sel';
       if (dest[i]) cls += ' mv' + (dest[i].cap ? ' cap' : '');
       if (phSet[i]) cls += ' ph';
+      if (ctSet[i]) cls += ' ct';
       if (UI.lastMove && (UI.lastMove.from === i || UI.lastMove.to === i)) cls += ' last';
       if (hint && hint.cells && hint.cells.indexOf(i) >= 0) cls += ' hint';
       if (UI.pop === i) cls += ' pop';
@@ -337,7 +462,7 @@
         card.addEventListener('click', function () {
           if (!myTurn || UI.busy) return;
           if (UI.sel.tile === hi) { UI.sel.rot = (UI.sel.rot + 1) % 4; }
-          else { UI.sel.tile = hi; UI.sel.rot = 0; UI.sel.piece = -1; }
+          else { UI.sel.tile = hi; UI.sel.rot = 0; UI.sel.piece = -1; UI.sel.card = -1; }
           UI.hint = null;
           sfx('tap'); render();
         });
@@ -350,6 +475,7 @@
       sk.innerHTML = '<span class="cn" style="font-size:11px">' + T('stepPlace') + ' ▸</span>';
       sk.addEventListener('click', function () {
         if (!myTurn || UI.busy) return;
+        UI.sel.card = -1; UI.sel.tile = -1;
         pushUndo(); E.applyAction(g, { t: 'skipPlace' }); afterAction();
       });
       tray.appendChild(sk);
@@ -383,6 +509,29 @@
     if (!myTurn) return;
     var i = parseInt(ev.currentTarget.getAttribute('data-i'), 10);
 
+    /* 0) 전술 카드 대상 선택 */
+    if (g.cards && UI.sel.card >= 0) {
+      var cacts = E.cardActions(g, p, UI.sel.card);
+      var chit = null;
+      for (var cq = 0; cq < cacts.length; cq++) {
+        if (cacts[cq].cell === i) { chit = cacts[cq]; break; }
+      }
+      if (chit) {
+        pushUndo();
+        UI.flash = [];
+        ['cell', 'dest', 'from', 'mine'].forEach(function (k) {
+          if (chit[k] !== undefined && chit[k] >= 0 && UI.flash.indexOf(chit[k]) < 0) UI.flash.push(chit[k]);
+        });
+        E.applyAction(g, chit);
+        UI.sel.card = -1;
+        sfx('card');
+        afterAction();
+        return;
+      }
+      sfx('deny');
+      return;
+    }
+
     /* 1) 타일이 선택돼 있으면 배치 시도 */
     if (UI.sel.tile >= 0 && !g.placed) {
       if (tryPlace(i)) return;
@@ -392,7 +541,7 @@
     if (!g.moved && g.occ[i] === p) {
       if (inChk && g.kind[i] !== E.CROWN) { toast(T('checkWarn')); sfx('deny'); return; }
       UI.sel.piece = (UI.sel.piece === i) ? -1 : i;
-      UI.sel.tile = -1;
+      UI.sel.tile = -1; UI.sel.card = -1;
       UI.hint = null;
       sfx('tap'); render(); return;
     }
@@ -428,7 +577,7 @@
     pushUndo();
     UI.flash = cand.cells.slice();
     E.applyAction(g, { t: 'place', hi: cand.hi, rot: cand.rot, ox: cand.ox, oy: cand.oy });
-    UI.sel.tile = -1; UI.sel.rot = 0;
+    UI.sel.tile = -1; UI.sel.rot = 0; UI.sel.card = -1;
     sfx('place');
     afterAction();
     return true;
@@ -452,10 +601,50 @@
     }
     render();
     if (g.winner >= 0) { setTimeout(showEnd, 420); return; }
+    if (g.cards && showPendingReward()) return;
     if (E.inCheck(g, g.turn) && (CFG.mode === '2p' || g.turn === HUMAN)) {
       setTimeout(function () { toast('⚠ ' + T('checkWarn')); }, 260);
     }
     if (CFG.mode === 'ai' && g.turn === AI_P) aiTurn();
+  }
+
+  /* ---------------- 보상 카드 (3턴마다 덱빌딩) ---------------- */
+  function showPendingReward() {
+    var g = UI.game;
+    if (!g || !g.cards || !g.rewards || !g.rewards.length) return false;
+    var r = null;
+    for (var i = 0; i < g.rewards.length; i++) {
+      if (CFG.mode === '2p' || g.rewards[i].p === HUMAN) { r = g.rewards[i]; break; }
+    }
+    if (!r) return false;
+    renderReward(r);
+    return true;
+  }
+
+  function renderReward(r) {
+    UI.rewardP = r.p;
+    var box = $('rewList'); box.innerHTML = '';
+    r.options.forEach(function (id) {
+      var b = el('button', 'rewcard');
+      b.setAttribute('type', 'button');
+      b.setAttribute('data-card', id);
+      b.innerHTML = '<span class="ci">' + cardIcon(id) + '</span><span class="rt"><b>' + T('cname_' + id) + '</b><span>' + T('cdesc_' + id) + '</span></span>';
+      b.addEventListener('click', function () { pickReward(r.p, id); });
+      box.appendChild(b);
+    });
+    $('sheetReward').classList.remove('hide');
+  }
+
+  function pickReward(p, id) {
+    var g = UI.game; if (!g) return;
+    var res = E.takeReward(g, p, id);
+    hideRewardSheet();
+    UI.rewardP = -1;
+    if (res.ok && res.added) { sfx('card'); toast(T('rewardTaken') + ' · ' + T('cname_' + res.added)); }
+    else sfx('tap');
+    render();
+    if (!g.winner && g.cards && showPendingReward()) return;
+    if (CFG.mode === 'ai' && g.turn === AI_P && !UI.busy && g.winner < 0) aiTurn();
   }
 
   /* ---------------- AI ---------------- */
@@ -465,13 +654,15 @@
     UI.busy = true; render();
     setTimeout(function () {
       var guard = 0;
-      while (g.winner < 0 && g.turn === AI_P && guard < 6) {
+      while (g.winner < 0 && g.turn === AI_P && guard < 14) {
         var ch = E.chooseTurn(g, CFG.diff, Math.random);
-        if (!g.moved) {
-          E.applyAction(g, ch.move || { t: 'skip' });
-        } else if (!g.placed) {
-          E.applyAction(g, ch.place || { t: 'skipPlace' });
-        } else break;
+        var act = null;
+        if (ch && ch.card && !g.cardUsed) act = ch.card;
+        else if (!g.moved) act = (ch && ch.move) ? ch.move : { t: 'skip' };
+        else if (!g.placed) act = (ch && ch.place && ch.place.t === 'place') ? ch.place : { t: 'skipPlace' };
+        else break;
+        var rr = E.applyAction(g, act);
+        if (!rr.ok) break;
         guard++;
       }
       UI.busy = false;
@@ -482,8 +673,7 @@
   }
 
   /* ---------------- 결과 ---------------- */
-  function showEnd() {
-    var g = UI.game; if (!g || g.winner < 0) return;
+  function renderEnd(g) {
     var iWon = CFG.mode === '2p' ? null : (g.winner === HUMAN);
     $('endTitle').textContent = CFG.mode === '2p'
       ? (g.winner === 0 ? T('p1') : T('p2')) + ' · ' + T('win')
@@ -498,7 +688,15 @@
     $('endTurnN').textContent = g.round;
     $('endTerr').textContent = E.territoryCount(g, 0) + ':' + E.territoryCount(g, 1);
     $('endCap').textContent = g.cap[0] + ':' + g.cap[1];
+  }
+
+  function showEnd() {
+    var g = UI.game; if (!g || g.winner < 0) return;
+    var iWon = CFG.mode === '2p' ? null : (g.winner === HUMAN);
+    UI.endG = g;
+    renderEnd(g);
     $('sheetEnd').classList.remove('hide');
+    hideCardSheet();
     sfx(iWon === false ? 'lose' : 'win');
     /* 전적 저장 */
     try {
@@ -509,12 +707,19 @@
 
   /* ---------------- 게임 시작 ---------------- */
   function startGame() {
-    UI.game = E.createGame({ seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
-    UI.sel = { piece: -1, tile: -1, rot: 0 };
-    UI.undo = []; UI.hint = null; UI.lastMove = null; UI.busy = false;
+    UI.game = E.createGame({
+      seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0,
+      variant: CFG.variant === 'cards' ? 'cards' : 'crownfall',
+      autoReward: CFG.mode === 'ai' ? [false, true] : [false, false]
+    });
+    UI.sel = { piece: -1, tile: -1, rot: 0, card: -1 };
+    UI.undo = []; UI.hint = null; UI.lastMove = null; UI.busy = false; UI.rewardP = -1; UI.endG = null;
+    $('endTitle').textContent = ''; $('endWhy').textContent = ''; $('endMark').innerHTML = '';
     $('scHome').classList.add('hide');
     $('scGame').classList.remove('hide');
     $('sheetEnd').classList.add('hide');
+    hideCardSheet();
+    hideRewardSheet();
     window.scrollTo(0, 0);
     render();
     /* 첫 방문: 첫 수 AI 추천 하이라이트 */
@@ -525,13 +730,22 @@
     var g = UI.game;
     if (!g || g.winner >= 0 || g.turn !== HUMAN) return;
     var ch = E.chooseTurn(g, CFG.diff, Math.random);
+    if (ch.card) {
+      if (g.cards) {
+        UI.sel.card = ch.card.chi; UI.sel.piece = -1; UI.sel.tile = -1;
+        render();
+        toast('💡 ' + T('cname_' + ch.card.id) + ' · ' + T('cdesc_' + ch.card.id));
+      }
+      CFG.hintDone = true; LS('cf.hintDone', '1');
+      return;
+    }
     if (!ch.move) return;
     if (ch.move.t === 'move') {
       UI.hint = { cells: [ch.move.from, ch.move.to] };
       UI.sel.piece = ch.move.from;
     } else if (ch.place) {
       UI.hint = { cells: ch.place.cells.slice() };
-      UI.sel.tile = ch.place.hi; UI.sel.rot = ch.place.rot;
+      UI.sel.tile = ch.place.hi; UI.sel.rot = ch.place.rot; UI.sel.card = -1;
     }
     render();
     toast('💡 ' + (T('hr_' + ch.reason[0]) || T('hr_center')));
@@ -550,9 +764,12 @@
     }
     if (!snap) return;
     UI.game = snap.s;
-    UI.sel = { piece: -1, tile: -1, rot: 0 };
+    UI.sel = { piece: -1, tile: -1, rot: 0, card: -1 };
+    UI.endG = null;
     UI.hint = null; UI.lastMove = null;
     $('sheetEnd').classList.add('hide');
+    hideCardSheet();
+    hideRewardSheet();
     sfx('tap');
     render();
     toast(T('undo'));
@@ -592,9 +809,27 @@
         sfx('tap');
       });
     });
+    Array.prototype.forEach.call($('segVariant').children, function (b) {
+      b.addEventListener('click', function () {
+        if (CFG.variant === b.getAttribute('data-v')) return;
+        CFG.variant = b.getAttribute('data-v') === 'cards' ? 'cards' : 'classic';
+        LS('cf.variant', CFG.variant);
+        Array.prototype.forEach.call($('segVariant').children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        sfx('tap');
+      });
+    });
+    $('btnCardPlay').addEventListener('click', playSelectedCard);
+    $('btnCardClose').addEventListener('click', closeCardSheet);
+    $('btnRewardSkip').addEventListener('click', function () {
+      var p = UI.rewardP;
+      if (p >= 0) pickReward(p, null);
+    });
     $('btnQuit').addEventListener('click', function () {
       $('scGame').classList.add('hide'); $('scHome').classList.remove('hide');
-      $('sheetEnd').classList.add('hide'); UI.busy = false; sfx('tap');
+      $('sheetEnd').classList.add('hide');
+      hideCardSheet();
+      hideRewardSheet();
+      UI.busy = false; sfx('tap');
     });
     $('btnHint').addEventListener('click', function () {
       var g = UI.game;
@@ -603,8 +838,14 @@
       if (!myTurn) return;
       var ch = E.chooseTurn(g, Math.max(1, CFG.diff), Math.random);
       UI.hint = null;
-      if (ch.move && ch.move.t === 'move') { UI.hint = { cells: [ch.move.from, ch.move.to] }; UI.sel.piece = ch.move.from; }
-      if (ch.place) { UI.hint = { cells: ch.place.cells.slice() }; UI.sel.tile = ch.place.hi; UI.sel.rot = ch.place.rot; }
+      if (ch.card && g.cards) {
+        UI.sel = { piece: -1, tile: -1, rot: 0, card: ch.card.chi };
+        sfx('tap'); render();
+        toast('💡 ' + T('cname_' + ch.card.id) + ' · ' + T('cdesc_' + ch.card.id));
+        return;
+      }
+      if (ch.move && ch.move.t === 'move') { UI.hint = { cells: [ch.move.from, ch.move.to] }; UI.sel.piece = ch.move.from; UI.sel.card = -1; }
+      if (ch.place) { UI.hint = { cells: ch.place.cells.slice() }; UI.sel.tile = ch.place.hi; UI.sel.rot = ch.place.rot; UI.sel.card = -1; }
       sfx('tap'); render();
       toast('💡 ' + (T('hr_' + ch.reason[0]) || T('hr_center')));
     });
@@ -640,6 +881,9 @@
     });
     Array.prototype.forEach.call($('segMode').children, function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-m') === CFG.mode ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call($('segVariant').children, function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-v') === CFG.variant ? 'true' : 'false');
     });
     document.querySelectorAll('[data-fig]').forEach(function (f) { f.innerHTML = miniFig(f.getAttribute('data-fig')); });
     bind();

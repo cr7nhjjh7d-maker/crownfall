@@ -1,7 +1,7 @@
 {
  "name": "크라운폴 — CrownFall",
  "short_name": "크라운폴",
- "description": "체스·블록 타일·바둑을 한 판에: 7×7 왕좌 대결. AI 대전 · 2인 대전 · 4개국어.",
+ "description": "체스·블록 타일·바둑을 한 판에: 7×7 왕좌 대결 + 카드 전술(덱빌딩) 모드. AI 대전 · 2인 대전 · 4개국어.",
  "lang": "ko",
  "dir": "ltr",
  "start_url": "./",

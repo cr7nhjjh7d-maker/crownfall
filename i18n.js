@@ -48,7 +48,28 @@
       noTile: '놓을 곳이 없어요',
       a11yBoard: '보드', a11yLang: '언어', a11yCell: '칸',
       you: '나', ai: 'AI', p1: '선', p2: '후',
-      loading: '준비 중'
+      loading: '준비 중',
+      variantClassic: '♟ 클래식', variantCards: '🃏 카드 전술',
+      onboardCard: '🃏 카드는 매 턴 3장, 최대 1장 사용 · 3턴마다 보상 1장',
+      rulesCardTitle: '🃏 카드 전술 모드',
+      rulesCard: [
+        '카드 전술 모드에서는 매 턴 전술 카드 3장을 받아 최대 1장 씁니다.',
+        '카드를 써도 이동·타일 배치는 그대로 합니다.',
+        '2칸 질주·영토 방패·타일 재뽑기·2×2 큰 타일·선봉 교체·대각 밀치기·영토 분쇄·왕 교대 8종.',
+        '내 턴이 3번 끝날 때마다 보상 카드 3장 중 1장을 골라 덱에 넣습니다.'
+      ],
+      cardHandLbl: '전술 카드',
+      cname_dash: '2칸 질주', cdesc_dash: '내 선봉 하나를 2칸 이내 빈 칸으로 옮깁니다 (잡기 불가)',
+      cname_shield: '영토 방패', cdesc_shield: '내 왕 옆 빈 칸 1곳에 영토를 즉시 놓습니다',
+      cname_reroll: '타일 재뽑기', cdesc_reroll: '손 타일을 모두 섞어 새로 2장 뽑습니다',
+      cname_bigtile: '2×2 큰 타일', cdesc_bigtile: '2×2 타일을 얻고 이번 턴 타일을 한 번 더 놓습니다',
+      cname_vswap: '선봉 교체', cdesc_vswap: '내 선봉과 상대 선봉의 자리를 맞바꿉니다 (중립 칸끼리)',
+      cname_shove: '대각 밀치기', cdesc_shove: '대각으로 맞붙은 상대 선봉을 뒤 칸으로 1칸 밀어냅니다',
+      cname_blast: '영토 분쇄', cdesc_blast: '내 땅·기물에 붙은 상대 영토 1칸을 없앱니다',
+      cname_cswap: '왕 교대', cdesc_cswap: '내 왕과 선봉의 자리를 바꿉니다 (왕이 안전할 때만)',
+      cardUse: '사용', cardCancel: '닫기', cardPickTarget: '빛나는 칸을 고르세요',
+      cardNoTarget: '지금은 쓸 수 없어요', cardUsed: '이번 턴에 이미 썼어요',
+      rewardTitle: '🎁 보상 카드', rewardSub: '3장 중 1장을 골라 내 덱에 추가하세요', rewardSkip: '건너뛰기', rewardTaken: '덱에 추가했어요'
     },
     en: {
       title: 'CrownFall', sub: 'CrownFall', tagline: 'Chess × Block tiles × Go',
@@ -95,7 +116,28 @@
       noTile: 'No place for this tile',
       a11yBoard: 'Board', a11yLang: 'Language', a11yCell: 'Square',
       you: 'You', ai: 'AI', p1: 'First', p2: 'Second',
-      loading: 'Loading'
+      loading: 'Loading',
+      variantClassic: '♟ Classic', variantCards: '🃏 Card Tactics',
+      onboardCard: '🃏 3 cards a turn, use 1 · pick 1 reward every 3 turns',
+      rulesCardTitle: '🃏 Card Tactics mode',
+      rulesCard: [
+        'In Card Tactics you draw 3 tactic cards each turn and may play 1 of them.',
+        'Playing a card never replaces your move or tile placement.',
+        '8 cards: Dash, Land Shield, Tile Reroll, 2×2 Big Tile, Vanguard Swap, Diagonal Shove, Land Breaker, Crown Swap.',
+        'After every 3rd turn of yours, pick 1 of 3 reward cards to add to your deck.'
+      ],
+      cardHandLbl: 'Tactic cards',
+      cname_dash: 'Dash', cdesc_dash: 'Move one of your vanguards to an empty square within 2 steps (no capture)',
+      cname_shield: 'Land Shield', cdesc_shield: 'Place your land on one empty square beside your crown',
+      cname_reroll: 'Tile Reroll', cdesc_reroll: 'Shuffle your hand tiles back and draw two fresh ones',
+      cname_bigtile: '2×2 Big Tile', cdesc_bigtile: 'Gain a 2×2 tile and one extra tile placement this turn',
+      cname_vswap: 'Vanguard Swap', cdesc_vswap: 'Swap one of your vanguards with an enemy vanguard (on neutral ground)',
+      cname_shove: 'Diagonal Shove', cdesc_shove: 'Push an enemy vanguard touching your piece diagonally one square away',
+      cname_blast: 'Land Breaker', cdesc_blast: 'Remove one enemy land square next to your land or piece',
+      cname_cswap: 'Crown Swap', cdesc_cswap: 'Swap your crown with one of your vanguards (only when the crown stays safe)',
+      cardUse: 'Play', cardCancel: 'Close', cardPickTarget: 'Tap a glowing square',
+      cardNoTarget: 'Not usable now', cardUsed: 'Already used this turn',
+      rewardTitle: '🎁 Reward card', rewardSub: 'Pick 1 of 3 to add to your deck', rewardSkip: 'Skip', rewardTaken: 'Added to deck'
     },
     ja: {
       title: 'クラウンフォール', sub: 'CrownFall', tagline: 'チェス × ブロックタイル × 囲碁',
@@ -142,7 +184,28 @@
       noTile: '置ける場所がありません',
       a11yBoard: 'ボード', a11yLang: '言語', a11yCell: 'マス',
       you: 'あなた', ai: 'AI', p1: '先手', p2: '後手',
-      loading: '準備中'
+      loading: '準備中',
+      variantClassic: '♟ クラシック', variantCards: '🃏 カード戦術',
+      onboardCard: '🃏 カードは毎ターン3枚、1枚使用 · 3ターンごとに報酬1枚',
+      rulesCardTitle: '🃏 カード戦術モード',
+      rulesCard: [
+        'カード戦術では毎ターン戦術カードを3枚受け取り、最大1枚使います。',
+        'カードを使っても移動・タイル配置はそのまま行えます。',
+        '2マス疾走・領地の盾・タイル引き直し・2×2大型タイル・先鋒交代・斜め押し出し・領地粉砕・王交代の8種。',
+        '自分のターンが3回終わるごとに、報酬カード3枚から1枚を選んでデッキに追加します。'
+      ],
+      cardHandLbl: '戦術カード',
+      cname_dash: '2マス疾走', cdesc_dash: '自分の先鋒1体を2マス以内の空きマスへ動かします（捕獲不可）',
+      cname_shield: '領地の盾', cdesc_shield: '自分の王の隣の空きマス1か所に領地をすぐ置きます',
+      cname_reroll: 'タイル引き直し', cdesc_reroll: '手札のタイルをすべて混ぜて2枚引き直します',
+      cname_bigtile: '2×2大型タイル', cdesc_bigtile: '2×2タイルを得て、このターンもう1回タイルを置けます',
+      cname_vswap: '先鋒交代', cdesc_vswap: '自分の先鋒と相手の先鋒の位置を入れ替えます（中立マス同士）',
+      cname_shove: '斜め押し出し', cdesc_shove: '斜めに接する相手の先鋒を1マス押し出します',
+      cname_blast: '領地粉砕', cdesc_blast: '自分の領地・駒に隣接する相手の領地1マスを消します',
+      cname_cswap: '王交代', cdesc_cswap: '自分の王と先鋒の位置を入れ替えます（王が安全なときのみ）',
+      cardUse: '使う', cardCancel: '閉じる', cardPickTarget: '光るマスを選んでください',
+      cardNoTarget: '今は使えません', cardUsed: 'このターンは使用済みです',
+      rewardTitle: '🎁 報酬カード', rewardSub: '3枚から1枚選んでデッキに追加', rewardSkip: 'スキップ', rewardTaken: 'デッキに追加しました'
     },
     zh: {
       title: '皇冠坠落', sub: 'CrownFall', tagline: '国际象棋 × 方块领地 × 围棋',
@@ -189,7 +252,28 @@
       noTile: '没有可以放置的位置',
       a11yBoard: '棋盘', a11yLang: '语言', a11yCell: '格',
       you: '你', ai: 'AI', p1: '先手', p2: '后手',
-      loading: '准备中'
+      loading: '准备中',
+      variantClassic: '♟ 经典', variantCards: '🃏 卡牌战术',
+      onboardCard: '🃏 每回合3张卡牌，最多使用1张 · 每3回合选1张奖励',
+      rulesCardTitle: '🃏 卡牌战术模式',
+      rulesCard: [
+        '卡牌战术模式中，每回合获得3张战术卡牌，最多使用1张。',
+        '使用卡牌不会占用移动和放置地砖的步骤。',
+        '共8种：2格疾冲、领地护盾、地砖重抽、2×2大方块、先锋换位、斜向推挤、领地粉碎、王换位。',
+        '每结束自己的第3个回合，从3张奖励卡牌中选1张加入牌组。'
+      ],
+      cardHandLbl: '战术卡牌',
+      cname_dash: '2格疾冲', cdesc_dash: '将一个己方先锋移动到2格内的空格（不能吃子）',
+      cname_shield: '领地护盾', cdesc_shield: '在王旁边的一个空格立即放置领地',
+      cname_reroll: '地砖重抽', cdesc_reroll: '将手牌地砖全部洗回，重新抽2张',
+      cname_bigtile: '2×2大方块', cdesc_bigtile: '获得一块2×2地砖，本回合可多放一次地砖',
+      cname_vswap: '先锋换位', cdesc_vswap: '将自己的先锋与对方先锋交换位置（仅限中立格）',
+      cname_shove: '斜向推挤', cdesc_shove: '将斜向相邻的对方先锋向后推1格',
+      cname_blast: '领地粉碎', cdesc_blast: '消除与己方领地或棋子相邻的对方领地1格',
+      cname_cswap: '王换位', cdesc_cswap: '交换己方王与先锋的位置（仅在王安全时）',
+      cardUse: '使用', cardCancel: '关闭', cardPickTarget: '请选择发光的格子',
+      cardNoTarget: '现在无法使用', cardUsed: '本回合已使用',
+      rewardTitle: '🎁 奖励卡牌', rewardSub: '从3张中选1张加入牌组', rewardSkip: '跳过', rewardTaken: '已加入牌组'
     }
   };
   var LANGS = ['ko', 'en', 'ja', 'zh'];
