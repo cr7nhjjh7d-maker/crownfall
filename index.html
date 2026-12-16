@@ -39,6 +39,9 @@ html[data-pu] body{
 }
 html[data-pu] input,
 html[data-pu] textarea,
+html[data-pu] pre,
+html[data-pu] code,
+html[data-pu] blockquote,
 html[data-pu] [contenteditable="true"],
 html[data-pu] .pu-selectable{
   -webkit-user-select:text !important; user-select:text !important;
@@ -641,10 +644,12 @@ window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
     body.appendChild(group('theme', [['light', 'light'], ['dark', 'dark']], 'theme', false));
     body.appendChild(group('font', [['sm', 'fsm'], ['md', 'fmd'], ['lg', 'flg']], 'font', true));
     body.appendChild(group('dens', [['tight', 'dt'], ['normal', 'dn'], ['loose', 'dl']], 'dens', false));
-    var lg = el('section', 'pu-grp');
-    var lgh = el('h3', '', ''); lgh.id = 'puLangH';
-    var grid = el('div', 'pu-grid'); grid.id = 'puLangBox';
-    lg.appendChild(lgh); lg.appendChild(grid); body.appendChild(lg);
+    if (LANGS.length > 1) {
+      var lg = el('section', 'pu-grp');
+      var lgh = el('h3', '', ''); lgh.id = 'puLangH';
+      var grid = el('div', 'pu-grid'); grid.id = 'puLangBox';
+      lg.appendChild(lgh); lg.appendChild(grid); body.appendChild(lg);
+    }
     var note = el('p', 'pu-note', ''); note.id = 'puNote';
     body.appendChild(note);
 
