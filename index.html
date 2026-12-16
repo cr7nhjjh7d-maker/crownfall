@@ -492,7 +492,10 @@ window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
           if (r.media && r.cssRules) { walk(r.cssRules, media ? media + ' and ' + r.media.mediaText : r.media.mediaText); continue; }
           if (r.type !== 1 || !r.selectorText || !r.style) continue;
           var st = r.style;
-          var f = pxNum(st.getPropertyValue('font-size'));
+          var fv = st.getPropertyValue('font-size');
+          var f = pxNum(fv);
+          var fraw = null;
+          if (f === null && fv && /(px|vw|vh|vmin|vmax)/.test(fv) && !/em\b/.test(fv)) fraw = fv.trim();
           var pt = pxNum(st.getPropertyValue('padding-top'));
           var pb = pxNum(st.getPropertyValue('padding-bottom'));
           var mt = pxNum(st.getPropertyValue('margin-top'));
@@ -500,20 +503,29 @@ window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
           var g = st.getPropertyValue('gap') || st.getPropertyValue('grid-gap');
           var rg = st.getPropertyValue('row-gap');
           var gn = pxNum(g), rgn = pxNum(rg);
-          if (f === null && pt === null && pb === null && mt === null && mb === null && gn === null && rgn === null) continue;
-          out.push({ sel: r.selectorText, media: media, font: f, pt: pt, pb: pb, mt: mt, mb: mb, gap: gn, rgap: rgn, keepPad: SKIP_DENS.test(r.selectorText) });
+          if (f === null && fraw === null && pt === null && pb === null && mt === null && mb === null && gn === null && rgn === null) continue;
+          out.push({ sel: r.selectorText, media: media, font: f, fraw: fraw, pt: pt, pb: pb, mt: mt, mb: mb, gap: gn, rgap: rgn, keepPad: SKIP_DENS.test(r.selectorText) });
         } catch (e) {}
       }
     }
   }
   function round(v) { return Math.round(v * 100) / 100; }
+  /* clamp(25px, 7.2vw, 34px) 처럼 단위가 섞인 글자 크기 — px·vw 숫자만 같은 비율로 키운다 */
+  function scaleNums(v, f) {
+    return String(v).replace(/(-?\d*\.?\d+)(px|vw|vh|vmin|vmax|%)/g, function (m, n, u) {
+      return round(parseFloat(n) * f) + u;
+    });
+  }
   function buildCSS() {
     var fs = FONT[state.font] || 1, df = DENS[state.dens] || 1;
     if (fs === 1 && df === 1) return '';
     var list = collect(), groups = {}, order = [];
     for (var i = 0; i < list.length; i++) {
       var r = list[i], d = [];
-      if (fs !== 1 && r.font !== null && r.font > 0) d.push('font-size:' + round(r.font * fs) + 'px !important');
+      if (fs !== 1) {
+        if (r.font !== null && r.font > 0) d.push('font-size:' + round(r.font * fs) + 'px !important');
+        else if (r.fraw) d.push('font-size:' + scaleNums(r.fraw, fs) + ' !important');
+      }
       if (df !== 1) {
         if (r.mt !== null) d.push('margin-top:' + round(r.mt * df) + 'px !important');
         if (r.mb !== null) d.push('margin-bottom:' + round(r.mb * df) + 'px !important');
