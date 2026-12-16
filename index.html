@@ -30,10 +30,43 @@
 <style id="pu-css">
 /* ============================================================
    PU — 공통 하단 바 · ⚙️ 화면 설정 시트 (2026-12-17)
-   앱의 CSS 변수(--bg/--card/--panel/--ink/--line/--muted/--accent)를 그대로 쓰고,
-   없으면 중립 기본값으로 떨어진다. 라이트/다크는 html[data-theme] 를 따라간다.
+   · 색은 앱마다 다른 변수(--card/--panel 등)에 기대지 않고 자체 팔레트를 쓴다.
+     라이트/다크는 html[data-pu-theme] 로만 결정되므로 10개 앱에서 똑같이 보인다.
+   · 강조색만 앱의 --accent 가 있으면 그대로 빌려 앱 색감을 유지한다.
    ============================================================ */
+html[data-pu-theme="light"]{
+  --pu-surface:#FFFFFF;
+  --pu-surface2:#F1F4F8;
+  --pu-ink:#121A24;
+  --pu-ink2:#39465A;
+  --pu-muted:#6B7686;
+  --pu-line:rgba(15,23,35,.13);
+  --pu-line2:rgba(15,23,35,.22);
+  --pu-bar:rgba(255,255,255,.94);
+  --pu-barline:rgba(15,23,35,.10);
+  --pu-chip:#FBFCFE;
+  --pu-shadow:0 -18px 48px -18px rgba(15,23,35,.28);
+}
+html[data-pu-theme="dark"], html[data-pu]:not([data-pu-theme]){
+  --pu-surface:#171C26;
+  --pu-surface2:#10151D;
+  --pu-ink:#F0ECE3;
+  --pu-ink2:#C8C2B6;
+  --pu-muted:#8C96A6;
+  --pu-line:rgba(255,255,255,.13);
+  --pu-line2:rgba(255,255,255,.24);
+  --pu-bar:rgba(12,15,21,.88);
+  --pu-barline:rgba(255,255,255,.10);
+  --pu-chip:#1D2430;
+  --pu-shadow:0 -18px 48px -18px rgba(0,0,0,.62);
+}
+html[data-pu]{
+  --pu-accent:var(--accent, #4FBFAD);
+}
+
+/* 하단 바가 마지막 콘텐츠를 가리지 않도록 본문 끝에 자리를 남긴다 */
 html[data-pu] body{
+  padding-bottom:calc(62px + env(safe-area-inset-bottom)) !important;
   -webkit-user-select:none; user-select:none;
   -webkit-touch-callout:none;
 }
@@ -47,10 +80,6 @@ html[data-pu] .pu-selectable{
   -webkit-user-select:text !important; user-select:text !important;
   -webkit-touch-callout:default;
 }
-/* 하단 바가 마지막 콘텐츠를 가리지 않도록 본문 끝에 자리를 남긴다 */
-html[data-pu] body{
-  padding-bottom:calc(62px + env(safe-area-inset-bottom)) !important;
-}
 /* 앱이 상단에 두던 테마/언어 버튼은 화면에서 감춘다(설정 시트로 통합) */
 .pu-hide{ display:none !important; }
 
@@ -58,24 +87,20 @@ html[data-pu] body{
   position:fixed; left:0; right:0; bottom:0; z-index:40;
   display:flex; align-items:center; gap:8px;
   padding:8px 12px calc(8px + env(safe-area-inset-bottom));
-  background:var(--pu-bar-bg, rgba(12,14,19,.86));
-  border-top:1px solid var(--pu-bar-line, rgba(255,255,255,.10));
+  background:var(--pu-bar);
+  border-top:1px solid var(--pu-barline);
   -webkit-backdrop-filter:saturate(160%) blur(14px);
   backdrop-filter:saturate(160%) blur(14px);
   box-sizing:border-box;
   font-family:var(--f-read, 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif);
   -webkit-user-select:none; user-select:none;
 }
-html[data-theme="light"] #puBar{
-  background:var(--pu-bar-bg-l, rgba(255,255,255,.92));
-  border-top:1px solid rgba(0,0,0,.10);
-}
 #puBar .pu-ic{
   flex:0 0 auto; width:44px; height:44px; min-width:44px;
   display:grid; place-items:center;
-  border-radius:14px; border:1px solid var(--line, rgba(255,255,255,.14));
-  background:var(--card, var(--panel, rgba(255,255,255,.06)));
-  color:var(--ink, #EDE9DF); font-size:17px; line-height:1;
+  border-radius:14px; border:1px solid var(--pu-line);
+  background:var(--pu-chip);
+  color:var(--pu-ink); font-size:17px; line-height:1;
   padding:0; margin:0; cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
@@ -83,9 +108,9 @@ html[data-theme="light"] #puBar{
 #puBar .pu-main{
   flex:1 1 auto; min-width:0; height:44px;
   display:flex; align-items:center; justify-content:center; gap:8px;
-  border-radius:14px; border:1px solid var(--accent, #58C4B4);
-  background:var(--accent-soft, rgba(88,196,180,.16));
-  color:var(--accent, #58C4B4);
+  border-radius:14px; border:1px solid var(--pu-accent);
+  background:var(--pu-surface2);
+  color:var(--pu-accent);
   font-size:15px; font-weight:800; letter-spacing:-.01em;
   padding:0 12px; margin:0; cursor:pointer;
   -webkit-tap-highlight-color:transparent;
@@ -94,13 +119,13 @@ html[data-theme="light"] #puBar{
 #puBar .pu-main .pu-ico{ font-size:17px; line-height:1; }
 #puBar .pu-main .pu-lbl{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #puBar .pu-main:active{ transform:scale(.99); }
-#puBar .pu-main[aria-expanded="true"]{ background:var(--accent, #58C4B4); color:#04211D; }
+#puBar .pu-main[aria-expanded="true"]{ background:var(--pu-accent); color:#06201C; }
 
 /* ── 시트 ── */
 #puWrap{ position:fixed; inset:0; z-index:95; }
 #puWrap[hidden]{ display:none !important; }
 #puBd{
-  position:absolute; inset:0; background:rgba(4,6,10,.56);
+  position:absolute; inset:0; background:rgba(4,6,10,.58);
   opacity:0; transition:opacity .18s ease;
 }
 #puWrap.on #puBd{ opacity:1; }
@@ -108,11 +133,11 @@ html[data-theme="light"] #puBar{
   position:absolute; left:0; right:0; bottom:0;
   max-height:86vh; max-height:86dvh;
   display:flex; flex-direction:column;
-  background:var(--card, var(--panel, #161A22));
-  color:var(--ink, #EDE9DF);
+  background:var(--pu-surface);
+  color:var(--pu-ink);
   border-radius:22px 22px 0 0;
-  border-top:1px solid var(--line, rgba(255,255,255,.14));
-  box-shadow:0 -18px 48px -18px rgba(0,0,0,.6);
+  border-top:1px solid var(--pu-line);
+  box-shadow:var(--pu-shadow);
   transform:translateY(12px); opacity:.98;
   transition:transform .2s cubic-bezier(.2,.8,.2,1), opacity .2s ease;
   padding-bottom:calc(10px + env(safe-area-inset-bottom));
@@ -123,20 +148,22 @@ html[data-theme="light"] #puBar{
 #puWrap.on #puSheet{ transform:translateY(0); opacity:1; }
 #puSheet .pu-grip{
   width:38px; height:4px; border-radius:2px; margin:8px auto 0;
-  background:var(--line2, rgba(255,255,255,.22));
+  background:var(--pu-line2);
 }
+#puSheet:focus{ outline:none; }
+#puSheet button:focus-visible{ outline:2px solid var(--pu-accent); outline-offset:2px; }
 #puSheet .pu-hd{
   display:flex; align-items:center; justify-content:space-between;
   padding:8px 14px 6px 18px;
 }
-#puSheet .pu-hd b{ font-size:16px; font-weight:800; letter-spacing:-.01em; }
+#puSheet .pu-hd b{ font-size:16px; font-weight:800; letter-spacing:-.01em; color:var(--pu-ink); }
 #puSheet .pu-x{
   width:44px; height:44px; min-width:44px; display:grid; place-items:center;
-  border:0; border-radius:12px; background:transparent; color:var(--muted, #8A93A6);
+  border:0; border-radius:12px; background:transparent; color:var(--pu-muted);
   font-size:16px; cursor:pointer; padding:0; margin:0;
   -webkit-tap-highlight-color:transparent;
 }
-#puSheet .pu-x:active{ background:var(--line, rgba(255,255,255,.1)); }
+#puSheet .pu-x:active{ background:var(--pu-surface2); }
 #puSheet .pu-body{
   overflow-y:auto; -webkit-overflow-scrolling:touch;
   padding:2px 16px 12px;
@@ -145,24 +172,24 @@ html[data-theme="light"] #puBar{
 #puSheet .pu-grp:first-child{ margin-top:4px; }
 #puSheet .pu-grp h3{
   margin:0 0 8px; font-size:12.5px; font-weight:800; letter-spacing:.02em;
-  color:var(--muted, #8A93A6);
+  color:var(--pu-muted);
 }
 #puSheet .pu-seg{
   display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px;
-  border:1px solid var(--line, rgba(255,255,255,.14));
-  background:var(--bg2, var(--panel2, rgba(255,255,255,.04)));
+  border:1px solid var(--pu-line);
+  background:var(--pu-surface2);
   border-radius:14px; padding:4px;
 }
 #puSheet .pu-seg button{
   min-height:44px; border:0; border-radius:11px;
-  background:transparent; color:var(--ink2, var(--ink, #CFCBC2));
+  background:var(--pu-chip); color:var(--pu-ink2);
   font-family:inherit; font-size:14px; font-weight:750; letter-spacing:-.01em;
   display:flex; align-items:center; justify-content:center; gap:5px;
   padding:0 6px; margin:0; cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
 #puSheet .pu-seg button[aria-pressed="true"]{
-  background:var(--accent, #58C4B4); color:#04211D;
+  background:var(--pu-accent); color:#06201C;
 }
 #puSheet .pu-seg button .au{ font-weight:900; line-height:1; }
 #puSheet .pu-seg button .au.s1{ font-size:12px; }
@@ -173,32 +200,32 @@ html[data-theme="light"] #puBar{
 }
 #puSheet .pu-grid button{
   min-height:48px; border-radius:13px;
-  border:1px solid var(--line, rgba(255,255,255,.14));
-  background:var(--bg2, var(--panel2, rgba(255,255,255,.04)));
-  color:var(--ink, #EDE9DF); font-family:inherit; font-size:14px; font-weight:750;
+  border:1px solid var(--pu-line);
+  background:var(--pu-chip);
+  color:var(--pu-ink); font-family:inherit; font-size:14px; font-weight:750;
   display:flex; align-items:center; justify-content:center; gap:6px;
   padding:0 8px; margin:0; cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
 #puSheet .pu-grid button[aria-pressed="true"]{
-  border-color:var(--accent, #58C4B4);
-  background:var(--accent-soft, rgba(88,196,180,.18));
-  color:var(--accent, #58C4B4);
+  border-color:var(--pu-accent);
+  background:color-mix(in srgb, var(--pu-accent) 18%, var(--pu-surface));
+  color:var(--pu-accent);
 }
-#puSheet .pu-grid button .fn{ font-size:13px; opacity:.75; font-weight:800; }
+#puSheet .pu-grid button .fn{ font-size:13px; opacity:.72; font-weight:800; }
 #puSheet .pu-note{
   margin:14px 2px 2px; font-size:11.5px; line-height:1.5;
-  color:var(--muted, #8A93A6);
+  color:var(--pu-muted);
 }
 /* 하단 탭바에 ⚙️ 를 통합하는 앱 */
 .pu-navbtn{
   border:0; background:transparent; border-radius:15px; padding:8px 4px 7px;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-  font-size:11px; font-weight:800; color:var(--muted, #8A93A6);
+  font-size:11px; font-weight:800; color:var(--pu-muted);
   font-family:inherit; min-height:48px; cursor:pointer; margin:0;
   -webkit-tap-highlight-color:transparent;
 }
-.pu-navbtn[aria-expanded="true"]{ background:var(--accent-soft, rgba(88,196,180,.18)); color:var(--accent, #58C4B4); }
+.pu-navbtn[aria-expanded="true"]{ color:var(--pu-accent); }
 .pu-navbtn .g{ font-size:18px; line-height:1; }
 
 </style>
@@ -643,7 +670,7 @@ window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
     /* 시트 */
     wrap = el('div'); wrap.id = 'puWrap'; wrap.hidden = true;
     var bd = el('div'); bd.id = 'puBd'; bd.addEventListener('click', closeSheet);
-    sheet = el('div'); sheet.id = 'puSheet'; sheet.setAttribute('role', 'dialog');
+    sheet = el('div'); sheet.id = 'puSheet'; sheet.setAttribute('tabindex', '-1'); sheet.setAttribute('role', 'dialog');
     sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'puTtl');
     var grip = el('div', 'pu-grip');
     var hd = el('div', 'pu-hd');
@@ -739,8 +766,15 @@ window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
     }
   }
 
+  function syncThemeAttr() {
+    var t = themeNow() === 'dark' ? 'dark' : 'light';
+    D.documentElement.setAttribute('data-pu-theme', t);
+    return t;
+  }
+
   function syncAll() {
     var l = langNow();
+    syncThemeAttr();
     /* 하단 바 */
     if (btnOpen) {
       btnOpen.setAttribute('aria-label', t('bar'));
@@ -766,7 +800,7 @@ window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
         if (sp) sp.textContent = t(k[g][i]);
       }
       var seg2 = D.getElementById('puSeg_' + g);
-      if (g === 'theme') mark(seg2, themeNow());
+      if (g === 'theme') mark(seg2, syncThemeAttr());
       if (g === 'font') mark(seg2, state.font);
       if (g === 'dens') mark(seg2, state.dens);
     }
@@ -793,7 +827,7 @@ window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
     syncAll();
     W.requestAnimationFrame(function () { wrap.className = 'on'; });
     if (!locked) { prevOverflow = D.body.style.overflow; D.body.style.overflow = 'hidden'; locked = true; }
-    var x = sheet.querySelector('.pu-x'); if (x) try { x.focus({ preventScroll: true }); } catch (e) {}
+    try { sheet.focus({ preventScroll: true }); } catch (e) {}
   }
   function closeSheet() {
     wrap.className = '';
@@ -829,7 +863,7 @@ window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
     updTop();
     /* 앱이 스스로 언어를 바꾼 경우(html lang 변경)에도 시트 문구를 맞춘다 */
     try {
-      new MutationObserver(function () { syncAll(); }).observe(D.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      new MutationObserver(function () { syncAll(); }).observe(D.documentElement, { attributes: true, attributeFilter: ['lang', 'data-theme'] });
     } catch (e) {}
     if (CFG.visibleWhen) {
       updVisible();
