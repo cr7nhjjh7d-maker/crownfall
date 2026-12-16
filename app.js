@@ -707,6 +707,7 @@
 
   /* ---------------- 게임 시작 ---------------- */
   function startGame() {
+    if (window.GameReview && window.GameReview.reset) window.GameReview.reset();
     UI.game = E.createGame({
       seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0,
       variant: CFG.variant === 'cards' ? 'cards' : 'crownfall',
@@ -756,6 +757,7 @@
   function doUndo() {
     var g = UI.game;
     if (!g || !UI.undo.length) return;
+    if (window.GameReview && window.GameReview.reset) window.GameReview.reset();
     var wantTurn = CFG.mode === 'ai' ? HUMAN : g.turn;
     var snap = null;
     while (UI.undo.length) {

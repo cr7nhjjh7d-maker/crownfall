@@ -405,6 +405,7 @@ html[data-pu] .pu-selectable{
 <script src="engine-crownfall.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
+<script src="review.js"></script>
 <script src="pwa.js"></script>
 <!--PU-BODY-->
 <script id="pu-js">
@@ -846,10 +847,18 @@ window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
   }
   function updVisible() {
     if (!bar || !CFG.visibleWhen) return;
-    var show = true;
-    try { show = !!W[CFG.visibleWhen](); } catch (e) { show = true; }
-    bar.hidden = !show;
-    if (btnOpen && btnOpen.id === 'puOpen') btnOpen.setAttribute('aria-expanded', show && !wrap.hidden ? 'true' : 'false');
+    if (updVisible.busy) return;          /* 옵저버 재진입 방지 */
+    updVisible.busy = true;
+    try {
+      var show = true;
+      try { show = !!W[CFG.visibleWhen](); } catch (e) { show = true; }
+      /* 같은 값을 다시 쓰면 setAttribute 가 다시 mutation 을 만들어 무한 루프가 된다 → 값이 바뀔 때만 */
+      if (bar.hidden === show) bar.hidden = !show;
+      if (btnOpen && btnOpen.id === 'puOpen') {
+        var ex = (show && !wrap.hidden) ? 'true' : 'false';
+        if (btnOpen.getAttribute('aria-expanded') !== ex) btnOpen.setAttribute('aria-expanded', ex);
+      }
+    } finally { updVisible.busy = false; }
   }
 
   function init() {
