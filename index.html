@@ -26,6 +26,179 @@
 
 <link rel="stylesheet" href="style.css">
 <title>크라운폴</title>
+<!--PU-HEAD-->
+<style id="pu-css">
+/* ============================================================
+   PU — 공통 하단 바 · ⚙️ 화면 설정 시트 (2026-12-17)
+   앱의 CSS 변수(--bg/--card/--panel/--ink/--line/--muted/--accent)를 그대로 쓰고,
+   없으면 중립 기본값으로 떨어진다. 라이트/다크는 html[data-theme] 를 따라간다.
+   ============================================================ */
+html[data-pu] body{
+  -webkit-user-select:none; user-select:none;
+  -webkit-touch-callout:none;
+}
+html[data-pu] input,
+html[data-pu] textarea,
+html[data-pu] [contenteditable="true"],
+html[data-pu] .pu-selectable{
+  -webkit-user-select:text !important; user-select:text !important;
+  -webkit-touch-callout:default;
+}
+/* 하단 바가 마지막 콘텐츠를 가리지 않도록 본문 끝에 자리를 남긴다 */
+html[data-pu] body{
+  padding-bottom:calc(62px + env(safe-area-inset-bottom)) !important;
+}
+/* 앱이 상단에 두던 테마/언어 버튼은 화면에서 감춘다(설정 시트로 통합) */
+.pu-hide{ display:none !important; }
+
+#puBar{
+  position:fixed; left:0; right:0; bottom:0; z-index:40;
+  display:flex; align-items:center; gap:8px;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:var(--pu-bar-bg, rgba(12,14,19,.86));
+  border-top:1px solid var(--pu-bar-line, rgba(255,255,255,.10));
+  -webkit-backdrop-filter:saturate(160%) blur(14px);
+  backdrop-filter:saturate(160%) blur(14px);
+  box-sizing:border-box;
+  font-family:var(--f-read, 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif);
+  -webkit-user-select:none; user-select:none;
+}
+html[data-theme="light"] #puBar{
+  background:var(--pu-bar-bg-l, rgba(255,255,255,.92));
+  border-top:1px solid rgba(0,0,0,.10);
+}
+#puBar .pu-ic{
+  flex:0 0 auto; width:44px; height:44px; min-width:44px;
+  display:grid; place-items:center;
+  border-radius:14px; border:1px solid var(--line, rgba(255,255,255,.14));
+  background:var(--card, var(--panel, rgba(255,255,255,.06)));
+  color:var(--ink, #EDE9DF); font-size:17px; line-height:1;
+  padding:0; margin:0; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#puBar .pu-ic:active{ transform:scale(.95); }
+#puBar .pu-main{
+  flex:1 1 auto; min-width:0; height:44px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  border-radius:14px; border:1px solid var(--accent, #58C4B4);
+  background:var(--accent-soft, rgba(88,196,180,.16));
+  color:var(--accent, #58C4B4);
+  font-size:15px; font-weight:800; letter-spacing:-.01em;
+  padding:0 12px; margin:0; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  font-family:inherit;
+}
+#puBar .pu-main .pu-ico{ font-size:17px; line-height:1; }
+#puBar .pu-main .pu-lbl{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#puBar .pu-main:active{ transform:scale(.99); }
+#puBar .pu-main[aria-expanded="true"]{ background:var(--accent, #58C4B4); color:#04211D; }
+
+/* ── 시트 ── */
+#puWrap{ position:fixed; inset:0; z-index:95; }
+#puWrap[hidden]{ display:none !important; }
+#puBd{
+  position:absolute; inset:0; background:rgba(4,6,10,.56);
+  opacity:0; transition:opacity .18s ease;
+}
+#puWrap.on #puBd{ opacity:1; }
+#puSheet{
+  position:absolute; left:0; right:0; bottom:0;
+  max-height:86vh; max-height:86dvh;
+  display:flex; flex-direction:column;
+  background:var(--card, var(--panel, #161A22));
+  color:var(--ink, #EDE9DF);
+  border-radius:22px 22px 0 0;
+  border-top:1px solid var(--line, rgba(255,255,255,.14));
+  box-shadow:0 -18px 48px -18px rgba(0,0,0,.6);
+  transform:translateY(12px); opacity:.98;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1), opacity .2s ease;
+  padding-bottom:calc(10px + env(safe-area-inset-bottom));
+  font-family:var(--f-read, 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif);
+  box-sizing:border-box;
+  -webkit-user-select:none; user-select:none;
+}
+#puWrap.on #puSheet{ transform:translateY(0); opacity:1; }
+#puSheet .pu-grip{
+  width:38px; height:4px; border-radius:2px; margin:8px auto 0;
+  background:var(--line2, rgba(255,255,255,.22));
+}
+#puSheet .pu-hd{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 14px 6px 18px;
+}
+#puSheet .pu-hd b{ font-size:16px; font-weight:800; letter-spacing:-.01em; }
+#puSheet .pu-x{
+  width:44px; height:44px; min-width:44px; display:grid; place-items:center;
+  border:0; border-radius:12px; background:transparent; color:var(--muted, #8A93A6);
+  font-size:16px; cursor:pointer; padding:0; margin:0;
+  -webkit-tap-highlight-color:transparent;
+}
+#puSheet .pu-x:active{ background:var(--line, rgba(255,255,255,.1)); }
+#puSheet .pu-body{
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:2px 16px 12px;
+}
+#puSheet .pu-grp{ margin-top:14px; }
+#puSheet .pu-grp:first-child{ margin-top:4px; }
+#puSheet .pu-grp h3{
+  margin:0 0 8px; font-size:12.5px; font-weight:800; letter-spacing:.02em;
+  color:var(--muted, #8A93A6);
+}
+#puSheet .pu-seg{
+  display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px;
+  border:1px solid var(--line, rgba(255,255,255,.14));
+  background:var(--bg2, var(--panel2, rgba(255,255,255,.04)));
+  border-radius:14px; padding:4px;
+}
+#puSheet .pu-seg button{
+  min-height:44px; border:0; border-radius:11px;
+  background:transparent; color:var(--ink2, var(--ink, #CFCBC2));
+  font-family:inherit; font-size:14px; font-weight:750; letter-spacing:-.01em;
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  padding:0 6px; margin:0; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#puSheet .pu-seg button[aria-pressed="true"]{
+  background:var(--accent, #58C4B4); color:#04211D;
+}
+#puSheet .pu-seg button .au{ font-weight:900; line-height:1; }
+#puSheet .pu-seg button .au.s1{ font-size:12px; }
+#puSheet .pu-seg button .au.s2{ font-size:15px; }
+#puSheet .pu-seg button .au.s3{ font-size:18px; }
+#puSheet .pu-grid{
+  display:grid; grid-template-columns:1fr 1fr; gap:6px;
+}
+#puSheet .pu-grid button{
+  min-height:48px; border-radius:13px;
+  border:1px solid var(--line, rgba(255,255,255,.14));
+  background:var(--bg2, var(--panel2, rgba(255,255,255,.04)));
+  color:var(--ink, #EDE9DF); font-family:inherit; font-size:14px; font-weight:750;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  padding:0 8px; margin:0; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#puSheet .pu-grid button[aria-pressed="true"]{
+  border-color:var(--accent, #58C4B4);
+  background:var(--accent-soft, rgba(88,196,180,.18));
+  color:var(--accent, #58C4B4);
+}
+#puSheet .pu-grid button .fn{ font-size:13px; opacity:.75; font-weight:800; }
+#puSheet .pu-note{
+  margin:14px 2px 2px; font-size:11.5px; line-height:1.5;
+  color:var(--muted, #8A93A6);
+}
+/* 하단 탭바에 ⚙️ 를 통합하는 앱 */
+.pu-navbtn{
+  border:0; background:transparent; border-radius:15px; padding:8px 4px 7px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  font-size:11px; font-weight:800; color:var(--muted, #8A93A6);
+  font-family:inherit; min-height:48px; cursor:pointer; margin:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.pu-navbtn[aria-expanded="true"]{ background:var(--accent-soft, rgba(88,196,180,.18)); color:var(--accent, #58C4B4); }
+.pu-navbtn .g{ font-size:18px; line-height:1; }
+
+</style>
 </head>
 <body>
 <div id="app">
@@ -203,5 +376,464 @@
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 <script src="pwa.js"></script>
+<!--PU-BODY-->
+<script id="pu-js">
+window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "visibleWhen": "__puHomeVisible", "css": "html[data-pu] body{padding-bottom:0 !important}html[data-pu] #scHome{padding-bottom:calc(74px + env(safe-area-inset-bottom)) !important}html[data-pu] #scGame{padding-bottom:0 !important}"};
+/* ============================================================
+   PU — 공통 하단 바 · ⚙️ 화면 설정 (테마 / 글자 크기 / 화면 여백 / 언어)
+   · 테마·언어는 각 앱이 이미 쓰던 저장키와 함수를 그대로 위임한다(window.__PU_APP).
+   · 글자 크기·화면 여백은 앱의 CSS 규칙을 읽어 같은 선택자로 배율만 다시 쓴다(레이아웃 폭 불변).
+   · 모든 값은 localStorage(앱별 키)에 저장되어 새로고침 뒤에도 유지된다.
+   ============================================================ */
+(function () {
+  'use strict';
+  var D = document, W = window;
+  var CFG = W.PU_CFG || {};
+  var APP = CFG.app || 'app';
+  var SK = APP + '.pu.v1';
+  var LANGS = CFG.langs || ['ko', 'en', 'ja', 'zh'];
+  var FONT = { sm: 0.92, md: 1, lg: 1.12 };
+  var DENS = { tight: 0.76, normal: 1, loose: 1.24 };
+
+  /* ---------- 문구 ---------- */
+  var TX = {
+    ko: { bar: '화면 설정', barShort: '설정', title: '화면 설정', close: '닫기', top: '맨 위로',
+      theme: '테마', light: '라이트', dark: '다크',
+      font: '글자 크기', fsm: '작게', fmd: '보통', flg: '크게',
+      dens: '화면 여백', dt: '촘촘', dn: '보통', dl: '여유',
+      lang: '언어', note: '설정은 이 기기에 저장되어 다음에도 그대로 적용됩니다.' },
+    en: { bar: 'Display', barShort: 'Display', title: 'Display settings', close: 'Close', top: 'Back to top',
+      theme: 'Theme', light: 'Light', dark: 'Dark',
+      font: 'Text size', fsm: 'Small', fmd: 'Default', flg: 'Large',
+      dens: 'Spacing', dt: 'Tight', dn: 'Default', dl: 'Roomy',
+      lang: 'Language', note: 'Saved on this device and applied next time too.' },
+    ja: { bar: '画面設定', barShort: '設定', title: '画面設定', close: '閉じる', top: 'ページ上部へ',
+      theme: 'テーマ', light: 'ライト', dark: 'ダーク',
+      font: '文字サイズ', fsm: '小', fmd: '標準', flg: '大',
+      dens: '余白', dt: '詰める', dn: '標準', dl: 'ゆったり',
+      lang: '言語', note: '設定はこの端末に保存され、次回も適用されます。' },
+    zh: { bar: '屏幕设置', barShort: '设置', title: '屏幕设置', close: '关闭', top: '回到顶部',
+      theme: '主题', light: '浅色', dark: '深色',
+      font: '字号', fsm: '小', fmd: '标准', flg: '大',
+      dens: '行距', dt: '紧凑', dn: '标准', dl: '宽松',
+      lang: '语言', note: '设置保存在本机，下次打开同样适用。' }
+  };
+
+  var state = { font: 'md', dens: 'normal' };
+  try {
+    var raw = W.localStorage.getItem(SK);
+    if (raw) {
+      var o = JSON.parse(raw);
+      if (o && FONT[o.font]) state.font = o.font;
+      if (o && DENS[o.dens]) state.dens = o.dens;
+    }
+  } catch (e) {}
+  function save() {
+    try { W.localStorage.setItem(SK, JSON.stringify({ font: state.font, dens: state.dens })); } catch (e) {}
+  }
+
+  /* ---------- 앱 연결고리 ---------- */
+  function AP() { return W.__PU_APP || {}; }
+  function langNow() {
+    var a = AP();
+    try { var l = a.getLang ? a.getLang() : (D.documentElement.lang || 'ko'); } catch (e) { l = 'ko'; }
+    if (LANGS.indexOf(l) < 0) l = LANGS[0];
+    return l;
+  }
+  function themeNow() {
+    var a = AP();
+    try { if (a.getTheme) return a.getTheme(); } catch (e) {}
+    return D.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+  function setLang(l) {
+    var a = AP();
+    if (a.setLang) { try { a.setLang(l); } catch (e) {} }
+    syncAll();
+  }
+  function setTheme(t) {
+    var a = AP();
+    if (a.setTheme) { try { a.setTheme(t); } catch (e) {} }
+    else D.documentElement.setAttribute('data-theme', t);
+    syncAll();
+  }
+  function t(k) { var l = langNow(); return (TX[l] || TX.ko)[k] || (TX.ko)[k] || ''; }
+
+  /* ---------- CSS 규칙 스케일 ---------- */
+  var BASE = null;      /* [{sel, media, font, pt, pb, mt, mb, gap, rgap}] */
+  var MINFIX = [];      /* 터치 44px 보정된 요소들 */
+  var SKIP_DENS = /(button|\bbtn\b|btn|\.tab\b|tablabel|\bchip|\.seg\b|dock|\.cta\b|\bico\b|icon|dbtn|swbtn|\.x\b|favbtn|chipbtn|iconbtn|icon-btn|navbtn|rail|gmg|rb-btn|ut-btn|msbtn|opt\b)/i;
+
+  function pxNum(v) {
+    if (!v) return null;
+    var m = /^(-?\d*\.?\d+)px$/.exec(String(v).trim());
+    return m ? parseFloat(m[1]) : null;
+  }
+  function collect() {
+    if (BASE) return BASE;
+    var out = [];
+    var sheets = D.styleSheets;
+    for (var i = 0; i < sheets.length; i++) {
+      var sh = sheets[i], own = sh.ownerNode;
+      if (own && own.id && own.id.indexOf('pu-') === 0) continue;
+      var rules;
+      try { rules = sh.cssRules || sh.rules; } catch (e) { rules = null; }
+      if (rules) walk(rules, '');
+    }
+    BASE = out;
+    return out;
+
+    function walk(list, media) {
+      for (var j = 0; j < list.length; j++) {
+        var r = list[j];
+        try {
+          if (r.media && r.cssRules) { walk(r.cssRules, media ? media + ' and ' + r.media.mediaText : r.media.mediaText); continue; }
+          if (r.type !== 1 || !r.selectorText || !r.style) continue;
+          var st = r.style;
+          var f = pxNum(st.getPropertyValue('font-size'));
+          var pt = pxNum(st.getPropertyValue('padding-top'));
+          var pb = pxNum(st.getPropertyValue('padding-bottom'));
+          var mt = pxNum(st.getPropertyValue('margin-top'));
+          var mb = pxNum(st.getPropertyValue('margin-bottom'));
+          var g = st.getPropertyValue('gap') || st.getPropertyValue('grid-gap');
+          var rg = st.getPropertyValue('row-gap');
+          var gn = pxNum(g), rgn = pxNum(rg);
+          if (f === null && pt === null && pb === null && mt === null && mb === null && gn === null && rgn === null) continue;
+          out.push({ sel: r.selectorText, media: media, font: f, pt: pt, pb: pb, mt: mt, mb: mb, gap: gn, rgap: rgn, keepPad: SKIP_DENS.test(r.selectorText) });
+        } catch (e) {}
+      }
+    }
+  }
+  function round(v) { return Math.round(v * 100) / 100; }
+  function buildCSS() {
+    var fs = FONT[state.font] || 1, df = DENS[state.dens] || 1;
+    if (fs === 1 && df === 1) return '';
+    var list = collect(), groups = {}, order = [];
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i], d = [];
+      if (fs !== 1 && r.font !== null && r.font > 0) d.push('font-size:' + round(r.font * fs) + 'px !important');
+      if (df !== 1) {
+        if (r.mt !== null) d.push('margin-top:' + round(r.mt * df) + 'px !important');
+        if (r.mb !== null) d.push('margin-bottom:' + round(r.mb * df) + 'px !important');
+        if (r.gap !== null) d.push('gap:' + round(r.gap * df) + 'px !important');
+        if (r.rgap !== null) d.push('row-gap:' + round(r.rgap * df) + 'px !important');
+        if (!r.keepPad) {
+          if (r.pt !== null) d.push('padding-top:' + round(Math.max(0, r.pt) * df) + 'px !important');
+          if (r.pb !== null) d.push('padding-bottom:' + round(Math.max(0, r.pb) * df) + 'px !important');
+        }
+      }
+      if (!d.length) continue;
+      var mk = r.media || '';
+      if (!groups[mk]) { groups[mk] = []; order.push(mk); }
+      groups[mk].push(r.sel + '{' + d.join(';') + '}');
+    }
+    var out = [];
+    for (var k = 0; k < order.length; k++) {
+      var m = order[k], body = groups[m].join('\n');
+      out.push(m ? '@media ' + m + '{\n' + body + '\n}' : body);
+    }
+    return out.join('\n');
+  }
+  function scaleEl() {
+    var el = D.getElementById('pu-scale');
+    if (!el) { el = D.createElement('style'); el.id = 'pu-scale'; }
+    if (!el.parentNode) D.head.appendChild(el);
+    return el;
+  }
+  function clearFix() {
+    for (var i = 0; i < MINFIX.length; i++) { try { MINFIX[i].style.minHeight = ''; } catch (e) {} }
+    MINFIX = [];
+  }
+  function interactives() {
+    var nodes = D.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[role="tab"],[role="checkbox"],[role="radio"]');
+    var out = [], n = 0;
+    for (var i = 0; i < nodes.length && n < 900; i++) {
+      var e = nodes[i];
+      if (e.closest('#puBar') || e.closest('#puWrap')) continue;
+      var r = e.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) continue;
+      out.push([e, r.height]); n++;
+    }
+    return out;
+  }
+  function applyScale() {
+    var st = scaleEl();
+    var fs = FONT[state.font] || 1, df = DENS[state.dens] || 1;
+    clearFix();
+    if (fs === 1 && df === 1) { st.textContent = ''; return; }
+    st.textContent = '';
+    var base = interactives();
+    st.textContent = buildCSS();
+    var after = interactives();
+    var map = new Map();
+    for (var i = 0; i < base.length; i++) map.set(base[i][0], base[i][1]);
+    for (var j = 0; j < after.length; j++) {
+      var e = after[j][0], h0 = map.get(e), h1 = after[j][1];
+      if (h0 != null && h0 >= 44 && h1 < 43.6) { e.style.minHeight = '44px'; MINFIX.push(e); }
+    }
+  }
+  function applyRootFont() {
+    var fs = FONT[state.font] || 1;
+    var st = D.getElementById('pu-root');
+    if (!st) { st = D.createElement('style'); st.id = 'pu-root'; D.head.appendChild(st); }
+    st.textContent = fs === 1 ? '' : ':root,html{font-size:' + round(16 * fs) + 'px !important}';
+  }
+
+  /* ---------- UI ---------- */
+  var bar, btnTop, btnOpen, wrap, sheet, lastFocus;
+  function el(tag, cls, txt) { var e = D.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  function hideAppControls() {
+    var sel = CFG.hide || [];
+    for (var i = 0; i < sel.length; i++) {
+      var nodes;
+      try { nodes = D.querySelectorAll(sel[i]); } catch (e) { continue; }
+      for (var j = 0; j < nodes.length; j++) nodes[j].classList.add('pu-hide');
+    }
+  }
+
+  function appCSS() {
+    if (!CFG.css) return;
+    var st = D.getElementById('pu-app') || D.createElement('style');
+    st.id = 'pu-app';
+    st.textContent = CFG.css;
+    if (!st.parentNode) D.head.appendChild(st);
+  }
+
+  function build() {
+    D.documentElement.setAttribute('data-pu', APP);
+    hideAppControls();
+    appCSS();
+
+    bar = el('div'); bar.id = 'puBar';
+
+    btnTop = el('button', 'pu-ic'); btnTop.type = 'button'; btnTop.id = 'puTop';
+    btnTop.innerHTML = '<span aria-hidden="true">↑</span>';
+    btnTop.hidden = true;
+    btnTop.addEventListener('click', function () {
+      var tgt = CFG.scrollEl ? D.querySelector(CFG.scrollEl) : null;
+      if (tgt) tgt.scrollTo({ top: 0, behavior: 'smooth' });
+      else W.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    btnOpen = el('button', 'pu-main'); btnOpen.type = 'button'; btnOpen.id = 'puOpen';
+    btnOpen.setAttribute('aria-haspopup', 'dialog');
+    btnOpen.setAttribute('aria-expanded', 'false');
+    var ico = el('span', 'pu-ico', '⚙️'); ico.setAttribute('aria-hidden', 'true');
+    var lbl = el('span', 'pu-lbl', '');
+    btnOpen.appendChild(ico); btnOpen.appendChild(lbl);
+    btnOpen.addEventListener('click', openSheet);
+
+    bar.appendChild(btnTop); bar.appendChild(btnOpen);
+
+    /* 시트 */
+    wrap = el('div'); wrap.id = 'puWrap'; wrap.hidden = true;
+    var bd = el('div'); bd.id = 'puBd'; bd.addEventListener('click', closeSheet);
+    sheet = el('div'); sheet.id = 'puSheet'; sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'puTtl');
+    var grip = el('div', 'pu-grip');
+    var hd = el('div', 'pu-hd');
+    var ttl = el('b', '', ''); ttl.id = 'puTtl';
+    var x = el('button', 'pu-x'); x.type = 'button'; x.id = 'puX'; x.innerHTML = '<span aria-hidden="true">✕</span>';
+    x.addEventListener('click', closeSheet);
+    hd.appendChild(ttl); hd.appendChild(x);
+    var body = el('div', 'pu-body'); body.id = 'puBody';
+
+    body.appendChild(group('theme', [['light', 'light'], ['dark', 'dark']], 'theme', false));
+    body.appendChild(group('font', [['sm', 'fsm'], ['md', 'fmd'], ['lg', 'flg']], 'font', true));
+    body.appendChild(group('dens', [['tight', 'dt'], ['normal', 'dn'], ['loose', 'dl']], 'dens', false));
+    var lg = el('section', 'pu-grp');
+    var lgh = el('h3', '', ''); lgh.id = 'puLangH';
+    var grid = el('div', 'pu-grid'); grid.id = 'puLangBox';
+    lg.appendChild(lgh); lg.appendChild(grid); body.appendChild(lg);
+    var note = el('p', 'pu-note', ''); note.id = 'puNote';
+    body.appendChild(note);
+
+    sheet.appendChild(grip); sheet.appendChild(hd); sheet.appendChild(body);
+    wrap.appendChild(bd); wrap.appendChild(sheet);
+    D.body.appendChild(wrap);
+
+    if (CFG.bar === 'nav' && CFG.navSel) {
+      var nav = D.querySelector(CFG.navSel);
+      if (nav) {
+        btnOpen.className = 'pu-navbtn';
+        btnOpen.innerHTML = '';
+        var g = el('span', 'g', '⚙️'); g.setAttribute('aria-hidden', 'true');
+        var gl = el('span', 'nl', '');
+        btnOpen.appendChild(g); btnOpen.appendChild(gl);
+        var inBox = nav.querySelector('.tb-in') || nav;
+        inBox.appendChild(btnOpen);
+        nav.setAttribute('data-pu-nav', '1');
+      } else D.body.appendChild(bar);
+    } else {
+      D.body.appendChild(bar);
+    }
+
+    D.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !wrap.hidden) { e.preventDefault(); closeSheet(); }
+    });
+  }
+
+  function group(kind, items, titleKey, hasAu) {
+    var sec = el('section', 'pu-grp');
+    var h = el('h3', '', ''); h.id = 'puH_' + kind; sec.appendChild(h);
+    var seg = el('div', 'pu-seg'); seg.id = 'puSeg_' + kind;
+    seg.setAttribute('role', 'group');
+    for (var i = 0; i < items.length; i++) {
+      (function (val, key) {
+        var b = el('button'); b.type = 'button'; b.setAttribute('data-v', val);
+        b.setAttribute('aria-pressed', 'false');
+        if (hasAu) {
+          var au = el('span', 'au s' + (i + 1), 'Aa'); au.setAttribute('aria-hidden', 'true');
+          b.appendChild(au);
+          var tx = el('span', 'lv', ''); tx.setAttribute('data-k', key);
+          b.appendChild(tx);
+        } else {
+          var tx2 = el('span', 'lv', ''); tx2.setAttribute('data-k', key); b.appendChild(tx2);
+        }
+        b.addEventListener('click', function () {
+          if (kind === 'theme') setTheme(val);
+          else if (kind === 'font') { state.font = val; save(); applyRootFont(); applyScale(); }
+          else if (kind === 'dens') { state.dens = val; save(); applyScale(); }
+          syncAll();
+        });
+        seg.appendChild(b);
+      })(items[i][0], items[i][1]);
+    }
+    sec.appendChild(seg);
+    return sec;
+  }
+
+  var LANG_NAME = { ko: '한국어', en: 'English', ja: '日本語', zh: '中文' };
+  var LANG_SHORT = { ko: 'KO', en: 'EN', ja: 'JA', zh: 'ZH' };
+  function buildLangs() {
+    var box = D.getElementById('puLangBox');
+    if (!box) return;
+    box.innerHTML = '';
+    for (var i = 0; i < LANGS.length; i++) {
+      (function (l) {
+        var b = el('button'); b.type = 'button'; b.setAttribute('data-l', l);
+        b.setAttribute('lang', l === 'zh' ? 'zh-CN' : l);
+        var nm = el('span', '', LANG_NAME[l] || l);
+        var fn = el('span', 'fn', LANG_SHORT[l] || '');
+        b.appendChild(nm); b.appendChild(fn);
+        b.addEventListener('click', function () { setLang(l); });
+        box.appendChild(b);
+      })(LANGS[i]);
+    }
+  }
+
+  function syncAll() {
+    var l = langNow();
+    /* 하단 바 */
+    if (btnOpen) {
+      btnOpen.setAttribute('aria-label', t('bar'));
+      if (CFG.bar === 'nav') { var nl = btnOpen.querySelector('.nl'); if (nl) nl.textContent = t('barShort'); }
+      else { var pl = btnOpen.querySelector('.pu-lbl'); if (pl) pl.textContent = t('bar'); }
+    }
+    if (btnTop) { btnTop.setAttribute('aria-label', t('top')); btnTop.title = t('top'); }
+    /* 시트 문구 */
+    var ttl = D.getElementById('puTtl'); if (ttl) ttl.textContent = t('title');
+    var x = sheet && sheet.querySelector('.pu-x'); if (x) x.setAttribute('aria-label', t('close'));
+    var hTheme = D.getElementById('puH_theme'); if (hTheme) hTheme.textContent = t('theme');
+    var hFont = D.getElementById('puH_font'); if (hFont) hFont.textContent = t('font');
+    var hDens = D.getElementById('puH_dens'); if (hDens) hDens.textContent = t('dens');
+    var hLang = D.getElementById('puLangH'); if (hLang) hLang.textContent = t('lang');
+    var note = D.getElementById('puNote'); if (note) note.textContent = t('note');
+    var k = { theme: ['light', 'dark'], font: ['fsm', 'fmd', 'flg'], dens: ['dt', 'dn', 'dl'] };
+    for (var g in k) {
+      var seg = D.getElementById('puSeg_' + g);
+      if (!seg) continue;
+      var btns = seg.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        var sp = btns[i].querySelector('[data-k]');
+        if (sp) sp.textContent = t(k[g][i]);
+      }
+      var seg2 = D.getElementById('puSeg_' + g);
+      if (g === 'theme') mark(seg2, themeNow());
+      if (g === 'font') mark(seg2, state.font);
+      if (g === 'dens') mark(seg2, state.dens);
+    }
+    var lb = D.getElementById('puLangBox');
+    if (lb) {
+      var lbn = lb.querySelectorAll('button');
+      for (var j = 0; j < lbn.length; j++) {
+        lbn[j].setAttribute('aria-pressed', lbn[j].getAttribute('data-l') === l ? 'true' : 'false');
+      }
+    }
+  }
+  function mark(seg, val) {
+    if (!seg) return;
+    var btns = seg.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-v') === val ? 'true' : 'false');
+  }
+
+  var locked = false, prevOverflow = '';
+  function openSheet() {
+    BASE = null; collect();
+    wrap.hidden = false;
+    lastFocus = D.activeElement;
+    btnOpen.setAttribute('aria-expanded', 'true');
+    syncAll();
+    W.requestAnimationFrame(function () { wrap.className = 'on'; });
+    if (!locked) { prevOverflow = D.body.style.overflow; D.body.style.overflow = 'hidden'; locked = true; }
+    var x = sheet.querySelector('.pu-x'); if (x) try { x.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeSheet() {
+    wrap.className = '';
+    btnOpen.setAttribute('aria-expanded', 'false');
+    if (locked) { D.body.style.overflow = prevOverflow || ''; locked = false; }
+    setTimeout(function () { if (!wrap.className) wrap.hidden = true; }, 200);
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  /* 상단으로 버튼 · 바 표시 조건 */
+  function updTop() {
+    if (!btnTop) return;
+    var tgt = CFG.scrollEl ? D.querySelector(CFG.scrollEl) : null;
+    var y = tgt ? tgt.scrollTop : (W.pageYOffset || D.documentElement.scrollTop || 0);
+    btnTop.hidden = y < 260;
+  }
+  function updVisible() {
+    if (!bar || !CFG.visibleWhen) return;
+    var show = true;
+    try { show = !!W[CFG.visibleWhen](); } catch (e) { show = true; }
+    bar.hidden = !show;
+    if (btnOpen && btnOpen.id === 'puOpen') btnOpen.setAttribute('aria-expanded', show && !wrap.hidden ? 'true' : 'false');
+  }
+
+  function init() {
+    build();
+    hideAppControls();
+    buildLangs();
+    applyRootFont();
+    applyScale();
+    syncAll();
+    W.addEventListener('scroll', updTop, { passive: true });
+    updTop();
+    /* 앱이 스스로 언어를 바꾼 경우(html lang 변경)에도 시트 문구를 맞춘다 */
+    try {
+      new MutationObserver(function () { syncAll(); }).observe(D.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    } catch (e) {}
+    if (CFG.visibleWhen) {
+      updVisible();
+      var mo = new MutationObserver(function () { updVisible(); });
+      mo.observe(D.body, { attributes: true, subtree: true, attributeFilter: ['class', 'hidden'] });
+      setInterval(updVisible, 800);
+    }
+  }
+
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  /* 바깥에서 설정을 바꿀 수 있게 */
+  W.PU = {
+    open: openSheet, close: closeSheet,
+    setFont: function (v) { if (FONT[v]) { state.font = v; save(); applyRootFont(); applyScale(); syncAll(); } },
+    setDens: function (v) { if (DENS[v]) { state.dens = v; save(); applyScale(); syncAll(); } },
+    refresh: function () { BASE = null; applyScale(); syncAll(); }
+  };
+})();
+
+</script>
 </body>
 </html>

@@ -897,4 +897,26 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+/* ── 하단 ⚙️ 화면 설정 연결(2026-12-17): 앱이 이미 쓰는 버튼·저장키를 그대로 쓴다 ── */
+window.__PU_APP = {
+  getLang: function () {
+    var b = document.querySelector('#segLang button[aria-pressed="true"]');
+    return b ? b.getAttribute('data-l') : (window.__CF ? __CF.CFG.lang : (window.__SO ? __SO.PRE.lang : 'ko'));
+  },
+  setLang: function (l) {
+    var b = document.querySelector('#segLang button[data-l="' + l + '"]');
+    if (b) b.click();
+  },
+  getTheme: function () { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; },
+  setTheme: function (t) {
+    if (this.getTheme() === t) return;
+    var b = document.getElementById('btnTheme');
+    if (b) b.click();
+  }
+};
+window.__puHomeVisible = function () {
+  var g = document.getElementById('scGame');
+  return !g || g.classList.contains('hide');
+};
 })();
