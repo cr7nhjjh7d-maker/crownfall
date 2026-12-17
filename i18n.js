@@ -69,7 +69,8 @@
       cname_cswap: '왕 교대', cdesc_cswap: '내 왕과 선봉의 자리를 바꿉니다 (왕이 안전할 때만)',
       cardUse: '사용', cardCancel: '닫기', cardPickTarget: '빛나는 칸을 고르세요',
       cardNoTarget: '지금은 쓸 수 없어요', cardUsed: '이번 턴에 이미 썼어요',
-      rewardTitle: '🎁 보상 카드', rewardSub: '3장 중 1장을 골라 내 덱에 추가하세요', rewardSkip: '건너뛰기', rewardTaken: '덱에 추가했어요'
+      rewardTitle: '🎁 보상 카드', rewardSub: '3장 중 1장을 골라 내 덱에 추가하세요', rewardSkip: '건너뛰기', rewardTaken: '덱에 추가했어요',
+      feedback: '의견 보내기', feedbackNote: '익명 · 1분'
     },
     en: {
       title: 'CrownFall', sub: 'CrownFall', tagline: 'Chess × Block tiles × Go',
@@ -137,7 +138,8 @@
       cname_cswap: 'Crown Swap', cdesc_cswap: 'Swap your crown with one of your vanguards (only when the crown stays safe)',
       cardUse: 'Play', cardCancel: 'Close', cardPickTarget: 'Tap a glowing square',
       cardNoTarget: 'Not usable now', cardUsed: 'Already used this turn',
-      rewardTitle: '🎁 Reward card', rewardSub: 'Pick 1 of 3 to add to your deck', rewardSkip: 'Skip', rewardTaken: 'Added to deck'
+      rewardTitle: '🎁 Reward card', rewardSub: 'Pick 1 of 3 to add to your deck', rewardSkip: 'Skip', rewardTaken: 'Added to deck',
+      feedback: 'Send feedback', feedbackNote: 'Anonymous · 1 min'
     },
     ja: {
       title: 'クラウンフォール', sub: 'CrownFall', tagline: 'チェス × ブロックタイル × 囲碁',
@@ -205,7 +207,8 @@
       cname_cswap: '王交代', cdesc_cswap: '自分の王と先鋒の位置を入れ替えます（王が安全なときのみ）',
       cardUse: '使う', cardCancel: '閉じる', cardPickTarget: '光るマスを選んでください',
       cardNoTarget: '今は使えません', cardUsed: 'このターンは使用済みです',
-      rewardTitle: '🎁 報酬カード', rewardSub: '3枚から1枚選んでデッキに追加', rewardSkip: 'スキップ', rewardTaken: 'デッキに追加しました'
+      rewardTitle: '🎁 報酬カード', rewardSub: '3枚から1枚選んでデッキに追加', rewardSkip: 'スキップ', rewardTaken: 'デッキに追加しました',
+      feedback: 'ご意見を送る', feedbackNote: '匿名・1分'
     },
     zh: {
       title: '皇冠坠落', sub: 'CrownFall', tagline: '国际象棋 × 方块领地 × 围棋',
@@ -273,7 +276,8 @@
       cname_cswap: '王换位', cdesc_cswap: '交换己方王与先锋的位置（仅在王安全时）',
       cardUse: '使用', cardCancel: '关闭', cardPickTarget: '请选择发光的格子',
       cardNoTarget: '现在无法使用', cardUsed: '本回合已使用',
-      rewardTitle: '🎁 奖励卡牌', rewardSub: '从3张中选1张加入牌组', rewardSkip: '跳过', rewardTaken: '已加入牌组'
+      rewardTitle: '🎁 奖励卡牌', rewardSub: '从3张中选1张加入牌组', rewardSkip: '跳过', rewardTaken: '已加入牌组',
+      feedback: '发送反馈', feedbackNote: '匿名 · 1分钟'
     }
   };
   var LANGS = ['ko', 'en', 'ja', 'zh'];
