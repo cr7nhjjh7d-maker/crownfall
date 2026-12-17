@@ -4,28 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0C0E13">
-<meta name="description" content="CrownFall — chess, tetromino land and go walls in one 7×7 royal duel.">
+<meta name="theme-color" content="#10131c">
+<meta name="description" content="창작 게임 — 크라운폴 · 스택오목 · 시프트링크. 직접 만든 오리지널 보드게임 3종, AI 3단계 · 2인 대전 · 4개국어 · 패배 복기.">
+<title>창작 게임 · Original Games</title>
+<script>try{var _t=localStorage.getItem('gh.theme');if(_t==='light'||_t==='dark'){document.documentElement.setAttribute('data-theme',_t);}var _l=localStorage.getItem('gh.lang');if(_l==='en'||_l==='ja'||_l==='zh'||_l==='ko'){document.documentElement.setAttribute('lang',_l);}}catch(e){}</script>
+<style>
+:root{
+  --bg:#10131c; --bg2:#161b28; --panel:#1a2030; --panel2:#212940; --line:#2c3550; --line2:#3b4767;
+  --ink:#f2f4fb; --ink2:#b9c2d8; --ink3:#8590aa;
+  --gold:#f2b33d; --teal:#49c7b0; --violet:#9a7bff; --rose:#ef6a7c;
+  --shadow:0 14px 34px rgba(0,0,0,.45);
+  --f-d:'Jua','Do Hyeon',-apple-system,system-ui,sans-serif;
+  --f-b:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Noto Sans KR',sans-serif;
+}
+html[data-theme="light"],html[data-pu-theme="light"]{
+  --bg:#f4f1ea; --bg2:#ece7dc; --panel:#fffdf8; --panel2:#f3ede1; --line:#e2d9c8; --line2:#d2c6b0;
+  --ink:#1d1a15; --ink2:#4f4636; --ink3:#7d7260;
+  --gold:#a9620b; --teal:#1f7f6d; --violet:#5b41c4; --rose:#b23a48;
+  --shadow:0 12px 26px rgba(60,44,20,.16);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--f-b);
+  -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;overscroll-behavior-y:contain}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+body{min-height:100dvh;background:
+  radial-gradient(90% 55% at 50% -10%, rgba(154,123,255,.26) 0%, transparent 62%),
+  radial-gradient(70% 45% at 102% 6%, rgba(242,179,61,.18) 0%, transparent 58%),
+  radial-gradient(60% 40% at -6% 30%, rgba(73,199,176,.14) 0%, transparent 62%),
+  var(--bg)}
+#hub{max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom))}
+
+/* 머리 */
+#hubTop{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+#hubTop .mk{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:26px;flex:0 0 auto;
+  background:linear-gradient(150deg,rgba(242,179,61,.30),rgba(154,123,255,.22));
+  border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 8px 20px rgba(0,0,0,.28)}
+#hubTop h1{margin:0;font:700 24px/1.12 var(--f-d);letter-spacing:.2px}
+#hubTop .sub{margin:4px 0 0;font:500 12px/1.4 var(--f-b);color:var(--ink3)}
+#btnInfo{margin-left:auto;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);
+  background:var(--panel);font-size:16px;flex:0 0 auto;display:grid;place-items:center;color:var(--ink2)}
+
+/* 요약 스트립 */
+#strip{margin:0 0 16px;padding:11px 13px;border-radius:15px;border:1px solid var(--line);
+  background:linear-gradient(158deg,var(--panel),var(--panel2));display:flex;gap:10px;align-items:flex-start}
+#strip .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;margin-top:5px;
+  background:linear-gradient(160deg,var(--gold),var(--rose));box-shadow:0 0 10px rgba(242,179,61,.6)}
+#strip p{margin:0;font:500 12px/1.5 var(--f-b);color:var(--ink2)}
+
+/* 카드 */
+#grid{display:grid;grid-template-columns:1fr;gap:12px}
+.card{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:104px;text-align:left;
+  padding:14px;border-radius:20px;border:1px solid var(--line);
+  background:linear-gradient(150deg,var(--panel) 0%,var(--panel2) 100%);
+  box-shadow:var(--shadow);overflow:hidden;transition:transform .12s ease}
+.card:active{transform:scale(.985)}
+.card:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+  background:linear-gradient(150deg,var(--a1),transparent 58%);opacity:.55;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card .art{width:58px;height:58px;border-radius:17px;flex:0 0 auto;display:grid;place-items:center;font-size:29px;
+  background:radial-gradient(120% 120% at 30% 20%,rgba(255,255,255,.16),rgba(0,0,0,.18));
+  border:1px solid var(--line2)}
+.card .cm{min-width:0;flex:1 1 auto}
+.card .cname{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font:700 17px/1.2 var(--f-d)}
+.card .badge{font:700 9.5px/1 var(--f-b);padding:3px 7px;border-radius:999px;letter-spacing:.3px;
+  background:rgba(242,179,61,.16);color:var(--gold);border:1px solid rgba(242,179,61,.34)}
+.card .cdesc{margin:6px 0 0;font:500 12px/1.45 var(--f-b);color:var(--ink2)}
+.card .meta{display:block;margin:7px 0 0;font:600 10.5px/1.35 var(--f-b);color:var(--ink3)}
+.card .meta i{font-style:normal}
+.card .meta i+i:before{content:"·";margin:0 5px;opacity:.55}
+.card .go{flex:0 0 auto;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:19px;
+  background:linear-gradient(160deg,var(--a1),var(--a2));color:#14100a;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+html[data-theme="light"] .card .go,html[data-pu-theme="light"] .card .go{color:#fffdf8}
+
+/* 아래 안내 */
+#foot{margin:18px 2px 0;font:500 11.5px/1.6 var(--f-b);color:var(--ink3);text-align:center}
+#fb{margin:14px 0 0;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;
+  border-radius:14px;border:1px solid var(--line);background:var(--panel);font:600 12.5px/1.2 var(--f-b);color:var(--ink2)}
+#fb:active{transform:scale(.99)}
+#copy{margin:12px 0 0;text-align:center;font:500 10.5px/1.5 var(--f-b);color:var(--ink3);opacity:.85}
+
+/* 안내 시트 */
+#sheetInfo{position:fixed;inset:0;z-index:9500;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.52)}
+#sheetInfo[hidden]{display:none!important}
+#sheetInfo .c{width:100%;max-width:640px;max-height:88dvh;overflow:auto;background:var(--panel);color:var(--ink);
+  border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+  box-shadow:0 -14px 40px rgba(0,0,0,.45)}
+#sheetInfo h2{margin:0 0 10px;font:700 19px/1.2 var(--f-d)}
+#infoBody p{margin:0 0 10px;font:500 12.5px/1.6 var(--f-b);color:var(--ink2)}
+#infoBody p b{color:var(--ink)}
+#infoBody ul{margin:0 0 10px;padding-left:18px;font:500 12.5px/1.65 var(--f-b);color:var(--ink2)}
+#infoClose{width:100%;min-height:46px;margin-top:6px;border-radius:14px;background:var(--panel2);
+  border:1px solid var(--line2);font:700 13.5px/1 var(--f-b)}
+</style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="크라운폴">
+<meta name="apple-mobile-web-app-title" content="창작 게임">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./icons/icon-192.png">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="CrownFall">
-<meta property="og:title" content="크라운폴 · CrownFall — 체스 × 블록 타일 × 바둑">
-<meta property="og:description" content="7×7 왕좌 대결. 왕 1칸, 선봉 2칸, 영토 타일로 상대 왕을 가두거나 왕좌에서 2턴 버티면 승리. 전술 카드 8종 + 3턴마다 덱빌딩 보상!">
+<meta property="og:site_name" content="창작 게임">
+<meta property="og:title" content="창작 게임 — 크라운폴 · 스택오목 · 시프트링크">
+<meta property="og:description" content="직접 만든 오리지널 보드게임 3종. AI 3단계 · 2인 대전 · 4개국어 · 패배 복기. 설치 없이 바로, 광고 0 · 개인정보 0.">
 <meta property="og:url" content="https://cr7nhjjh7d-maker.github.io/crownfall/">
 <meta property="og:image" content="https://cr7nhjjh7d-maker.github.io/crownfall/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="크라운폴 · CrownFall">
+<meta name="twitter:title" content="창작 게임 — 크라운폴 · 스택오목 · 시프트링크">
+<meta name="twitter:description" content="직접 만든 오리지널 보드게임 3종. AI 3단계 · 2인 대전 · 4개국어 · 패배 복기.">
 <meta name="twitter:image" content="https://cr7nhjjh7d-maker.github.io/crownfall/og-image.png">
-
-<link rel="stylesheet" href="style.css">
-<title>크라운폴</title>
 <!--PU-HEAD-->
 <style id="pu-css">
 /* ============================================================
@@ -279,191 +369,208 @@ html[data-theme="dark"] .pu-copy-box{ background:#1E1B18; color:#F4EFE6; }
 </style>
 </head>
 <body>
-<div id="app">
-
-  <!-- ================= 홈 ================= -->
-  <section id="scHome" class="screen">
-    <div class="topbar">
-      <div class="brand">
-        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
-          <defs>
-            <linearGradient id="mk" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#F7D27E"/><stop offset="1" stop-color="#C08A2C"/>
-            </linearGradient>
-          </defs>
-          <path d="M6 27h28l2.4-15-7.6 5L20 8l-8.8 9L3.6 12z" fill="url(#mk)"/>
-          <rect x="7" y="29" width="26" height="4.6" rx="2.2" fill="url(#mk)"/>
-          <circle cx="20" cy="19" r="2" fill="#0C0E13" opacity=".35"/>
-        </svg>
-        <span class="bt"><b data-i18n="title"></b></span>
-      </div>
-      <button class="ico" id="btnRules" aria-label="rules">ⓘ</button>
+<div id="hub">
+  <header id="hubTop">
+    <span class="mk" aria-hidden="true">🎮</span>
+    <div>
+      <h1 id="tTitle" data-k="title">창작 게임</h1>
+      <p class="sub" id="tSub" data-k="sub">직접 만든 오리지널 보드게임 3종</p>
     </div>
+    <button id="btnInfo" type="button" aria-label="안내">ⓘ</button>
+  </header>
 
-    <p class="tag" data-i18n="tagline"></p>
+  <div id="strip"><i class="dot" aria-hidden="true"></i><p id="tStrip" data-k="strip"></p></div>
 
-    <ol class="strip" id="ruleStrip">
-      <li class="rc"><figure data-fig="1"></figure><div class="tx"><b data-i18n="r1"></b><span data-i18n="r1d"></span></div><i class="n">1</i></li>
-      <li class="rc"><figure data-fig="2"></figure><div class="tx"><b data-i18n="r2"></b><span data-i18n="r2d"></span></div><i class="n">2</i></li>
-      <li class="rc"><figure data-fig="3"></figure><div class="tx"><b data-i18n="r3"></b><span data-i18n="r3d"></span></div><i class="n">3</i></li>
-    </ol>
-
-    <div class="hero" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#FFDE93"/><stop offset=".55" stop-color="#E9B44C"/><stop offset="1" stop-color="#A9803A"/>
-      </linearGradient></defs>
-        <path d="M2.9 17.6 L3.9 7 L6.1 10.6 L8.1 5.6 L10.1 10.6 L12 4.6 L13.9 10.6 L15.9 5.6 L17.9 10.6 L20.1 7 L21.1 17.6 Z" fill="url(#hg)"/>
-        <rect x="2.7" y="18.2" width="18.6" height="3.1" rx="1.5" fill="url(#hg)"/>
-      </svg>
-    </div>
-    <div class="playbox">
-      <div class="seg" id="segVariant" role="group" aria-label="mode">
-        <button data-v="classic" data-i18n="variantClassic" aria-pressed="true"></button>
-        <button data-v="cards" data-i18n="variantCards" aria-pressed="false"></button>
-      </div>
-      <div class="seg" id="segDiff" role="group">
-        <button data-d="0" data-i18n="diff0" aria-pressed="false"></button>
-        <button data-d="1" data-i18n="diff1" aria-pressed="true"></button>
-        <button data-d="2" data-i18n="diff2" aria-pressed="false"></button>
-      </div>
-      <div class="seg" id="segMode" role="group">
-        <button data-m="ai" data-i18n="modeAI" aria-pressed="true"></button>
-        <button data-m="2p" data-i18n="mode2P" aria-pressed="false"></button>
-      </div>
-      <button class="cta" id="btnPlay"><span data-i18n="play"></span></button>
-    </div>
-
-    <div class="foot">
-      <div class="seg lang" id="segLang" role="group" aria-label="language">
-        <button data-l="ko" aria-pressed="true">KO</button>
-        <button data-l="en" aria-pressed="false">EN</button>
-        <button data-l="ja" aria-pressed="false">日本語</button>
-        <button data-l="zh" aria-pressed="false">中文</button>
-      </div>
-      <button class="ico" id="btnSound" aria-label="sound">♪</button>
-      <button class="ico" id="btnTheme" aria-label="theme">◐</button>
-    </div>
-    <a class="fb-row" id="fbLink" href="https://docs.google.com/forms/d/e/1FAIpQLSf4K4dWrPaKD0brswegQnVuher68KKtafdJZllqZ7wx6gQatQ/viewform" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
-      <span aria-hidden="true">💬</span><b data-i18n="feedback"></b><i data-i18n="feedbackNote"></i>
+  <div id="grid" role="list">
+    <a class="card" role="listitem" href="crownfall/" style="--a1:#f2b33d;--a2:#ef6a7c" data-g="crownfall">
+      <span class="art" aria-hidden="true">👑</span>
+      <span class="cm">
+        <span class="cname"><span data-k="n_cf">크라운폴</span><em class="badge" data-k="b_cf">2모드</em></span>
+        <span class="cdesc" data-k="d_cf">7×7 왕좌 대결 — 왕을 가두거나 왕좌에서 2턴 버티면 승리</span>
+        <span class="meta"><i data-k="c_ai">AI 3단계</i><i data-k="c_2p">2인 대전</i><i data-k="c_lang">4개국어</i><i data-k="c_rev">패배 복기</i></span>
+      </span>
+      <span class="go" aria-hidden="true">›</span>
     </a>
-    <div class="copyright">© 2026 CrownFall · Original work</div>
-  </section>
 
-  <!-- ================= 게임 ================= -->
-  <section id="scGame" class="screen hide">
-    <header class="hud">
-      <button class="ico" id="btnQuit" aria-label="home">‹</button>
-      <div class="hudmid">
-        <div class="turnline"><i class="dot" id="turnDot"></i><b id="turnTxt"></b><span class="num" id="turnNum"></span></div>
-        <div class="steps"><i id="stMove"></i><i id="stPlace"></i></div>
-      </div>
-      <div class="hudtool">
-        <button class="ico" id="btnHint" aria-label="hint">💡</button>
-        <button class="ico" id="btnUndo" aria-label="undo">↶</button>
-      </div>
-    </header>
+    <a class="card" role="listitem" href="stack-omok/" style="--a1:#49c7b0;--a2:#f2b33d" data-g="stack-omok">
+      <span class="art" aria-hidden="true">🧱</span>
+      <span class="cm">
+        <span class="cname"><span data-k="n_so">스택오목</span><em class="badge" data-k="b_so">진급</em></span>
+        <span class="cdesc" data-k="d_so">초석을 쌓고 합쳐 진급 — 가로·세로·대각 5줄을 먼저 완성</span>
+        <span class="meta"><i data-k="c_ai">AI 3단계</i><i data-k="c_2p">2인 대전</i><i data-k="c_lang">4개국어</i><i data-k="c_rev">패배 복기</i></span>
+      </span>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
 
-    <div class="scorebar">
-      <div class="side p1"><i class="dot" style="width:8px;height:8px;border-radius:50%;background:var(--p1);box-shadow:0 0 8px var(--p1)"></i><b id="sc1">0</b><span data-i18n="terr"></span></div>
-      <div class="thronechip"><b id="thTxt">–</b><span data-i18n="throne"></span></div>
-      <div class="side p2"><span data-i18n="terr"></span><b id="sc2">0</b><i class="dot" style="width:8px;height:8px;border-radius:50%;background:var(--p2);box-shadow:0 0 8px var(--p2)"></i></div>
-    </div>
-
-    <div class="boardwrap"><div id="board" class="board" role="grid"></div></div>
-
-    <div class="handbar hide" id="handbar" role="group"></div>
-
-    <div class="dock">
-      <div class="tray" id="tray"></div>
-      <div class="dockbtns">
-        <button class="ico big" id="btnRot" aria-label="rotate">⟳</button>
-      </div>
-    </div>
-
-    <div id="toast" class="toast" role="status"></div>
-  </section>
-</div>
-
-<!-- ================= 규칙 시트 ================= -->
-<div id="sheetRules" class="sheet hide">
-  <div class="card">
-    <div class="grab"></div>
-    <h2 data-i18n="rulesTitle"></h2>
-    <ul class="rl" id="rulesList"></ul>
-    <h3 class="rlh" data-i18n="rulesCardTitle"></h3>
-    <ul class="rl" id="cardRulesList"></ul>
-    <div class="seg lang" id="segLang2" role="group"></div>
-    <div style="height:10px"></div>
-    <button class="close" data-i18n="gotit" data-close="sheetRules"></button>
-  </div>
-</div>
-
-<!-- ================= 온보딩 ================= -->
-<div id="sheetObs" class="sheet hide">
-  <div class="card">
-    <div class="grab"></div>
-    <h2 data-i18n="onboardTitle"></h2>
-    <div class="obsteps" id="obsSteps"></div>
-    <button class="cta" id="btnObsGo" data-i18n="onboardGo"></button>
-  </div>
-</div>
-
-<!-- ================= 전술 카드 시트 ================= -->
-<div id="sheetCard" class="sheet hide">
-  <div class="card cardsheet">
-    <div class="grab"></div>
-    <div class="cardhero" id="cardHero"></div>
-    <h2 id="cardName"></h2>
-    <p class="carddesc" id="cardDesc"></p>
-    <p class="cardnote" id="cardNote"></p>
-    <div class="btnrow">
-      <button class="cta" id="btnCardPlay" data-i18n="cardUse"></button>
-      <button class="ghostbtn" id="btnCardClose" data-i18n="cardCancel"></button>
-    </div>
-  </div>
-</div>
-
-<!-- ================= 보상 카드 시트 ================= -->
-<div id="sheetReward" class="sheet hide">
-  <div class="card">
-    <div class="grab"></div>
-    <h2 data-i18n="rewardTitle"></h2>
-    <p class="cardsub" data-i18n="rewardSub"></p>
-    <div class="rewlist" id="rewList"></div>
-    <button class="close" id="btnRewardSkip" data-i18n="rewardSkip"></button>
-  </div>
-</div>
-
-<!-- ================= 결과 ================= -->
-<div id="sheetEnd" class="sheet hide">
-  <div class="card">
-    <div class="grab"></div>
-    <div class="rmark" id="endMark"></div>
-    <div class="result-title" id="endTitle"></div>
-    <div class="result-why" id="endWhy"></div>
-    <div class="statrow">
-      <div class="stat"><b id="endTurnN">0</b><span data-i18n="statTurn"></span></div>
-      <div class="stat"><b id="endTerr">0:0</b><span data-i18n="statTerr"></span></div>
-      <div class="stat"><b id="endCap">0:0</b><span data-i18n="statCap"></span></div>
-    </div>
-    <div class="btnrow">
-      <button class="cta" id="btnAgain" data-i18n="again"></button>
-      <button class="ghostbtn" id="btnHome" data-i18n="home"></button>
-    </div>
-    <a class="fb-line" id="fbEnd" href="https://docs.google.com/forms/d/e/1FAIpQLSf4K4dWrPaKD0brswegQnVuher68KKtafdJZllqZ7wx6gQatQ/viewform" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
-      <span aria-hidden="true">💬</span><span data-i18n="feedback"></span>
+    <a class="card" role="listitem" href="shift-link/" style="--a1:#9a7bff;--a2:#49c7b0" data-g="shift-link">
+      <span class="art" aria-hidden="true">⏳</span>
+      <span class="cm">
+        <span class="cname"><span data-k="n_sl">시프트링크</span><em class="badge" data-k="b_sl">밀기</em></span>
+        <span class="cdesc" data-k="d_sl">돌을 놓고 그 줄을 1칸 밀어 4줄을 잇는 2인 퍼즐 대전</span>
+        <span class="meta"><i data-k="c_ai">AI 3단계</i><i data-k="c_2p">2인 대전</i><i data-k="c_lang">4개국어</i><i data-k="c_rev">패배 복기</i></span>
+      </span>
+      <span class="go" aria-hidden="true">›</span>
     </a>
   </div>
+
+  <a id="fb" href="https://docs.google.com/forms/d/e/1FAIpQLSf4K4dWrPaKD0brswegQnVuher68KKtafdJZllqZ7wx6gQatQ/viewform" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
+    <span aria-hidden="true">💬</span><span data-k="fb">의견 보내기</span>
+  </a>
+  <p id="foot" data-k="note"></p>
+  <p id="copy">© 2026 Original works · no ads · no data</p>
 </div>
 
-<script src="engine-crownfall.js"></script>
-<script src="i18n.js"></script>
-<script src="app.js"></script>
-<script src="review.js"></script>
-<script src="pwa.js"></script>
+<div id="sheetInfo" hidden role="dialog" aria-modal="true" aria-labelledby="infoT">
+  <div class="c">
+    <h2 id="infoT" data-k="infoT">게임 안내</h2>
+    <div id="infoBody"></div>
+    <button id="infoClose" type="button" data-k="close">닫기</button>
+  </div>
+</div>
+
+<script>
+/* 🎮 창작 게임 허브 — 카드 1탭으로 각 게임 페이지(상대 경로)로 이동, 게임 안에서는 '‹ 목록'으로 복귀 */
+(function () {
+  'use strict';
+  var D = document, W = window;
+  var TX = {
+    ko: {
+      doc: '창작 게임 · 크라운폴 · 스택오목 · 시프트링크',
+      title: '창작 게임', sub: '직접 만든 오리지널 보드게임 3종',
+      strip: '세 종 모두 규칙·그림·AI를 처음부터 직접 만들었어요. 설치 없이 바로 하고, 판은 기기에만 저장됩니다.',
+      n_cf: '크라운폴', n_so: '스택오목', n_sl: '시프트링크',
+      b_cf: '2모드', b_so: '진급', b_sl: '밀기',
+      d_cf: '7×7 왕좌 대결 — 왕을 가두거나 왕좌에서 2턴 버티면 승리',
+      d_so: '초석을 쌓고 합쳐 진급 — 가로·세로·대각 5줄을 먼저 완성',
+      d_sl: '돌을 놓고 그 줄을 1칸 밀어 4줄을 잇는 2인 퍼즐 대전',
+      c_ai: 'AI 3단계', c_2p: '2인 대전', c_lang: '4개국어', c_rev: '패배 복기',
+      fb: '의견 보내기', note: '설치 없이 바로 · 오프라인 동작 · 광고 0 · 개인정보 0',
+      infoT: '게임 안내', close: '닫기', play: '바로 플레이',
+      i1: '<b>👑 크라운폴</b> — 체스의 왕 이동, 블록 타일, 바둑식 영토를 7×7 한 판에 얹었어요. 클래식과 전술 카드(덱빌딩) 두 가지 모드가 있습니다.',
+      i2: '<b>🧱 스택오목</b> — 9×9. 초석을 놓거나 같은 등급 두 개를 합쳐 진급시키며 가로·세로·대각 5줄을 먼저 만듭니다. 중앙 폐허 칸은 아무도 쓸 수 없어요.',
+      i3: '<b>⏳ 시프트링크</b> — 6×6. 돌을 놓은 뒤 그 줄을 1칸 밀어 4줄을 잇습니다. 방금 민 줄을 곧바로 되밀 수는 없어요.',
+      i4: '<b>🔍 패배 복기</b> — 지면 엔진이 승부 갈림길을 최대 3수 찾아 이유와 함께 보여 주고, 그 수부터 다시 둘 수 있어요.',
+      i5: '<b>⚙️ 화면 설정</b> — 아래 바에서 테마·글자 크기·여백·언어를 바꿀 수 있어요.',
+      i6: '<b>🔒 개인정보</b> — 로그인 없이 동작하고 이름·전화번호 같은 개인정보를 받지 않습니다. 판 기록은 이 기기 브라우저에만 저장됩니다.'
+    },
+    en: {
+      doc: 'Original Games · CrownFall · StackOmok · ShiftLink',
+      title: 'Original games', sub: 'Three board games built from scratch',
+      strip: 'Every rule, illustration and AI was made from scratch. Play right away — no install, and games are saved only on this device.',
+      n_cf: 'CrownFall', n_so: 'StackOmok', n_sl: 'ShiftLink',
+      b_cf: '2 modes', b_so: 'Promote', b_sl: 'Slide',
+      d_cf: '7×7 royal duel — trap the enemy crown or hold the throne for 2 turns',
+      d_so: 'Stack stones, merge to promote — finish five in a row first',
+      d_sl: 'Place a stone, slide its line one step — link four to win',
+      c_ai: '3 AI levels', c_2p: '2-player', c_lang: '4 languages', c_rev: 'Defeat review',
+      fb: 'Send feedback', note: 'No install · works offline · no ads · no personal data',
+      infoT: 'About the games', close: 'Close', play: 'Play now',
+      i1: '<b>👑 CrownFall</b> — a chess king, block tiles and go-style territory on one 7×7 board. Classic and card-tactics (deckbuilding) modes.',
+      i2: '<b>🧱 StackOmok</b> — 9×9. Place stones or merge two of a rank to promote, and finish five in a row first. The ruined centre cell is off limits.',
+      i3: '<b>⏳ ShiftLink</b> — 6×6. Place a stone, then slide its line one step to link four. You cannot slide the same line straight back.',
+      i4: '<b>🔍 Defeat review</b> — on a loss the engine finds up to 3 turning points with reasons and lets you replay from that move.',
+      i5: '<b>⚙️ Display settings</b> — theme, text size, spacing and language live in the bar below.',
+      i6: '<b>🔒 Privacy</b> — no sign-in and no personal data such as names or phone numbers. Your games are saved only in this browser.'
+    },
+    ja: {
+      doc: '創作ゲーム · クラウンフォール · スタック五目 · シフトリンク',
+      title: '創作ゲーム', sub: '一から作ったオリジナルボードゲーム3種',
+      strip: 'ルールも絵もAIもすべて自作です。インストール不要ですぐ遊べて、対局はこの端末にだけ保存されます。',
+      n_cf: 'クラウンフォール', n_so: 'スタック五目', n_sl: 'シフトリンク',
+      b_cf: '2モード', b_so: '昇格', b_sl: 'スライド',
+      d_cf: '7×7の王座決戦 — 敵の王を囲むか、王座で2ターン耐えれば勝利',
+      d_so: '石を積み、合体で昇格 — 縦横斜め5連を先に完成',
+      d_sl: '石を置いて列を1マスずらし、4列をそろえるパズル対戦',
+      c_ai: 'AI3段階', c_2p: '2人対戦', c_lang: '4か国語', c_rev: '敗因の振り返り',
+      fb: '意見を送る', note: 'インストール不要 · オフライン動作 · 広告なし · 個人情報なし',
+      infoT: 'ゲーム案内', close: '閉じる', play: 'すぐ遊ぶ',
+      i1: '<b>👑 クラウンフォール</b> — チェスの王の動き、ブロックタイル、囲碁式の領地を7×7の一枚に。クラシックとカード戦術(デッキ構築)の2モード。',
+      i2: '<b>🧱 スタック五目</b> — 9×9。石を置くか同じ等級2つを合体して昇格させ、縦横斜め5連を先に作ります。中央の廃墟マスは誰も使えません。',
+      i3: '<b>⏳ シフトリンク</b> — 6×6。石を置いたあとその列を1マスずらして4列をそろえます。直前にずらした列はすぐには戻せません。',
+      i4: '<b>🔍 敗因の振り返り</b> — 負けるとエンジンが勝負の分かれ目を最大3手、理由付きで示し、その手から打ち直せます。',
+      i5: '<b>⚙️ 画面設定</b> — 下のバーでテーマ・文字サイズ・余白・言語を変えられます。',
+      i6: '<b>🔒 個人情報</b> — ログインなしで動作し、名前や電話番号などの個人情報は受け取りません。対局はこのブラウザにだけ保存されます。'
+    },
+    zh: {
+      doc: '原创游戏 · 皇冠坠落 · 堆叠五目 · 移位连线',
+      title: '原创游戏', sub: '从零制作的3款棋类游戏',
+      strip: '规则、画面和 AI 全部自制。无需安装即可开玩，棋局只保存在本机。',
+      n_cf: '皇冠坠落', n_so: '堆叠五目', n_sl: '移位连线',
+      b_cf: '双模式', b_so: '升级', b_sl: '推移',
+      d_cf: '7×7 王座对决 —— 围住对方的王或在王座上撑过2回合即胜',
+      d_so: '堆石合体升级 —— 先连成横竖斜五子',
+      d_sl: '落子后把那一行推一格 —— 先连成四列',
+      c_ai: 'AI三段', c_2p: '双人对战', c_lang: '4种语言', c_rev: '失利复盘',
+      fb: '发送意见', note: '无需安装 · 离线运行 · 无广告 · 无个人信息',
+      infoT: '游戏说明', close: '关闭', play: '立即开玩',
+      i1: '<b>👑 皇冠坠落</b> —— 把国际象棋的王、方块领地和围棋式围地放在一张 7×7 棋盘上。经典与卡牌战术(构筑牌组)两种模式。',
+      i2: '<b>🧱 堆叠五目</b> —— 9×9。落子或把同等级两颗合体升级，先连成横竖斜五子。中央废墟格谁都不能用。',
+      i3: '<b>⏳ 移位连线</b> —— 6×6。落子后把那一行推一格，先连成四列；刚刚推过的行不能马上推回。',
+      i4: '<b>🔍 失利复盘</b> —— 输棋时引擎找出最多3个胜负分岔点并说明理由，可从那一手重新下。',
+      i5: '<b>⚙️ 屏幕设置</b> —— 下方栏可切换主题、字号、留白与语言。',
+      i6: '<b>🔒 隐私</b> —— 无需登录，不收集姓名、电话等个人信息。棋局只保存在本浏览器中。'
+    }
+  };
+  var LANGS = ['ko', 'en', 'ja', 'zh'];
+  function norm(l) { l = String(l || '').slice(0, 2).toLowerCase(); return LANGS.indexOf(l) >= 0 ? l : 'ko'; }
+  var st = { lang: norm(D.documentElement.lang || navigator.language || 'ko') };
+  function t(k) { var o = TX[st.lang] || TX.ko; return o[k] !== undefined ? o[k] : (TX.ko[k] || ''); }
+  function apply() {
+    D.documentElement.setAttribute('lang', st.lang);
+    try { D.title = t('doc'); } catch (e) {}
+    var els = D.querySelectorAll('[data-k]');
+    for (var i = 0; i < els.length; i++) {
+      var k = els[i].getAttribute('data-k');
+      if (els[i].tagName === 'P' && TX[st.lang] && TX[st.lang][k] && TX[st.lang][k].indexOf('<') >= 0) continue;
+      els[i].textContent = t(k);
+    }
+    var body = D.getElementById('infoBody');
+    body.innerHTML = '<p>' + t('i1') + '</p><p>' + t('i2') + '</p><p>' + t('i3') + '</p>' +
+      '<p>' + t('i4') + '</p><p>' + t('i5') + '</p><p>' + t('i6') + '</p>';
+  }
+  function setLang(l) { st.lang = norm(l); try { localStorage.setItem('gh.lang', st.lang); } catch (e) {} apply(); }
+  function getLang() { return st.lang; }
+  function themeNow() { return D.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+  function setTheme(v) {
+    D.documentElement.setAttribute('data-theme', v === 'dark' ? 'dark' : 'light');
+    try { localStorage.setItem('gh.theme', v === 'dark' ? 'dark' : 'light'); } catch (e) {}
+    var m = D.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', v === 'dark' ? '#10131c' : '#f4f1ea');
+  }
+  W.__PU_APP = { getLang: getLang, setLang: setLang, getTheme: themeNow, setTheme: setTheme };
+
+  /* 안내 시트 */
+  var sh = D.getElementById('sheetInfo');
+  function close() { sh.hidden = true; }
+  D.getElementById('btnInfo').addEventListener('click', function () { sh.hidden = false; });
+  D.getElementById('infoClose').addEventListener('click', close);
+  sh.addEventListener('click', function (e) { if (e.target === sh) close(); });
+  D.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+  /* 카드: 새 탭 없이 그 자리에서 이동(정적 href 그대로). 이동 직전 클릭 피드백만 준다 */
+  var cards = D.querySelectorAll('#grid .card');
+  for (var c = 0; c < cards.length; c++) {
+    cards[c].addEventListener('click', function () {
+      try { var g = this.getAttribute('data-g'); if (g) localStorage.setItem('gh.last', g); } catch (e) {}
+    });
+  }
+
+  try {
+    if (localStorage.getItem('gh.theme')) setTheme(localStorage.getItem('gh.theme'));
+  } catch (e) {}
+  apply();
+})();
+</script>
+<script>
+/* 홈 화면 설치 · 서비스 워커 (공개 웹 전용 · 외부 요청 0) */
+(function () {
+  'use strict';
+  if (!navigator.serviceWorker || location.protocol !== 'https:') return;
+  try { navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {}
+})();
+</script>
 <!--PU-BODY-->
 <script id="pu-js">
-window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "visibleWhen": "__puHomeVisible", "css": "html[data-pu] body{padding-bottom:0 !important}html[data-pu] #scHome{padding-bottom:calc(74px + env(safe-area-inset-bottom)) !important}html[data-pu] #scGame{padding-bottom:0 !important}"};
+window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "css": "html[data-pu] #hub{padding-bottom:calc(96px + env(safe-area-inset-bottom))}"};
 /* ============================================================
    PU — 공통 하단 바 · ⚙️ 화면 설정 (테마 / 글자 크기 / 화면 여백 / 언어)
    · 테마·언어는 각 앱이 이미 쓰던 저장키와 함수를 그대로 위임한다(window.__PU_APP).

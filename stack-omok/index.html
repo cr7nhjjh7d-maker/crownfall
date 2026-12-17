@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0B0E14">
+<meta name="description" content="StackOmok — stack stones into towers and citadels, five in a row wins. 9×9 original board game, 4 languages.">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="스택오목">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StackOmok">
+<meta property="og:title" content="스택오목 · StackOmok — 초석을 쌓아 5줄">
+<meta property="og:description" content="9×9 오리지널 보드게임. 초석을 놓거나 합체해 탑·성채로 진급, 가로·세로·대각 5줄을 완성하면 승리!">
+<meta property="og:url" content="https://cr7nhjjh7d-maker.github.io/crownfall/stack-omok/">
+<meta property="og:image" content="https://cr7nhjjh7d-maker.github.io/crownfall/stack-omok/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="스택오목 · StackOmok">
+<meta name="twitter:image" content="https://cr7nhjjh7d-maker.github.io/crownfall/stack-omok/og-image.png">
+
+<link rel="stylesheet" href="style.css">
+<title>스택오목</title>
+<!--PU-HEAD-->
+<style id="pu-css">
+/* ============================================================
+   PU — 공통 하단 바 · ⚙️ 화면 설정 시트 (2026-12-17)
+   · 색은 앱마다 다른 변수(--card/--panel 등)에 기대지 않고 자체 팔레트를 쓴다.
+     라이트/다크는 html[data-pu-theme] 로만 결정되므로 10개 앱에서 똑같이 보인다.
+   · 강조색만 앱의 --accent 가 있으면 그대로 빌려 앱 색감을 유지한다.
+   ============================================================ */
+html[data-pu-theme="light"]{
+  --pu-surface:#FFFFFF;
+  --pu-surface2:#F1F4F8;
+  --pu-ink:#121A24;
+  --pu-ink2:#39465A;
+  --pu-muted:#6B7686;
+  --pu-line:rgba(15,23,35,.13);
+  --pu-line2:rgba(15,23,35,.22);
+  --pu-bar:rgba(255,255,255,.94);
+  --pu-barline:rgba(15,23,35,.10);
+  --pu-chip:#FBFCFE;
+  --pu-shadow:0 -18px 48px -18px rgba(15,23,35,.28);
+}
+html[data-pu-theme="dark"], html[data-pu]:not([data-pu-theme]){
+  --pu-surface:#171C26;
+  --pu-surface2:#10151D;
+  --pu-ink:#F0ECE3;
+  --pu-ink2:#C8C2B6;
+  --pu-muted:#8C96A6;
+  --pu-line:rgba(255,255,255,.13);
+  --pu-line2:rgba(255,255,255,.24);
+  --pu-bar:rgba(12,15,21,.88);
+  --pu-barline:rgba(255,255,255,.10);
+  --pu-chip:#1D2430;
+  --pu-shadow:0 -18px 48px -18px rgba(0,0,0,.62);
+}
+html[data-pu]{
+  --pu-accent:var(--accent, #4FBFAD);
+}
+
+/* 하단 바가 마지막 콘텐츠를 가리지 않도록 본문 끝에 자리를 남긴다 */
+html[data-pu] body{
+  padding-bottom:calc(62px + env(safe-area-inset-bottom)) !important;
+  -webkit-user-select:none; user-select:none;
+  -webkit-touch-callout:none;
+}
+html[data-pu] input,
+html[data-pu] textarea,
+html[data-pu] pre,
+html[data-pu] code,
+html[data-pu] blockquote,
+html[data-pu] [contenteditable="true"],
+html[data-pu] .pu-selectable{
+  -webkit-user-select:text !important; user-select:text !important;
+  -webkit-touch-callout:default;
+}
+/* 앱이 상단에 두던 테마/언어 버튼은 화면에서 감춘다(설정 시트로 통합) */
+.pu-hide{ display:none !important; }
+
+#puBar{
+  position:fixed; left:0; right:0; bottom:0; z-index:40;
+  display:flex; align-items:center; gap:8px;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:var(--pu-bar);
+  border-top:1px solid var(--pu-barline);
+  -webkit-backdrop-filter:saturate(160%) blur(14px);
+  backdrop-filter:saturate(160%) blur(14px);
+  box-sizing:border-box;
+  font-family:var(--f-read, 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif);
+  -webkit-user-select:none; user-select:none;
+}
+#puBar[hidden], #puBar #puTop[hidden]{ display:none !important; }
+#puBar .pu-ic{
+  flex:0 0 auto; width:44px; height:44px; min-width:44px;
+  display:grid; place-items:center;
+  border-radius:14px; border:1px solid var(--pu-line);
+  background:var(--pu-chip);
+  color:var(--pu-ink); font-size:17px; line-height:1;
+  padding:0; margin:0; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#puBar .pu-ic:active{ transform:scale(.95); }
+#puBar .pu-main{
+  flex:1 1 auto; min-width:0; height:44px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  border-radius:14px; border:1px solid var(--pu-accent);
+  background:var(--pu-surface2);
+  color:var(--pu-accent);
+  font-size:15px; font-weight:800; letter-spacing:-.01em;
+  padding:0 12px; margin:0; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  font-family:inherit;
+}
+#puBar .pu-main .pu-ico{ font-size:17px; line-height:1; }
+#puBar .pu-main .pu-lbl{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#puBar .pu-main:active{ transform:scale(.99); }
+#puBar .pu-main[aria-expanded="true"]{ background:var(--pu-accent); color:#06201C; }
+
+/* ── 시트 ── */
+#puWrap{ position:fixed; inset:0; z-index:95; }
+#puWrap[hidden]{ display:none !important; }
+#puBd{
+  position:absolute; inset:0; background:rgba(4,6,10,.58);
+  opacity:0; transition:opacity .18s ease;
+}
+#puWrap.on #puBd{ opacity:1; }
+#puSheet{
+  position:absolute; left:0; right:0; bottom:0;
+  max-height:86vh; max-height:86dvh;
+  display:flex; flex-direction:column;
+  background:var(--pu-surface);
+  color:var(--pu-ink);
+  border-radius:22px 22px 0 0;
+  border-top:1px solid var(--pu-line);
+  box-shadow:var(--pu-shadow);
+  transform:translateY(12px); opacity:.98;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1), opacity .2s ease;
+  padding-bottom:calc(10px + env(safe-area-inset-bottom));
+  font-family:var(--f-read, 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif);
+  box-sizing:border-box;
+  -webkit-user-select:none; user-select:none;
+}
+#puWrap.on #puSheet{ transform:translateY(0); opacity:1; }
+#puSheet .pu-grip{
+  width:38px; height:4px; border-radius:2px; margin:8px auto 0;
+  background:var(--pu-line2);
+}
+#puSheet:focus{ outline:none; }
+#puSheet button:focus-visible{ outline:2px solid var(--pu-accent); outline-offset:2px; }
+#puSheet .pu-hd{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 14px 6px 18px;
+}
+#puSheet .pu-hd b{ font-size:16px; font-weight:800; letter-spacing:-.01em; color:var(--pu-ink); }
+#puSheet .pu-x{
+  width:44px; height:44px; min-width:44px; display:grid; place-items:center;
+  border:0; border-radius:12px; background:transparent; color:var(--pu-muted);
+  font-size:16px; cursor:pointer; padding:0; margin:0;
+  -webkit-tap-highlight-color:transparent;
+}
+#puSheet .pu-x:active{ background:var(--pu-surface2); }
+#puSheet .pu-body{
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:2px 16px 12px;
+}
+#puSheet .pu-grp{ margin-top:14px; }
+#puSheet .pu-grp:first-child{ margin-top:4px; }
+#puSheet .pu-grp h3{
+  margin:0 0 8px; font-size:12.5px; font-weight:800; letter-spacing:.02em;
+  color:var(--pu-muted);
+}
+#puSheet .pu-seg{
+  display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px;
+  border:1px solid var(--pu-line);
+  background:var(--pu-surface2);
+  border-radius:14px; padding:4px;
+}
+#puSheet .pu-seg button{
+  min-height:44px; border:0; border-radius:11px;
+  background:var(--pu-chip); color:var(--pu-ink2);
+  font-family:inherit; font-size:14px; font-weight:750; letter-spacing:-.01em;
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  padding:0 6px; margin:0; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#puSheet .pu-seg button[aria-pressed="true"]{
+  background:var(--pu-accent); color:#06201C;
+}
+#puSheet .pu-seg button .au{ font-weight:900; line-height:1; }
+#puSheet .pu-seg button .au.s1{ font-size:12px; }
+#puSheet .pu-seg button .au.s2{ font-size:15px; }
+#puSheet .pu-seg button .au.s3{ font-size:18px; }
+#puSheet .pu-grid{
+  display:grid; grid-template-columns:1fr 1fr; gap:6px;
+}
+#puSheet .pu-grid button{
+  min-height:48px; border-radius:13px;
+  border:1px solid var(--pu-line);
+  background:var(--pu-chip);
+  color:var(--pu-ink); font-family:inherit; font-size:14px; font-weight:750;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  padding:0 8px; margin:0; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#puSheet .pu-grid button[aria-pressed="true"]{
+  border-color:var(--pu-accent);
+  background:color-mix(in srgb, var(--pu-accent) 18%, var(--pu-surface));
+  color:var(--pu-accent);
+}
+#puSheet .pu-grid button .fn{ font-size:13px; opacity:.72; font-weight:800; }
+#puSheet .pu-note{
+  margin:14px 2px 2px; font-size:11.5px; line-height:1.5;
+  color:var(--pu-muted);
+}
+/* 하단 탭바에 ⚙️ 를 통합하는 앱 */
+.pu-navbtn{
+  border:0; background:transparent; border-radius:15px; padding:8px 4px 7px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  font-size:11px; font-weight:800; color:var(--pu-muted);
+  font-family:inherit; min-height:48px; cursor:pointer; margin:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.pu-navbtn[aria-expanded="true"]{ color:var(--pu-accent); }
+.pu-navbtn .g{ font-size:18px; line-height:1; }
+
+/* ── 허브로 돌아가기 링크 (CFG.back) ── */
+#puBar .pu-back{
+  width:auto; min-width:44px; padding:0 12px; gap:5px; display:flex; align-items:center; justify-content:center;
+  text-decoration:none; font-size:13.5px; font-weight:800; letter-spacing:-.01em;
+}
+#puBar .pu-back .pu-bl{ white-space:nowrap; }
+#puBar .pu-back:active{ transform:scale(.96); }
+
+/* ── 복사 토스트 ── */
+.pu-toast{
+  position:fixed; left:50%; transform:translateX(-50%) translateY(10px);
+  bottom:calc(76px + env(safe-area-inset-bottom)); z-index:120;
+  max-width:78vw; padding:9px 15px; border-radius:999px;
+  background:rgba(16,20,28,.94); color:#F6F3EC; border:1px solid rgba(255,255,255,.14);
+  font:600 12.5px/1.35 var(--f-read, 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif);
+  opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; text-align:center;
+}
+.pu-toast[data-on]{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ── 복사 선택 모달 (자동 복사가 막힌 기기) ── */
+.pu-copy{ position:fixed; inset:0; z-index:130; display:flex; align-items:flex-end; justify-content:center; }
+.pu-copy[hidden]{ display:none !important; }
+.pu-copy-bd{ position:absolute; inset:0; background:rgba(4,6,10,.55); }
+.pu-copy-box{
+  position:relative; width:100%; max-width:560px;
+  background:var(--pu-surface, #FFFDF8); color:var(--pu-ink, #1F1B16);
+  border-radius:20px 20px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+  box-shadow:0 -14px 40px rgba(0,0,0,.35);
+  font-family:var(--f-read, 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif);
+}
+html[data-theme="dark"] .pu-copy-box{ background:#1E1B18; color:#F4EFE6; }
+.pu-copy-h{ display:block; font-size:16px; font-weight:800; margin:0 0 6px; }
+.pu-copy-hint{ margin:0 0 10px; font-size:12px; line-height:1.5; opacity:.75; }
+.pu-copy-ta{
+  display:block; width:100%; box-sizing:border-box; min-height:84px; resize:none;
+  padding:10px 12px; border-radius:12px; border:1px solid rgba(128,128,128,.45);
+  background:rgba(128,128,128,.10); color:inherit; font:500 13px/1.5 inherit;
+  -webkit-user-select:text; user-select:text;
+}
+.pu-copy-row{ display:flex; gap:8px; margin-top:10px; }
+.pu-copy-btn{
+  flex:1 1 auto; min-height:44px; border-radius:12px; border:1px solid rgba(128,128,128,.45);
+  background:rgba(128,128,128,.14); color:inherit; font-size:14px; font-weight:800;
+  -webkit-tap-highlight-color:transparent;
+}
+.pu-copy-btn.pu-copy-x{ background:transparent; }
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= 홈 ================= -->
+  <section id="scHome" class="screen">
+    <div class="topbar">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="mkA" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFD894"/><stop offset="1" stop-color="#D89A3C"/>
+            </linearGradient>
+          </defs>
+          <rect x="6" y="26" width="28" height="8" rx="2.6" fill="url(#mkA)"/>
+          <rect x="9" y="16" width="22" height="8" rx="2.6" fill="url(#mkA)"/>
+          <rect x="12.5" y="6" width="15" height="8" rx="2.6" fill="url(#mkA)"/>
+          <path d="M13.2 6h1.8v2.2h2.4V6h1.6v2.2h2.4V6h1.6v2.2h2.4V6h1.6v3.6H13.2z" fill="#0B0E14" opacity=".55"/>
+          <circle cx="20" cy="20" r="1.5" fill="#0B0E14" opacity=".35"/>
+        </svg>
+        <span class="bt"><b data-i18n="title"></b><i data-i18n="sub"></i></span>
+      </div>
+      <button class="ico" id="btnRules" type="button">ⓘ</button>
+    </div>
+
+    <p class="tag" data-i18n="tagline"></p>
+
+    <ol class="strip" id="ruleStrip">
+      <li class="rc"><figure data-fig="1"></figure><div class="tx"><b data-i18n="r1"></b><span data-i18n="r1d"></span></div><i class="n">1</i></li>
+      <li class="rc"><figure data-fig="2"></figure><div class="tx"><b data-i18n="r2"></b><span data-i18n="r2d"></span></div><i class="n">2</i></li>
+      <li class="rc"><figure data-fig="3"></figure><div class="tx"><b data-i18n="r3"></b><span data-i18n="r3d"></span></div><i class="n">3</i></li>
+    </ol>
+
+    <div class="hero" id="hero" aria-hidden="true"></div>
+
+    <div class="record">
+      <span data-i18n="record"></span>
+      <b id="recTxt">0</b>
+      <i class="sep"></i>
+      <span id="diffLabel" class="dim"></span>
+    </div>
+
+    <div class="playbox">
+      <div class="seg" id="segDiff" role="group">
+        <button type="button" data-d="0" aria-pressed="false" data-i18n="diff0"></button>
+        <button type="button" data-d="1" aria-pressed="true" data-i18n="diff1"></button>
+        <button type="button" data-d="2" aria-pressed="false" data-i18n="diff2"></button>
+      </div>
+      <div class="seg" id="segMode" role="group">
+        <button type="button" data-m="ai" aria-pressed="true" data-i18n="modeAI"></button>
+        <button type="button" data-m="2p" aria-pressed="false" data-i18n="mode2P"></button>
+      </div>
+      <button class="cta" id="btnPlay" type="button"><span data-i18n="play"></span></button>
+    </div>
+
+    <div class="foot">
+      <div class="seg lang" id="segLang" role="group">
+        <button type="button" data-l="ko" aria-pressed="true">KO</button>
+        <button type="button" data-l="en" aria-pressed="false">EN</button>
+        <button type="button" data-l="ja" aria-pressed="false">日本語</button>
+        <button type="button" data-l="zh" aria-pressed="false">中文</button>
+      </div>
+      <button class="ico" id="btnSound" type="button">♪</button>
+      <button class="ico" id="btnTheme" type="button">◐</button>
+    </div>
+    <div class="copyright">© 2026 StackOmok · Original work</div>
+  </section>
+
+  <!-- ================= 대전 ================= -->
+  <section id="scGame" class="screen hide">
+    <header class="hud">
+      <button class="ico" id="btnQuit" type="button">‹</button>
+      <div class="hudmid">
+        <div class="turnline"><i class="dot" id="turnDot"></i><b id="turnTxt"></b><span class="num" id="turnNum"></span></div>
+        <div class="meter"><i id="met"></i></div>
+      </div>
+      <div class="hudtool">
+        <button class="ico" id="btnZoom" type="button">⤢</button>
+        <button class="ico" id="btnHint" type="button">💡</button>
+        <button class="ico" id="btnUndo" type="button">↶</button>
+      </div>
+    </header>
+
+    <div class="scorebar">
+      <div class="side p1"><i class="chip p1"></i><b id="sc1">0</b></div>
+      <div class="mid"><b id="midTxt"></b><span id="midSub">AI</span></div>
+      <div class="side p2"><b id="sc2">0</b><i class="chip p2"></i></div>
+    </div>
+
+    <div class="boardwrap" id="boardwrap"><div id="board" class="board" role="grid"></div></div>
+
+    <div class="detail" id="detail">
+      <div class="drow p1" id="d1"></div>
+      <div class="drow p2" id="d2"></div>
+    </div>
+
+    <div class="hintbar" id="hintBar"><span id="hintTxt"></span></div>
+
+    <div class="dock">
+      <div class="segtabs" id="segAct" role="group">
+        <button type="button" data-a="place" aria-pressed="true"><em class="mi mi1"></em><span data-i18n="actPlace"></span></button>
+        <button type="button" data-a="merge" aria-pressed="false"><em class="mi mi2"></em><span data-i18n="actMerge"></span></button>
+      </div>
+      <button class="cancelbtn hide" id="btnCancel" type="button" data-i18n="cancel"></button>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+  </section>
+</div>
+
+<!-- ================= 규칙 시트 ================= -->
+<div id="sheetRules" class="sheet hide">
+  <div class="card">
+    <div class="grab"></div>
+    <h2 data-i18n="rulesTitle"></h2>
+    <ul class="rl" id="rulesList"></ul>
+    <button class="close" id="btnRulesClose" type="button" data-i18n="close"></button>
+  </div>
+</div>
+
+<!-- ================= 결과 시트 ================= -->
+<div id="sheetEnd" class="sheet hide">
+  <div class="card">
+    <div class="grab"></div>
+    <div class="rmark" id="endMark"></div>
+    <div class="result-title" id="endTitle"></div>
+    <div class="result-why" id="endWhy"></div>
+    <div class="statrow">
+      <div class="stat"><b id="endTurnN">0</b><span data-i18n="statTurn"></span></div>
+      <div class="stat"><b id="endScore">0:0</b><span data-i18n="statScore"></span></div>
+      <div class="stat"><b id="endCap">0:0</b><span data-i18n="statCap"></span></div>
+    </div>
+    <div class="btnrow">
+      <button class="cta" id="btnAgain" type="button" data-i18n="again"></button>
+      <button class="ghostbtn" id="btnHome" type="button" data-i18n="home"></button>
+    </div>
+  </div>
+</div>
+
+<script src="engine-omok.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+<script src="review.js"></script>
+<script src="pwa.js"></script>
+<!--PU-BODY-->
+<script id="pu-js">
+window.PU_CFG={"app": "so", "hide": ["#segLang", "#segLang2", "#btnTheme"], "visibleWhen": "__puHomeVisible", "css": "html[data-pu] body{padding-bottom:0 !important}html[data-pu] #scHome{padding-bottom:calc(74px + env(safe-area-inset-bottom)) !important}html[data-pu] #scGame{padding-bottom:0 !important}"};
+/* ============================================================
+   PU — 공통 하단 바 · ⚙️ 화면 설정 (테마 / 글자 크기 / 화면 여백 / 언어)
+   · 테마·언어는 각 앱이 이미 쓰던 저장키와 함수를 그대로 위임한다(window.__PU_APP).
+   · 글자 크기·화면 여백은 앱의 CSS 규칙을 읽어 같은 선택자로 배율만 다시 쓴다(레이아웃 폭 불변).
+   · 모든 값은 localStorage(앱별 키)에 저장되어 새로고침 뒤에도 유지된다.
+   ============================================================ */
+(function () {
+  'use strict';
+  var D = document, W = window;
+  var CFG = W.PU_CFG || {};
+  var APP = CFG.app || 'app';
+  var SK = APP + '.pu.v1';
+  var LANGS = CFG.langs || ['ko', 'en', 'ja', 'zh'];
+  var FONT = { sm: 0.92, md: 1, lg: 1.12 };
+  var DENS = { tight: 0.76, normal: 1, loose: 1.24 };
+
+  /* ---------- 문구 ---------- */
+  var TX = {
+    ko: { bar: '화면 설정', barShort: '설정', title: '화면 설정', close: '닫기', top: '맨 위로', list: '목록', copied: '복사했어요', copyHint: '이 기기에서는 자동 복사가 막혀 있어요. 아래 글자를 길게 눌러 복사해 주세요.', copySel: '전체 선택', copyTitle: '복사할 내용',
+      theme: '테마', light: '라이트', dark: '다크',
+      font: '글자 크기', fsm: '작게', fmd: '보통', flg: '크게',
+      dens: '화면 여백', dt: '촘촘', dn: '보통', dl: '여유',
+      lang: '언어', note: '설정은 이 기기에 저장되어 다음에도 그대로 적용됩니다.' },
+    en: { bar: 'Display', barShort: 'Display', title: 'Display settings', close: 'Close', top: 'Back to top', list: 'List', copied: 'Copied', copyHint: 'Automatic copy is blocked on this device. Press and hold the text below to copy it.', copySel: 'Select all', copyTitle: 'Text to copy',
+      theme: 'Theme', light: 'Light', dark: 'Dark',
+      font: 'Text size', fsm: 'Small', fmd: 'Default', flg: 'Large',
+      dens: 'Spacing', dt: 'Tight', dn: 'Default', dl: 'Roomy',
+      lang: 'Language', note: 'Saved on this device and applied next time too.' },
+    ja: { bar: '画面設定', barShort: '設定', title: '画面設定', close: '閉じる', top: 'ページ上部へ', list: '一覧', copied: 'コピーしました', copyHint: 'この端末では自動コピーが使えません。下の文字を長押ししてコピーしてください。', copySel: 'すべて選択', copyTitle: 'コピーする内容',
+      theme: 'テーマ', light: 'ライト', dark: 'ダーク',
+      font: '文字サイズ', fsm: '小', fmd: '標準', flg: '大',
+      dens: '余白', dt: '詰める', dn: '標準', dl: 'ゆったり',
+      lang: '言語', note: '設定はこの端末に保存され、次回も適用されます。' },
+    zh: { bar: '屏幕设置', barShort: '设置', title: '屏幕设置', close: '关闭', top: '回到顶部', list: '列表', copied: '已复制', copyHint: '此设备无法自动复制，请长按下方文字复制。', copySel: '全选', copyTitle: '要复制的内容',
+      theme: '主题', light: '浅色', dark: '深色',
+      font: '字号', fsm: '小', fmd: '标准', flg: '大',
+      dens: '行距', dt: '紧凑', dn: '标准', dl: '宽松',
+      lang: '语言', note: '设置保存在本机，下次打开同样适用。' }
+  };
+
+  var state = { font: 'md', dens: 'normal' };
+  try {
+    var raw = W.localStorage.getItem(SK);
+    if (raw) {
+      var o = JSON.parse(raw);
+      if (o && FONT[o.font]) state.font = o.font;
+      if (o && DENS[o.dens]) state.dens = o.dens;
+    }
+  } catch (e) {}
+  function save() {
+    try { W.localStorage.setItem(SK, JSON.stringify({ font: state.font, dens: state.dens })); } catch (e) {}
+  }
+
+  /* ---------- 앱 연결고리 ---------- */
+  function AP() { return W.__PU_APP || {}; }
+  function langNow() {
+    var a = AP();
+    try { var l = a.getLang ? a.getLang() : (D.documentElement.lang || 'ko'); } catch (e) { l = 'ko'; }
+    if (LANGS.indexOf(l) < 0) l = LANGS[0];
+    return l;
+  }
+  function themeNow() {
+    var a = AP();
+    try { if (a.getTheme) return a.getTheme(); } catch (e) {}
+    return D.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+  function setLang(l) {
+    var a = AP();
+    if (a.setLang) { try { a.setLang(l); } catch (e) {} }
+    syncAll();
+  }
+  function setTheme(t) {
+    var a = AP();
+    if (a.setTheme) { try { a.setTheme(t); } catch (e) {} }
+    else D.documentElement.setAttribute('data-theme', t);
+    syncAll();
+  }
+  function t(k) { var l = langNow(); return (TX[l] || TX.ko)[k] || (TX.ko)[k] || ''; }
+
+  /* ---------- CSS 규칙 스케일 ---------- */
+  var BASE = null;      /* [{sel, media, font, pt, pb, mt, mb, gap, rgap}] */
+  var MINFIX = [];      /* 터치 44px 보정된 요소들 */
+  var SKIP_DENS = /(button|\bbtn\b|btn|\.tab\b|tablabel|\bchip|\.seg\b|dock|\.cta\b|\bico\b|icon|dbtn|swbtn|\.x\b|favbtn|chipbtn|iconbtn|icon-btn|navbtn|rail|gmg|rb-btn|ut-btn|msbtn|opt\b)/i;
+
+  function pxNum(v) {
+    if (!v) return null;
+    var m = /^(-?\d*\.?\d+)px$/.exec(String(v).trim());
+    return m ? parseFloat(m[1]) : null;
+  }
+  function collect() {
+    if (BASE) return BASE;
+    var out = [];
+    var sheets = D.styleSheets;
+    for (var i = 0; i < sheets.length; i++) {
+      var sh = sheets[i], own = sh.ownerNode;
+      if (own && own.id && own.id.indexOf('pu-') === 0) continue;
+      var rules;
+      try { rules = sh.cssRules || sh.rules; } catch (e) { rules = null; }
+      if (rules) walk(rules, '');
+    }
+    BASE = out;
+    return out;
+
+    function walk(list, media) {
+      for (var j = 0; j < list.length; j++) {
+        var r = list[j];
+        try {
+          if (r.media && r.cssRules) { walk(r.cssRules, media ? media + ' and ' + r.media.mediaText : r.media.mediaText); continue; }
+          if (r.type !== 1 || !r.selectorText || !r.style) continue;
+          var st = r.style;
+          var fv = st.getPropertyValue('font-size');
+          var f = pxNum(fv);
+          var fraw = null;
+          if (f === null && fv && /(px|vw|vh|vmin|vmax)/.test(fv) && !/em\b/.test(fv)) fraw = fv.trim();
+          var pt = pxNum(st.getPropertyValue('padding-top'));
+          var pb = pxNum(st.getPropertyValue('padding-bottom'));
+          var mt = pxNum(st.getPropertyValue('margin-top'));
+          var mb = pxNum(st.getPropertyValue('margin-bottom'));
+          var g = st.getPropertyValue('gap') || st.getPropertyValue('grid-gap');
+          var rg = st.getPropertyValue('row-gap');
+          var gn = pxNum(g), rgn = pxNum(rg);
+          if (f === null && fraw === null && pt === null && pb === null && mt === null && mb === null && gn === null && rgn === null) continue;
+          out.push({ sel: r.selectorText, media: media, font: f, fraw: fraw, pt: pt, pb: pb, mt: mt, mb: mb, gap: gn, rgap: rgn, keepPad: SKIP_DENS.test(r.selectorText) });
+        } catch (e) {}
+      }
+    }
+  }
+  function round(v) { return Math.round(v * 100) / 100; }
+  /* clamp(25px, 7.2vw, 34px) 처럼 단위가 섞인 글자 크기 — px·vw 숫자만 같은 비율로 키운다 */
+  function scaleNums(v, f) {
+    return String(v).replace(/(-?\d*\.?\d+)(px|vw|vh|vmin|vmax|%)/g, function (m, n, u) {
+      return round(parseFloat(n) * f) + u;
+    });
+  }
+  function buildCSS() {
+    var fs = FONT[state.font] || 1, df = DENS[state.dens] || 1;
+    if (fs === 1 && df === 1) return '';
+    var list = collect(), groups = {}, order = [];
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i], d = [];
+      if (fs !== 1) {
+        if (r.font !== null && r.font > 0) d.push('font-size:' + round(r.font * fs) + 'px !important');
+        else if (r.fraw) d.push('font-size:' + scaleNums(r.fraw, fs) + ' !important');
+      }
+      if (df !== 1) {
+        if (r.mt !== null) d.push('margin-top:' + round(r.mt * df) + 'px !important');
+        if (r.mb !== null) d.push('margin-bottom:' + round(r.mb * df) + 'px !important');
+        if (r.gap !== null) d.push('gap:' + round(r.gap * df) + 'px !important');
+        if (r.rgap !== null) d.push('row-gap:' + round(r.rgap * df) + 'px !important');
+        if (!r.keepPad) {
+          if (r.pt !== null) d.push('padding-top:' + round(Math.max(0, r.pt) * df) + 'px !important');
+          if (r.pb !== null) d.push('padding-bottom:' + round(Math.max(0, r.pb) * df) + 'px !important');
+        }
+      }
+      if (!d.length) continue;
+      var mk = r.media || '';
+      if (!groups[mk]) { groups[mk] = []; order.push(mk); }
+      groups[mk].push(r.sel + '{' + d.join(';') + '}');
+    }
+    var out = [];
+    for (var k = 0; k < order.length; k++) {
+      var m = order[k], body = groups[m].join('\n');
+      out.push(m ? '@media ' + m + '{\n' + body + '\n}' : body);
+    }
+    return out.join('\n');
+  }
+  function scaleEl() {
+    var el = D.getElementById('pu-scale');
+    if (!el) { el = D.createElement('style'); el.id = 'pu-scale'; }
+    if (!el.parentNode) D.head.appendChild(el);
+    return el;
+  }
+  function clearFix() {
+    for (var i = 0; i < MINFIX.length; i++) { try { MINFIX[i].style.minHeight = ''; } catch (e) {} }
+    MINFIX = [];
+  }
+  function interactives() {
+    var nodes = D.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[role="tab"],[role="checkbox"],[role="radio"]');
+    var out = [], n = 0;
+    for (var i = 0; i < nodes.length && n < 900; i++) {
+      var e = nodes[i];
+      if (e.closest('#puBar') || e.closest('#puWrap')) continue;
+      var r = e.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) continue;
+      out.push([e, r.height]); n++;
+    }
+    return out;
+  }
+  function applyScale() {
+    var st = scaleEl();
+    var fs = FONT[state.font] || 1, df = DENS[state.dens] || 1;
+    clearFix();
+    if (fs === 1 && df === 1) { st.textContent = ''; return; }
+    st.textContent = '';
+    var base = interactives();
+    st.textContent = buildCSS();
+    var after = interactives();
+    var map = new Map();
+    for (var i = 0; i < base.length; i++) map.set(base[i][0], base[i][1]);
+    for (var j = 0; j < after.length; j++) {
+      var e = after[j][0], h0 = map.get(e), h1 = after[j][1];
+      if (h0 != null && h0 >= 44 && h1 < 43.6) { e.style.minHeight = '44px'; MINFIX.push(e); }
+    }
+  }
+  function applyRootFont() {
+    var fs = FONT[state.font] || 1;
+    var st = D.getElementById('pu-root');
+    if (!st) { st = D.createElement('style'); st.id = 'pu-root'; D.head.appendChild(st); }
+    st.textContent = fs === 1 ? '' : ':root,html{font-size:' + round(16 * fs) + 'px !important}';
+  }
+
+  /* ---------- UI ---------- */
+  var bar, btnTop, btnOpen, wrap, sheet, lastFocus;
+  function el(tag, cls, txt) { var e = D.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  function hideAppControls() {
+    var sel = CFG.hide || [];
+    for (var i = 0; i < sel.length; i++) {
+      var nodes;
+      try { nodes = D.querySelectorAll(sel[i]); } catch (e) { continue; }
+      for (var j = 0; j < nodes.length; j++) nodes[j].classList.add('pu-hide');
+    }
+  }
+
+  function appCSS() {
+    if (!CFG.css) return;
+    var st = D.getElementById('pu-app') || D.createElement('style');
+    st.id = 'pu-app';
+    st.textContent = CFG.css;
+    if (!st.parentNode) D.head.appendChild(st);
+  }
+
+  function build() {
+    D.documentElement.setAttribute('data-pu', APP);
+    hideAppControls();
+    appCSS();
+
+    bar = el('div'); bar.id = 'puBar';
+
+    btnTop = el('button', 'pu-ic'); btnTop.type = 'button'; btnTop.id = 'puTop';
+    btnTop.innerHTML = '<span aria-hidden="true">↑</span>';
+    btnTop.hidden = true;
+    btnTop.addEventListener('click', function () {
+      var tgt = CFG.scrollEl ? D.querySelector(CFG.scrollEl) : null;
+      if (tgt) tgt.scrollTo({ top: 0, behavior: 'smooth' });
+      else W.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    btnOpen = el('button', 'pu-main'); btnOpen.type = 'button'; btnOpen.id = 'puOpen';
+    btnOpen.setAttribute('aria-haspopup', 'dialog');
+    btnOpen.setAttribute('aria-expanded', 'false');
+    var ico = el('span', 'pu-ico', '⚙️'); ico.setAttribute('aria-hidden', 'true');
+    var lbl = el('span', 'pu-lbl', '');
+    btnOpen.appendChild(ico); btnOpen.appendChild(lbl);
+    btnOpen.addEventListener('click', openSheet);
+
+    if (CFG.back) {
+      try {
+        var back = D.createElement('a');
+        back.id = 'puBack';
+        back.className = 'pu-ic pu-back';
+        back.href = String(CFG.back);
+        back.innerHTML = '<span aria-hidden="true">‹</span><span class="pu-bl">' + (CFG.backLabel || t('list')) + '</span>';
+        back.setAttribute('aria-label', t('list'));
+        bar.appendChild(back);
+      } catch (e0) {}
+    }
+    bar.appendChild(btnTop); bar.appendChild(btnOpen);
+
+    /* 시트 */
+    wrap = el('div'); wrap.id = 'puWrap'; wrap.hidden = true;
+    var bd = el('div'); bd.id = 'puBd'; bd.addEventListener('click', closeSheet);
+    sheet = el('div'); sheet.id = 'puSheet'; sheet.setAttribute('tabindex', '-1'); sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'puTtl');
+    var grip = el('div', 'pu-grip');
+    var hd = el('div', 'pu-hd');
+    var ttl = el('b', '', ''); ttl.id = 'puTtl';
+    var x = el('button', 'pu-x'); x.type = 'button'; x.id = 'puX'; x.innerHTML = '<span aria-hidden="true">✕</span>';
+    x.addEventListener('click', closeSheet);
+    hd.appendChild(ttl); hd.appendChild(x);
+    var body = el('div', 'pu-body'); body.id = 'puBody';
+
+    body.appendChild(group('theme', [['light', 'light'], ['dark', 'dark']], 'theme', false));
+    body.appendChild(group('font', [['sm', 'fsm'], ['md', 'fmd'], ['lg', 'flg']], 'font', true));
+    body.appendChild(group('dens', [['tight', 'dt'], ['normal', 'dn'], ['loose', 'dl']], 'dens', false));
+    if (LANGS.length > 1) {
+      var lg = el('section', 'pu-grp');
+      var lgh = el('h3', '', ''); lgh.id = 'puLangH';
+      var grid = el('div', 'pu-grid'); grid.id = 'puLangBox';
+      lg.appendChild(lgh); lg.appendChild(grid); body.appendChild(lg);
+    }
+    var note = el('p', 'pu-note', ''); note.id = 'puNote';
+    body.appendChild(note);
+
+    sheet.appendChild(grip); sheet.appendChild(hd); sheet.appendChild(body);
+    wrap.appendChild(bd); wrap.appendChild(sheet);
+    D.body.appendChild(wrap);
+
+    if (CFG.bar === 'nav' && CFG.navSel) {
+      var nav = D.querySelector(CFG.navSel);
+      if (nav) {
+        btnOpen.className = 'pu-navbtn';
+        btnOpen.innerHTML = '';
+        var g = el('span', 'g', '⚙️'); g.setAttribute('aria-hidden', 'true');
+        var gl = el('span', 'nl', '');
+        btnOpen.appendChild(g); btnOpen.appendChild(gl);
+        var inBox = nav.querySelector('.tb-in') || nav;
+        inBox.appendChild(btnOpen);
+        nav.setAttribute('data-pu-nav', '1');
+      } else D.body.appendChild(bar);
+    } else {
+      D.body.appendChild(bar);
+    }
+
+    D.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !wrap.hidden) { e.preventDefault(); closeSheet(); }
+    });
+  }
+
+  function group(kind, items, titleKey, hasAu) {
+    var sec = el('section', 'pu-grp');
+    var h = el('h3', '', ''); h.id = 'puH_' + kind; sec.appendChild(h);
+    var seg = el('div', 'pu-seg'); seg.id = 'puSeg_' + kind;
+    seg.setAttribute('role', 'group');
+    for (var i = 0; i < items.length; i++) {
+      (function (val, key) {
+        var b = el('button'); b.type = 'button'; b.setAttribute('data-v', val);
+        b.setAttribute('aria-pressed', 'false');
+        if (hasAu) {
+          var au = el('span', 'au s' + (i + 1), 'Aa'); au.setAttribute('aria-hidden', 'true');
+          b.appendChild(au);
+          var tx = el('span', 'lv', ''); tx.setAttribute('data-k', key);
+          b.appendChild(tx);
+        } else {
+          var tx2 = el('span', 'lv', ''); tx2.setAttribute('data-k', key); b.appendChild(tx2);
+        }
+        b.addEventListener('click', function () {
+          if (kind === 'theme') setTheme(val);
+          else if (kind === 'font') { state.font = val; save(); applyRootFont(); applyScale(); }
+          else if (kind === 'dens') { state.dens = val; save(); applyScale(); }
+          syncAll();
+        });
+        seg.appendChild(b);
+      })(items[i][0], items[i][1]);
+    }
+    sec.appendChild(seg);
+    return sec;
+  }
+
+  var LANG_NAME = { ko: '한국어', en: 'English', ja: '日本語', zh: '中文' };
+  var LANG_SHORT = { ko: 'KO', en: 'EN', ja: 'JA', zh: 'ZH' };
+  function buildLangs() {
+    var box = D.getElementById('puLangBox');
+    if (!box) return;
+    box.innerHTML = '';
+    for (var i = 0; i < LANGS.length; i++) {
+      (function (l) {
+        var b = el('button'); b.type = 'button'; b.setAttribute('data-l', l);
+        b.setAttribute('lang', l === 'zh' ? 'zh-CN' : l);
+        var nm = el('span', '', LANG_NAME[l] || l);
+        var fn = el('span', 'fn', LANG_SHORT[l] || '');
+        b.appendChild(nm); b.appendChild(fn);
+        b.addEventListener('click', function () { setLang(l); });
+        box.appendChild(b);
+      })(LANGS[i]);
+    }
+  }
+
+  function syncThemeAttr() {
+    var t = themeNow() === 'dark' ? 'dark' : 'light';
+    D.documentElement.setAttribute('data-pu-theme', t);
+    return t;
+  }
+
+  function syncAll() {
+    var l = langNow();
+    syncThemeAttr();
+    /* 하단 바 */
+    if (btnOpen) {
+      btnOpen.setAttribute('aria-label', t('bar'));
+      if (CFG.bar === 'nav') { var nl = btnOpen.querySelector('.nl'); if (nl) nl.textContent = t('barShort'); }
+      else { var pl = btnOpen.querySelector('.pu-lbl'); if (pl) pl.textContent = t('bar'); }
+    }
+    if (btnTop) { btnTop.setAttribute('aria-label', t('top')); btnTop.title = t('top'); }
+    /* 시트 문구 */
+    var ttl = D.getElementById('puTtl'); if (ttl) ttl.textContent = t('title');
+    var x = sheet && sheet.querySelector('.pu-x'); if (x) x.setAttribute('aria-label', t('close'));
+    var hTheme = D.getElementById('puH_theme'); if (hTheme) hTheme.textContent = t('theme');
+    var hFont = D.getElementById('puH_font'); if (hFont) hFont.textContent = t('font');
+    var hDens = D.getElementById('puH_dens'); if (hDens) hDens.textContent = t('dens');
+    var hLang = D.getElementById('puLangH'); if (hLang) hLang.textContent = t('lang');
+    var note = D.getElementById('puNote'); if (note) note.textContent = t('note');
+    var k = { theme: ['light', 'dark'], font: ['fsm', 'fmd', 'flg'], dens: ['dt', 'dn', 'dl'] };
+    for (var g in k) {
+      var seg = D.getElementById('puSeg_' + g);
+      if (!seg) continue;
+      var btns = seg.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        var sp = btns[i].querySelector('[data-k]');
+        if (sp) sp.textContent = t(k[g][i]);
+      }
+      var seg2 = D.getElementById('puSeg_' + g);
+      if (g === 'theme') mark(seg2, syncThemeAttr());
+      if (g === 'font') mark(seg2, state.font);
+      if (g === 'dens') mark(seg2, state.dens);
+    }
+    var lb = D.getElementById('puLangBox');
+    if (lb) {
+      var lbn = lb.querySelectorAll('button');
+      for (var j = 0; j < lbn.length; j++) {
+        lbn[j].setAttribute('aria-pressed', lbn[j].getAttribute('data-l') === l ? 'true' : 'false');
+      }
+    }
+  }
+  function mark(seg, val) {
+    if (!seg) return;
+    var btns = seg.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-v') === val ? 'true' : 'false');
+  }
+
+  var locked = false, prevOverflow = '';
+  function openSheet() {
+    BASE = null; collect();
+    wrap.hidden = false;
+    lastFocus = D.activeElement;
+    btnOpen.setAttribute('aria-expanded', 'true');
+    syncAll();
+    W.requestAnimationFrame(function () { wrap.className = 'on'; });
+    if (!locked) { prevOverflow = D.body.style.overflow; D.body.style.overflow = 'hidden'; locked = true; }
+    try { sheet.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeSheet() {
+    wrap.className = '';
+    btnOpen.setAttribute('aria-expanded', 'false');
+    if (locked) { D.body.style.overflow = prevOverflow || ''; locked = false; }
+    setTimeout(function () { if (!wrap.className) wrap.hidden = true; }, 200);
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  /* 상단으로 버튼 · 바 표시 조건 */
+  function updTop() {
+    if (!btnTop) return;
+    var tgt = CFG.scrollEl ? D.querySelector(CFG.scrollEl) : null;
+    var y = tgt ? tgt.scrollTop : (W.pageYOffset || D.documentElement.scrollTop || 0);
+    btnTop.hidden = y < 260;
+  }
+  function updVisible() {
+    if (!bar || !CFG.visibleWhen) return;
+    if (updVisible.busy) return;          /* 옵저버 재진입 방지 */
+    updVisible.busy = true;
+    try {
+      var show = true;
+      try { show = !!W[CFG.visibleWhen](); } catch (e) { show = true; }
+      /* 같은 값을 다시 쓰면 setAttribute 가 다시 mutation 을 만들어 무한 루프가 된다 → 값이 바뀔 때만 */
+      if (bar.hidden === show) bar.hidden = !show;
+      if (btnOpen && btnOpen.id === 'puOpen') {
+        var ex = (show && !wrap.hidden) ? 'true' : 'false';
+        if (btnOpen.getAttribute('aria-expanded') !== ex) btnOpen.setAttribute('aria-expanded', ex);
+      }
+    } finally { updVisible.busy = false; }
+  }
+
+  function init() {
+    build();
+    hideAppControls();
+    buildLangs();
+    applyRootFont();
+    applyScale();
+    syncAll();
+    W.addEventListener('scroll', updTop, { passive: true });
+    updTop();
+    /* 앱이 스스로 언어를 바꾼 경우(html lang 변경)에도 시트 문구를 맞춘다 */
+    try {
+      new MutationObserver(function () { syncAll(); }).observe(D.documentElement, { attributes: true, attributeFilter: ['lang', 'data-theme'] });
+    } catch (e) {}
+    if (CFG.visibleWhen) {
+      updVisible();
+      var mo = new MutationObserver(function () { updVisible(); });
+      mo.observe(D.body, { attributes: true, subtree: true, attributeFilter: ['class', 'hidden'] });
+      setInterval(updVisible, 800);
+    }
+  }
+
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init);
+  else init();
+
+
+  /* ---------- 복사: 클립보드 → textarea+execCommand → 선택 모달 (iOS 샌드박스 WebView 대비) ---------- */
+  var copyTa = null, copyWrap = null;
+  function copyToast(msg) {
+    try {
+      var el = D.getElementById('puToast');
+      if (!el) {
+        el = el0('div', 'pu-toast'); el.id = 'puToast';
+        el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+        D.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.setAttribute('data-on', '1');
+      if (copyToast.tm) clearTimeout(copyToast.tm);
+      copyToast.tm = setTimeout(function () { el.removeAttribute('data-on'); }, 2200);
+    } catch (e) {}
+  }
+  function el0(tag, cls, txt) {
+    var e = D.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function buildCopySheet() {
+    if (copyWrap) return copyWrap;
+    copyWrap = el0('div', 'pu-copy'); copyWrap.id = 'puCopy'; copyWrap.hidden = true;
+    copyWrap.setAttribute('role', 'dialog'); copyWrap.setAttribute('aria-modal', 'true');
+    var bd = el0('div', 'pu-copy-bd');
+    bd.addEventListener('click', hideCopySheet);
+    var box = el0('div', 'pu-copy-box');
+    var h = el0('b', 'pu-copy-h', t('copyTitle'));
+    var hint = el0('p', 'pu-copy-hint', t('copyHint'));
+    copyTa = D.createElement('textarea');
+    copyTa.id = 'puCopyTa'; copyTa.className = 'pu-copy-ta';
+    copyTa.setAttribute('readonly', ''); copyTa.setAttribute('rows', '3');
+    copyTa.setAttribute('aria-label', t('copyTitle'));
+    var row = el0('div', 'pu-copy-row');
+    var sel = el0('button', 'pu-copy-btn', t('copySel')); sel.type = 'button';
+    sel.addEventListener('click', function () { selectCopyText(); });
+    var cls = el0('button', 'pu-copy-btn pu-copy-x', t('close')); cls.type = 'button';
+    cls.addEventListener('click', hideCopySheet);
+    row.appendChild(sel); row.appendChild(cls);
+    box.appendChild(h); box.appendChild(hint); box.appendChild(copyTa); box.appendChild(row);
+    copyWrap.appendChild(bd); copyWrap.appendChild(box);
+    D.body.appendChild(copyWrap);
+    return copyWrap;
+  }
+  function selectCopyText() {
+    if (!copyTa) return false;
+    try {
+      copyTa.focus({ preventScroll: true });
+      copyTa.select();
+      if (copyTa.setSelectionRange) copyTa.setSelectionRange(0, String(copyTa.value || '').length);
+      return true;
+    } catch (e) { return false; }
+  }
+  function hideCopySheet() {
+    if (!copyWrap) return;
+    copyWrap.hidden = true;
+    try { copyWrap.className = 'pu-copy'; } catch (e) {}
+  }
+  function showCopySheet(text) {
+    try {
+      buildCopySheet();
+      var h = copyWrap.querySelector('.pu-copy-h');
+      var hint = copyWrap.querySelector('.pu-copy-hint');
+      var sel = copyWrap.querySelector('.pu-copy-btn');
+      var cls = copyWrap.querySelector('.pu-copy-x');
+      if (h) h.textContent = t('copyTitle');
+      if (hint) hint.textContent = t('copyHint');
+      if (sel) sel.textContent = t('copySel');
+      if (cls) cls.textContent = t('close');
+      if (copyTa) copyTa.value = String(text == null ? '' : text);
+      copyWrap.hidden = false;
+      copyWrap.className = 'pu-copy on';
+      setTimeout(selectCopyText, 60);
+    } catch (e) {}
+  }
+  function copyLegacy(text) {
+    var ok = false;
+    try {
+      var ta = D.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+      D.body.appendChild(ta);
+      try { ta.focus(); ta.select(); if (ta.setSelectionRange) ta.setSelectionRange(0, String(text).length); } catch (e) {}
+      try { ok = !!(D.execCommand && D.execCommand('copy')); } catch (e) { ok = false; }
+      D.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    return ok;
+  }
+  function copy(text, cb) {
+    var str = String(text == null ? '' : text);
+    var finished = false;
+    function done(ok) {
+      if (finished) return;
+      finished = true;
+      if (ok) copyToast(t('copied'));
+      try { if (cb) cb(!!ok); } catch (e) {}
+    }
+    function legacy() {
+      if (copyLegacy(str)) { done(true); return; }
+      showCopySheet(str); done(false);
+    }
+    try {
+      if (W.navigator && W.navigator.clipboard && W.navigator.clipboard.writeText) {
+        var pr = W.navigator.clipboard.writeText(str);
+        if (pr && pr.then) { pr.then(function () { done(true); }, legacy); return; }
+        legacy(); return;
+      }
+    } catch (e) {}
+    legacy();
+  }
+
+  /* 바깥에서 설정을 바꿀 수 있게 */
+  W.PU = {
+    open: openSheet, close: closeSheet,
+    copy: copy, copyText: copy, showCopy: showCopySheet,
+    setFont: function (v) { if (FONT[v]) { state.font = v; save(); applyRootFont(); applyScale(); syncAll(); } },
+    setDens: function (v) { if (DENS[v]) { state.dens = v; save(); applyScale(); syncAll(); } },
+    refresh: function () { BASE = null; applyScale(); syncAll(); }
+  };
+})();
+
+</script>
+<!--HUBBACK:START-->
+<style id="hubBackCss">
+#hubBack{position:fixed;right:0;top:50%;z-index:9000;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1px;width:46px;min-height:58px;padding:7px 2px;border-radius:15px 0 0 15px;
+  background:rgba(18,22,30,.84);color:#F6F3EC;border:1px solid rgba(255,255,255,.17);border-right:0;
+  text-decoration:none;font:700 11px/1.2 -apple-system,system-ui,'Noto Sans KR',sans-serif;letter-spacing:-.02em;
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:0 6px 18px rgba(0,0,0,.38);
+  transform:translateY(-50%);-webkit-tap-highlight-color:transparent}
+#hubBack[hidden]{display:none!important}
+#hubBack span{font-size:16px;line-height:1}
+#hubBack:active{transform:translateY(-50%) scale(.96)}
+#hubBack::after{content:"";position:absolute;left:-8px;top:-4px;bottom:-4px;width:54px}
+html[data-theme="light"] #hubBack,html[data-pu-theme="light"] #hubBack{
+  background:rgba(255,253,248,.95);color:#2C221E;border-color:rgba(0,0,0,.16)}
+@media print{#hubBack{display:none}}
+</style>
+<a id="hubBack" href="../" aria-label="목록" title="목록"><span aria-hidden="true">&#8249;</span><b>목록</b></a>
+<script>
+(function () {
+  'use strict';
+  var D = document, a = D.getElementById('hubBack');
+  if (!a) return;
+  var TX = { ko: '목록', en: 'List', ja: '一覧', zh: '列表' };
+  function lang() {
+    var l = String(D.documentElement.getAttribute('lang') || 'ko').toLowerCase();
+    if (l.indexOf('zh') === 0) return 'zh';
+    if (l.indexOf('ja') === 0) return 'ja';
+    if (l.indexOf('en') === 0) return 'en';
+    return 'ko';
+  }
+  function label() {
+    var v = TX[lang()] || TX.ko;
+    a.setAttribute('aria-label', v); a.title = v;
+    var b = a.querySelector('b'); if (b) b.textContent = v;
+  }
+  /* 대국 화면에서는 감춘다(판 위에 겹치면 오른쪽 끝 칸을 누르다 실수로 나가게 된다) */
+  function sync() {
+    var g = D.getElementById('scGame');
+    var inGame = !!g && !g.classList.contains('hide');
+    if (a.hidden === inGame) return;
+    a.hidden = inGame;
+  }
+  label();
+  try {
+    new MutationObserver(label).observe(D.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  } catch (e) {}
+  try {
+    var g = D.getElementById('scGame');
+    if (g) new MutationObserver(sync).observe(g, { attributes: true, attributeFilter: ['class'] });
+  } catch (e2) {}
+  setInterval(sync, 700);
+  sync();
+})();
+</script>
+<!--HUBBACK:END-->
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+ "name": "크라운폴 — CrownFall",
+ "short_name": "크라운폴",
+ "description": "체스·블록 타일·바둑을 한 판에: 7×7 왕좌 대결 + 카드 전술(덱빌딩) 모드. AI 대전 · 2인 대전 · 4개국어.",
+ "lang": "ko",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0C0E13",
+ "theme_color": "#0C0E13",
+ "categories": ["games", "board games"],
+ "icons": [
+  { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}
