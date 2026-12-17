@@ -1,6 +1,6 @@
 /* Service Worker — CrownFall (정적 에셋만 캐시 · 외부 요청 0) */
 'use strict';
-var VERSION = 'crownfall-v4-20261217';
+var VERSION = 'crownfall-v5-20261217';
 var PRECACHE = [
   './', './index.html', './style.css', './engine-crownfall.js', './i18n.js', './app.js', './pwa.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './og-image.png'

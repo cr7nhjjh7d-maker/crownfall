@@ -1,7 +1,7 @@
 /* Service Worker — 창작 게임 허브 (허브 문서·아이콘만 캐시 · 외부 요청 0)
    게임 폴더(crownfall/ stack-omok/ shift-link/)는 각 게임의 sw.js 가 따로 담당한다. */
 'use strict';
-var VERSION = 'games-hub-v1-20261217';
+var VERSION = 'games-hub-v2-20261217';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png',
   './icons/icon-512.png', './icons/apple-touch-icon.png', './og-image.png'];
 

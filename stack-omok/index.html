@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko" data-theme="dark">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -26,6 +27,10 @@
 
 <link rel="stylesheet" href="style.css">
 <title>스택오목</title>
+
+
+
+
 <!--PU-HEAD-->
 <style id="pu-css">
 /* ============================================================
@@ -276,6 +281,138 @@ html[data-theme="dark"] .pu-copy-box{ background:#1E1B18; color:#F4EFE6; }
 }
 .pu-copy-btn.pu-copy-x{ background:transparent; }
 
+/* ── 면책 고지 · 앱별 맞춤 고지 · 첫 방문 동의 (2026-12-17) ── */
+html[data-pu] #puDisc{
+  display:block; max-width:560px; margin:22px auto 0; padding:0 14px 10px;
+  box-sizing:border-box;
+  font-family:var(--f-read, 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif);
+  -webkit-user-select:none; user-select:none;
+}
+html[data-pu] #puDisc[hidden]{ display:none !important; }
+html[data-pu] #puDisc .pu-disc-in{
+  border:1px solid var(--pu-line);
+  background:var(--pu-surface2);
+  border-radius:14px;
+  padding:11px 13px 12px;
+  color:var(--pu-ink2);
+  font-size:12px; line-height:1.58;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+html[data-pu] #puDisc .pu-disc-t{ display:block; margin:0 0 4px; font-size:12.5px; font-weight:800; letter-spacing:.01em; color:var(--pu-ink); }
+html[data-pu] #puDisc .pu-disc-b{ margin:0; }
+html[data-pu] #puDisc .pu-disc-note{ margin:7px 0 0; padding-top:7px; border-top:1px dashed var(--pu-line2); font-size:11.5px; line-height:1.55; color:var(--pu-ink2); }
+html[data-pu] #puDisc .pu-disc-note[hidden]{ display:none !important; }
+
+#puSheet .pu-disc-grp{
+  margin-top:16px; padding:11px 12px 12px;
+  border:1px solid var(--pu-line); border-radius:13px; background:var(--pu-surface2);
+}
+#puSheet .pu-disc-grp h3{ margin:0 0 5px; color:var(--pu-ink); font-size:12.5px; }
+#puSheet .pu-disc-txt{ margin:0; font-size:12px; line-height:1.58; color:var(--pu-ink2); word-break:keep-all; overflow-wrap:anywhere; }
+#puSheet .pu-disc-note{ margin:7px 0 0; padding-top:7px; border-top:1px dashed var(--pu-line2); font-size:11.5px; line-height:1.55; color:var(--pu-ink2); word-break:keep-all; overflow-wrap:anywhere; }
+#puSheet .pu-disc-note[hidden]{ display:none !important; }
+
+/* 첫 방문 면책 동의 (CFG.consentGate:true 인 앱만) */
+#puConsent{
+  position:fixed; inset:0; z-index:10000;
+  display:flex; align-items:center; justify-content:center;
+  box-sizing:border-box; padding:22px 16px calc(22px + env(safe-area-inset-bottom));
+  background:var(--pu-surface); color:var(--pu-ink);
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+  font-family:var(--f-read, 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif);
+  -webkit-user-select:none; user-select:none;
+}
+#puConsent[hidden]{ display:none !important; }
+#puConsent .pu-consent-box{ width:100%; max-width:420px; margin:auto; }
+#puConsent .pu-consent-ico{ font-size:30px; line-height:1; margin-bottom:10px; }
+#puConsent h2{ margin:0 0 10px; font-size:20px; line-height:1.3; font-weight:800; letter-spacing:-.01em; color:var(--pu-ink); }
+#puConsent .pu-consent-langs{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:0 0 12px; }
+#puConsent .pu-consent-langs button{
+  min-height:44px; border:1px solid var(--pu-line); border-radius:11px;
+  background:var(--pu-chip); color:var(--pu-ink2); font-family:inherit;
+  font-size:13px; font-weight:750; padding:0 4px; margin:0; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#puConsent .pu-consent-langs button[aria-pressed="true"]{ border-color:var(--pu-accent); color:var(--pu-accent); background:color-mix(in srgb, var(--pu-accent) 16%, var(--pu-surface)); }
+#puConsent .pu-consent-b{ margin:0 0 10px; font-size:15px; line-height:1.6; font-weight:700; color:var(--pu-ink); word-break:keep-all; overflow-wrap:anywhere; }
+#puConsent .pu-consent-d{
+  margin:0 0 10px; padding:11px 12px; border-radius:12px;
+  border:1px solid var(--pu-line); background:var(--pu-surface2);
+  font-size:12px; line-height:1.58; color:var(--pu-ink2); word-break:keep-all; overflow-wrap:anywhere;
+}
+#puConsent .pu-consent-n{ margin:0 0 14px; font-size:12px; line-height:1.55; color:var(--pu-muted); word-break:keep-all; overflow-wrap:anywhere; }
+#puConsent .pu-consent-n[hidden]{ display:none !important; }
+#puConsent .pu-consent-btn{
+  width:100%; min-height:52px; border:0; border-radius:14px;
+  background:var(--pu-accent); color:#06201C;
+  font-family:inherit; font-size:15.5px; font-weight:800; letter-spacing:-.01em;
+  padding:10px 14px; margin:0; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#puConsent .pu-consent-btn:active{ transform:scale(.99); }
+#puConsent button:focus-visible{ outline:2px solid var(--pu-accent); outline-offset:2px; }
+
+/* ── 이용약관 · 면책 고지 전문 보기 버튼 & 모달 ── */
+html[data-pu] #puDisc .pu-disc-more{
+  display:inline-flex; align-items:center; min-height:44px; margin:6px 0 0; padding:0 2px;
+  border:0; background:none; cursor:pointer;
+  font-family:inherit; font-size:12px; font-weight:800; letter-spacing:-.01em;
+  color:var(--pu-accent); text-decoration:underline; text-underline-offset:2px;
+  -webkit-tap-highlight-color:transparent;
+}
+#puSheet .pu-disc-more-sheet{
+  display:flex; align-items:center; justify-content:center; width:100%; min-height:44px;
+  margin:10px 0 0; padding:0 10px; cursor:pointer;
+  border:1px solid var(--pu-line); border-radius:11px; background:var(--pu-chip);
+  color:var(--pu-accent); font-family:inherit; font-size:12.5px; font-weight:800;
+  -webkit-tap-highlight-color:transparent;
+}
+#puConsent .pu-consent-n{ margin-bottom:4px; }
+#puConsent .pu-consent-terms{
+  display:flex; align-items:center; justify-content:center; width:100%; min-height:44px;
+  margin:0 0 10px; padding:0 8px; border:0; border-radius:11px; background:transparent;
+  color:var(--pu-accent); font-family:inherit; font-size:13px; font-weight:800;
+  text-decoration:underline; text-underline-offset:2px; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#puTerms{ position:fixed; inset:0; z-index:10001; display:flex; align-items:flex-end; justify-content:center; }
+#puTerms[hidden]{ display:none !important; }
+#puTerms .pu-terms-bd{ position:absolute; inset:0; background:rgba(4,6,10,.62); }
+#puTerms .pu-terms-box{
+  position:relative; width:100%; max-width:600px; max-height:88vh; max-height:88dvh;
+  display:flex; flex-direction:column; overflow:hidden;
+  background:var(--pu-surface); color:var(--pu-ink);
+  border-radius:20px 20px 0 0; border-top:1px solid var(--pu-line); box-shadow:var(--pu-shadow);
+  font-family:var(--f-read, 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif);
+  box-sizing:border-box; text-align:left;
+}
+#puTerms .pu-terms-hd{ display:flex; align-items:center; justify-content:space-between; padding:10px 10px 6px 18px; border-bottom:1px solid var(--pu-line); }
+#puTerms .pu-terms-hd b{ font-size:16px; font-weight:800; letter-spacing:-.01em; color:var(--pu-ink); }
+#puTerms .pu-terms-x{ width:44px; height:44px; min-width:44px; display:grid; place-items:center; border:0; border-radius:12px; background:transparent; color:var(--pu-muted); font-size:16px; cursor:pointer; padding:0; margin:0; -webkit-tap-highlight-color:transparent; }
+#puTerms .pu-terms-body{ overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px 18px 8px; }
+#puTerms .pu-terms-eff{ margin:0 0 10px; font-size:12px; font-weight:700; color:var(--pu-muted); }
+#puTerms .pu-terms-sec{ margin:0 0 12px; }
+#puTerms .pu-terms-sec h3{ margin:0 0 4px; font-size:13.5px; font-weight:800; color:var(--pu-ink); }
+#puTerms .pu-terms-sec p{ margin:0; font-size:12.5px; line-height:1.62; color:var(--pu-ink2); word-break:keep-all; overflow-wrap:anywhere; }
+#puTerms .pu-terms-secw{ margin:3px 0 6px; padding:10px 12px; border-radius:12px; border:1px solid var(--pu-line); background:var(--pu-surface2); }
+#puTerms .pu-terms-secw h3{ margin:0 0 4px; font-size:12.5px; font-weight:800; color:var(--pu-ink); }
+#puTerms .pu-terms-secw p{ margin:0; font-size:12px; line-height:1.58; color:var(--pu-ink2); word-break:keep-all; overflow-wrap:anywhere; }
+#puTerms .pu-terms-ft{ padding:8px 16px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--pu-line); }
+#puTerms .pu-terms-close{ width:100%; min-height:48px; border:1px solid var(--pu-line); border-radius:13px; background:var(--pu-chip); color:var(--pu-ink); font-family:inherit; font-size:14.5px; font-weight:800; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+#puTerms button:focus-visible{ outline:2px solid var(--pu-accent); outline-offset:2px; }
+
+/* ── 정보 기준일 배너 (CFG.asOf · 정보·규정형 앱 상단) ── */
+html[data-pu] #puAsOf{
+  display:flex; align-items:center; justify-content:center; gap:6px; width:100%;
+  padding:5px 12px 4px; box-sizing:border-box;
+  background:var(--pu-surface2); border-bottom:1px solid var(--pu-line);
+  color:var(--pu-ink2); font-size:11.5px; font-weight:700; line-height:1.45; text-align:center;
+  font-family:var(--f-read, 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif);
+  -webkit-user-select:none; user-select:none; word-break:keep-all; overflow-wrap:anywhere;
+}
+html[data-pu] #puAsOf .pu-asof-ic{ font-size:12px; line-height:1; }
+#puConsent .pu-consent-f{ margin:0 0 10px; padding:0 2px; font-size:12px; line-height:1.55; color:var(--pu-muted); word-break:keep-all; overflow-wrap:anywhere; }
+
 </style>
 </head>
 <body>
@@ -421,9 +558,13 @@ html[data-theme="dark"] .pu-copy-box{ background:#1E1B18; color:#F4EFE6; }
 <script src="app.js"></script>
 <script src="review.js"></script>
 <script src="pwa.js"></script>
+
+
+
+
 <!--PU-BODY-->
 <script id="pu-js">
-window.PU_CFG={"app": "so", "hide": ["#segLang", "#segLang2", "#btnTheme"], "visibleWhen": "__puHomeVisible", "css": "html[data-pu] body{padding-bottom:0 !important}html[data-pu] #scHome{padding-bottom:calc(74px + env(safe-area-inset-bottom)) !important}html[data-pu] #scGame{padding-bottom:0 !important}"};
+window.PU_CFG={"app": "so", "hide": ["#segLang", "#segLang2", "#btnTheme"], "visibleWhen": "__puHomeVisible", "discEl": "#scHome", "note": {"ko": "개인정보·실명 입력을 권장하지 않습니다(닉네임만 사용). 이 게임은 이용자 데이터를 수집하지 않으며 무료·무과금으로 제공됩니다. 과몰입에 주의하세요.", "en": "Please do not enter personal information or your real name (use a nickname only). This game collects no user data and is free with no charges — please play in moderation.", "ja": "個人情報・実名の入力はおすすめしません（ニックネームのみ）。このゲームは利用者データを収集せず、無料・課金なしで提供されています。遊びすぎにご注意ください。", "zh": "请勿输入个人信息或真实姓名（仅使用昵称）。本游戏不收集用户数据，免费且无充值，请适度游戏。"}, "css": "html[data-pu] body{padding-bottom:0 !important}html[data-pu] #scHome{padding-bottom:calc(74px + env(safe-area-inset-bottom)) !important}html[data-pu] #scGame{padding-bottom:0 !important}"};
 /* ============================================================
    PU — 공통 하단 바 · ⚙️ 화면 설정 (테마 / 글자 크기 / 화면 여백 / 언어)
    · 테마·언어는 각 앱이 이미 쓰던 저장키와 함수를 그대로 위임한다(window.__PU_APP).
@@ -464,6 +605,41 @@ window.PU_CFG={"app": "so", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
       lang: '语言', note: '设置保存在本机，下次打开同样适用。' }
   };
 
+  /* ---------- 면책 고지 (4개국어 · 모든 프로그램 공통 기본 탑재) ---------- */
+  var DISC_T = { ko: '면책 고지', en: 'Disclaimer', ja: '免責事項', zh: '免责声明' };
+  var DISC = {
+    ko: '본 서비스의 정보·계산·분석·안내는 참고용이며, 실제 신청·계약·투자·결정 및 그 결과에 대한 최종 확인과 책임은 이용자 본인에게 있습니다. 제작자는 이용으로 발생한 직·간접적 손해에 책임을 지지 않습니다.',
+    en: 'The information, calculations, analyses and guidance provided by this service are for reference only. Final verification of, and responsibility for, any actual application, contract, investment or decision and its results rest with the user. The creator is not liable for any direct or indirect damages arising from use of this service.',
+    ja: '本サービスの情報・計算・分析・案内はあくまで参考であり、実際の申請・契約・投資・決定およびその結果に関する最終確認と責任は利用者ご自身にあります。制作者は、本サービスの利用により生じた直接的・間接的な損害について責任を負いません。',
+    zh: '本服务提供的信息、计算、分析与指南仅供参考，实际申请、签约、投资、决定及其结果的最终确认与责任均由用户本人承担。制作者对因使用本服务而产生的直接或间接损失不承担责任。'
+  };
+  /* 첫 방문 면책 동의 (CFG.consentGate) */
+  var CONSENT = {
+    ko: { title: '면책 고지 및 동의', body: '본 서비스의 정보·계산·분석 결과는 참고용이며, 실제 신청·계약·투자·결정에 대한 최종 확인 및 책임은 이용자 본인에게 있음에 동의합니다.', btn: '확인 및 동의하고 시작', note: '동의하시면 바로 이용할 수 있습니다. 이 안내는 ⚙️ 화면 설정에서 언제든 다시 볼 수 있습니다.' },
+    en: { title: 'Disclaimer and consent', body: 'I agree that the information, calculations and analyses in this service are for reference only, and that final verification of, and responsibility for, any actual application, contract, investment or decision rest with me, the user.', btn: 'Agree and start', note: 'Once you agree, you can start right away. You can read this notice again anytime in Display settings (⚙️).' },
+    ja: { title: '免責事項と同意', body: '本サービスの情報・計算・分析結果はあくまで参考であり、実際の申請・契約・投資・決定に関する最終確認と責任は利用者本人にあることに同意します。', btn: '同意してはじめる', note: '同意するとすぐにご利用いただけます。この案内は⚙️画面設定からいつでも確認できます。' },
+    zh: { title: '免责声明与同意', body: '本人同意：本服务提供的信息、计算与分析结果仅供参考，实际申请、签约、投资、决定的最终确认与责任均由用户本人承担。', btn: '同意并开始', note: '同意后即可立即使用。此说明可随时在⚙️屏幕设置中再次查看。' }
+  };
+
+  /*TERMS-START*/
+  var TERMS_VER = "2026-12-17-v1";
+  var TERMS = {"ko":{"title":"이용약관 · 면책 고지","more":"⚖️ 이용약관 · 면책 고지 전문","moreShort":"약관 전문 보기","eff":"시행일 2026-12-17","noteH":"이 서비스에 대한 안내","sections":[["1. 목적","이 약관은 본 서비스(이하 \"서비스\")의 이용 조건과 면책 범위를 정합니다. 서비스를 이용함으로써 이용자는 이 약관에 동의한 것으로 봅니다."],["2. 서비스의 성격","서비스가 제공하는 정보·계산·분석·요약·안내·게임은 일반적인 참고 자료이며, 법률·세무·투자·부동산·취업·학업 등에 관한 전문가의 조언이나 공식 기관의 안내가 아닙니다. 서비스의 결과는 공개된 자료와 기준일을 바탕으로 하며, 이후 제도·법령·요금·게임 패치 등에 따라 달라질 수 있습니다."],["3. 이용자의 책임","실제 신청·계약·투자·결정 및 그 결과에 대한 최종 확인과 책임은 이용자 본인에게 있습니다. 이용자는 서비스의 결과만을 근거로 중요한 결정을 내리지 말고, 반드시 공식 기관·공식 안내·전문가의 확인을 거쳐야 합니다."],["4. 지식재산권","서비스의 화면·코드·디자인·글 등은 제작자에게 귀속하며, 법령이 허용하는 범위를 넘는 무단 복제·배포·변형을 금합니다. 각 게임·상표는 해당 권리자에게 귀속됩니다."],["5. 개인정보","서비스는 회원가입이나 개인정보(이름·연락처·주소·주민등록번호 등) 수집을 요구하지 않습니다. 입력한 내용은 이용자의 기기에만 저장되며 서버로 전송되지 않습니다. 다만 이용자가 직접 실명·연락처 등 개인정보를 입력하지 않도록 주의하세요."],["6. 금지 행위","서비스를 이용하여 법령을 위반하거나 타인의 권리를 침해하는 행위, 서비스의 정상적인 운영을 방해하거나 비정상적인 방법으로 접근하는 행위, 타인의 개인정보를 입력하거나 게시하는 행위를 금합니다."],["7. 면책","제작자는 서비스의 이용 또는 이용 불가로 발생한 직·간접적 손해, 데이터 손실, 기대 이익의 상실 등에 대해 책임을 지지 않습니다. 제작자는 서비스의 정보가 정확하고 최신임을 보장하지 않으며, 서비스의 중단·변경·종료에 대해 책임을 지지 않습니다. 제작자는 이용자 간 또는 이용자와 제3자 간의 분쟁에 책임을 지지 않습니다. 본 서비스는 무료로 제공되며 사전 예고 없이 변경·중단될 수 있고, 브라우저·기기에 저장된 데이터의 소실에 대해 제작자는 책임을 지지 않습니다."],["8. 준거법 및 분쟁","이 약관은 대한민국 법률에 따르며, 서비스 이용으로 분쟁이 발생한 경우 상호 협의를 우선하되, 협의가 되지 않으면 대한민국 법원을 관할 법원으로 합니다."],["9. 변경 및 시행일","이 약관은 2026년 12월 17일부터 시행합니다. 내용이 바뀌면 서비스 내 공지를 통해 알립니다."]]},"en":{"title":"Terms of Use · Disclaimer","more":"⚖️ Terms of Use · Full Disclaimer","moreShort":"Read full terms","eff":"Effective 17 December 2026","noteH":"About this service","sections":[["1. Purpose","These terms set out the conditions for using this service (the \"Service\") and the scope of its disclaimer. By using the Service you agree to these terms."],["2. Nature of the Service","The information, calculations, analyses, summaries, guidance and games provided by the Service are general reference material and are not professional advice or official guidance on legal, tax, investment, real-estate, employment or academic matters. Results are based on publicly available materials and the stated reference date and may change with later policy, law, fee or game-patch changes."],["3. User responsibility","Final verification of, and responsibility for, any actual application, contract, investment or decision and its consequences rest with the user. Do not make important decisions based on the Service's results alone; always confirm with official bodies, official guidance or a professional."],["4. Intellectual property","The Service's screens, code, design and text belong to the creator; copying, distributing or modifying them beyond what the law permits is prohibited. Game titles and trademarks belong to their respective owners."],["5. Privacy","The Service requires no sign-up and collects no personal information (name, contact details, address, national ID number, etc.). What you enter is stored only on your device and is not sent to a server. Please take care not to enter your real name, contact details or other personal information yourself."],["6. Prohibited conduct","You must not violate the law or infringe the rights of others through the Service; interfere with the normal operation of the Service or access it by abnormal means; or enter or post another person's personal information."],["7. Disclaimer","The creator is not liable for any direct or indirect damages, data loss or lost profits arising from the use of, or inability to use, the Service. The creator does not warrant that the information is accurate or current, and is not liable for interruptions, changes or discontinuation of the Service. The creator is not liable for disputes between users or between a user and a third party. This service is provided free of charge and may be changed or discontinued without prior notice; the creator is not liable for any loss of data saved in your browser or device."],["8. Governing law and disputes","These terms are governed by the laws of the Republic of Korea. Disputes arising from use of the Service shall first be resolved by discussion; failing that, the courts of the Republic of Korea have jurisdiction."],["9. Changes and effective date","These terms take effect on 17 December 2026. Changes will be announced within the Service."]]},"ja":{"title":"利用規約・免責事項","more":"⚖️ 利用規約・免責事項（全文）","moreShort":"規約全文を見る","eff":"施行日 2026-12-17","noteH":"このサービスについて","sections":[["1. 目的","本規約は、本サービス（以下「本サービス」）の利用条件および免責の範囲を定めます。本サービスを利用することで、利用者は本規約に同意したものとみなされます。"],["2. サービスの性質","本サービスが提供する情報・計算・分析・要約・案内・ゲームは一般的な参考資料であり、法律・税務・投資・不動産・就業・学業などに関する専門家の助言や公式機関の案内ではありません。本サービスの結果は公開された資料と基準日に基づくものであり、その後の制度・法令・料金・ゲームのパッチなどにより変わる場合があります。"],["3. 利用者の責任","実際の申請・契約・投資・決定およびその結果に関する最終確認と責任は利用者ご自身にあります。利用者は、本サービスの結果のみを根拠に重要な決定を行わず、必ず公式機関・公式案内・専門家の確認を経てください。"],["4. 知的財産権","本サービスの画面・コード・デザイン・文章などは制作者に帰属し、法令が認める範囲を超える無断の複製・配布・改変を禁じます。各ゲーム・商標はそれぞれの権利者に帰属します。"],["5. 個人情報","本サービスは会員登録や個人情報（氏名・連絡先・住所・住民登録番号など）の収集を求めません。入力した内容は利用者の端末にのみ保存され、サーバーには送信されません。ただし、利用者ご自身で実名・連絡先などの個人情報を入力しないようご注意ください。"],["6. 禁止行為","本サービスを利用して法令に違反し、または他者の権利を侵害する行為、本サービスの正常な運営を妨げる行為、不正な方法でアクセスする行為、他者の個人情報を入力または掲載する行為を禁じます。"],["7. 免責","制作者は、本サービスの利用または利用不能により生じた直接的・間接的な損害、データの損失、逸失利益などについて責任を負いません。制作者は、本サービスの情報が正確かつ最新であることを保証せず、本サービスの中断・変更・終了について責任を負いません。制作者は、利用者間または利用者と第三者との間の紛争について責任を負いません。 本サービスは無料で提供され、予告なく変更・中止されることがあります。ブラウザ・端末に保存されたデータが失われても、制作者は責任を負いません。"],["8. 準拠法および紛争","本規約は大韓民国の法律に従います。本サービスの利用により紛争が生じた場合は、まず協議により解決を図り、協議が整わない場合は大韓民国の裁判所を管轄裁判所とします。"],["9. 変更および施行日","本規約は2026年12月17日から施行します。内容が変わる場合は本サービス内のお知らせで告知します。"]]},"zh":{"title":"服务条款 · 免责声明","more":"⚖️ 服务条款 · 免责声明全文","moreShort":"查看条款全文","eff":"施行日 2026-12-17","noteH":"关于本服务","sections":[["1. 目的","本条款规定本服务（以下简称“本服务”）的使用条件及免责范围。使用本服务即视为您同意本条款。"],["2. 服务性质","本服务提供的信息、计算、分析、摘要、指南及游戏仅为一般参考资料，不构成法律、税务、投资、房地产、就业或学业等方面的专业意见或官方指引。本服务的结果基于公开资料及基准日，可能因之后的制度、法令、资费或游戏更新等而发生变化。"],["3. 用户责任","实际申请、签约、投资、决定及其结果的最终确认与责任均由用户本人承担。请勿仅依据本服务的结果作出重要决定，务必经过官方机构、官方指引或专业人士确认。"],["4. 知识产权","本服务的界面、代码、设计及文字等归制作者所有；禁止超出法律允许范围的擅自复制、传播或修改。各游戏及商标归各自权利人所有。"],["5. 个人信息","本服务无需注册，也不收集个人信息（姓名、联系方式、地址、居民身份证号等）。您输入的内容仅保存在您的设备上，不会发送至服务器。但请注意不要自行输入真实姓名、联系方式等个人信息。"],["6. 禁止行为","禁止利用本服务违反法令或侵害他人权利；妨碍本服务正常运营或以不正当方式访问；输入或发布他人的个人信息。"],["7. 免责","制作者对因使用或无法使用本服务而产生的直接或间接损失、数据丢失、预期利益损失等不承担责任。制作者不保证本服务信息的准确性和及时性，也不对服务的中断、变更或终止承担责任。制作者不对用户之间或用户与第三方之间的纠纷承担责任。 本服务免费提供，可能未经预告而变更或中断。浏览器·设备中保存的数据如有丢失，制作者不承担责任。"],["8. 适用法律及争议解决","本条款适用大韩民国法律。因使用本服务产生争议时，双方应优先协商解决；协商不成的，以大韩民国法院为管辖法院。"],["9. 变更及施行日","本条款自2026年12月17日起施行。内容变更时将在服务内公告。"]]}};
+/*TERMS-END*/
+  /* 무료 제공 · 데이터 소실 면책 (동의 모달) */
+  var FREE = {
+    ko: '본 서비스는 무료로 제공되며 사전 예고 없이 변경·중단될 수 있습니다. 브라우저·기기에 저장된 데이터가 사라져도 제작자는 책임을 지지 않습니다.',
+    en: 'This service is provided free of charge and may be changed or discontinued without prior notice. The creator is not liable for any loss of data saved in your browser or device.',
+    ja: '本サービスは無料で提供され、予告なく変更・中止されることがあります。ブラウザ・端末に保存されたデータが失われても、制作者は責任を負いません。',
+    zh: '本服务免费提供，可能未经预告而变更或中断。浏览器·设备中保存的数据如有丢失，制作者不承担责任。'
+  };
+  /* 정보 기준일 (CFG.asOf 가 있는 앱만 상단에 표시) */
+  var ASOF = {
+    ko: '기준일: {d} (이후 변경 가능 · 공식 확인 필수)',
+    en: 'As of {d} (may change later · official confirmation required)',
+    ja: '基準日: {d}（変更の可能性あり・公式確認必須）',
+    zh: '基准日：{d}（之后可能变更 · 必须官方确认）'
+  };
+
   var state = { font: 'md', dens: 'normal' };
   try {
     var raw = W.localStorage.getItem(SK);
@@ -502,6 +678,18 @@ window.PU_CFG={"app": "so", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
     syncAll();
   }
   function t(k) { var l = langNow(); return (TX[l] || TX.ko)[k] || (TX.ko)[k] || ''; }
+  /* 면책 문구 — 앱별 맞춤 고지(CFG.note)는 {ko,en,ja,zh} 사전 또는 문자열 */
+  function discNow() { var l = langNow(); return { t: DISC_T[l] || DISC_T.ko, b: DISC[l] || DISC.ko }; }
+  function noteNow() {
+    var n = CFG.note;
+    if (!n) return '';
+    if (typeof n === 'string') return n;
+    var l = langNow();
+    return n[l] || n.ko || '';
+  }
+  function consentNow() { var l = langNow(); return CONSENT[l] || CONSENT.ko; }
+  function freeNow() { var l = langNow(); return FREE[l] || FREE.ko; }
+  function asOfNow() { if (!CFG.asOf) return ''; var l = langNow(); return (ASOF[l] || ASOF.ko).replace('{d}', String(CFG.asOf)); }
 
   /* ---------- CSS 규칙 스케일 ---------- */
   var BASE = null;      /* [{sel, media, font, pt, pb, mt, mb, gap, rgap}] */
@@ -637,6 +825,7 @@ window.PU_CFG={"app": "so", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
 
   /* ---------- UI ---------- */
   var bar, btnTop, btnOpen, wrap, sheet, lastFocus;
+  var discEl = null, consentWrap = null, consentBtn = null;
   function el(tag, cls, txt) { var e = D.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 
   function hideAppControls() {
@@ -717,6 +906,15 @@ window.PU_CFG={"app": "so", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
     }
     var note = el('p', 'pu-note', ''); note.id = 'puNote';
     body.appendChild(note);
+
+    /* 면책 고지 (⚙️ 화면 설정 시트 안에도 항상 표시) */
+    var dg = el('section', 'pu-grp pu-disc-grp'); dg.id = 'puDiscGrp';
+    var dgh = el('h3', '', ''); dgh.id = 'puDiscH';
+    var dgb = el('p', 'pu-disc-txt'); dgb.id = 'puDiscBody';
+    var dgn = el('p', 'pu-disc-note'); dgn.id = 'puDiscNote'; dgn.hidden = true;
+    var dgm = el('button', 'pu-disc-more pu-disc-more-sheet'); dgm.type = 'button'; dgm.id = 'puDiscTermsBtn';
+    dgm.addEventListener('click', openTerms);
+    dg.appendChild(dgh); dg.appendChild(dgb); dg.appendChild(dgn); dg.appendChild(dgm); body.appendChild(dg);
 
     sheet.appendChild(grip); sheet.appendChild(hd); sheet.appendChild(body);
     wrap.appendChild(bd); wrap.appendChild(sheet);
@@ -837,6 +1035,34 @@ window.PU_CFG={"app": "so", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
         lbn[j].setAttribute('aria-pressed', lbn[j].getAttribute('data-l') === l ? 'true' : 'false');
       }
     }
+    /* 면책 고지 문구 (푸터 · 설정 시트 · 동의 모달) */
+    var dd = discNow(), nn = noteNow();
+    if (discEl) discEl.setAttribute('aria-label', dd.t);
+    var eT = D.getElementById('puDiscT'); if (eT) eT.textContent = dd.t;
+    var eB = D.getElementById('puDiscB'); if (eB) eB.textContent = dd.b;
+    var eH = D.getElementById('puDiscH'); if (eH) eH.textContent = dd.t;
+    var eS = D.getElementById('puDiscBody'); if (eS) eS.textContent = dd.b;
+    var e1 = D.getElementById('puDiscNoteF'), e2 = D.getElementById('puDiscNote');
+    if (e1) { e1.textContent = nn; e1.hidden = !nn; }
+    if (e2) { e2.textContent = nn; e2.hidden = !nn; }
+    if (consentWrap) {
+      var c = consentNow();
+      var ct = D.getElementById('puConsentT'); if (ct) ct.textContent = c.title;
+      var cb = D.getElementById('puConsentB'); if (cb) cb.textContent = c.body;
+      var cd = D.getElementById('puConsentD'); if (cd) cd.textContent = dd.b;
+      var cn = D.getElementById('puConsentN'); if (cn) { cn.textContent = nn || c.note; cn.hidden = !(nn || c.note); }
+      var cf = D.getElementById('puConsentF'); if (cf) cf.textContent = freeNow();
+      if (consentBtn) consentBtn.textContent = c.btn;
+      var cl = D.getElementById('puConsentLangs');
+      if (cl) { var cbt = cl.querySelectorAll('button'); for (var ci = 0; ci < cbt.length; ci++) cbt[ci].setAttribute('aria-pressed', cbt[ci].getAttribute('data-l') === l ? 'true' : 'false'); }
+    }
+    /* 이용약관 · 면책 고지 전문 버튼 */
+    var TT = termsNow();
+    var b1 = D.getElementById('puDiscTerms'); if (b1) b1.textContent = TT.more;
+    var b2 = D.getElementById('puDiscTermsBtn'); if (b2) b2.textContent = TT.more;
+    var b3 = D.getElementById('puConsentTerms'); if (b3) b3.textContent = '⚖️ ' + TT.moreShort;
+    var aT = D.getElementById('puAsOfT'); if (aT) aT.textContent = asOfNow();
+    syncTerms();
   }
   function mark(seg, val) {
     if (!seg) return;
@@ -879,11 +1105,176 @@ window.PU_CFG={"app": "so", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
       try { show = !!W[CFG.visibleWhen](); } catch (e) { show = true; }
       /* 같은 값을 다시 쓰면 setAttribute 가 다시 mutation 을 만들어 무한 루프가 된다 → 값이 바뀔 때만 */
       if (bar.hidden === show) bar.hidden = !show;
+      /* 몰입 화면(게임 대국·문제 풀이)에서는 면책 푸터도 함께 숨긴다 */
+      if (discEl && discEl.hidden === show) discEl.hidden = !show;
       if (btnOpen && btnOpen.id === 'puOpen') {
         var ex = (show && !wrap.hidden) ? 'true' : 'false';
         if (btnOpen.getAttribute('aria-expanded') !== ex) btnOpen.setAttribute('aria-expanded', ex);
       }
     } finally { updVisible.busy = false; }
+  }
+
+  /* ---------- 면책 고지 푸터 (본문 끝 · CFG.discEl 이 있으면 그 안에) ---------- */
+  function buildDisc() {
+    var host = null;
+    if (CFG.discEl) { try { host = D.querySelector(CFG.discEl); } catch (e) { host = null; } }
+    discEl = el('footer', 'pu-disc'); discEl.id = 'puDisc';
+    discEl.setAttribute('role', 'note');
+    var inb = el('div', 'pu-disc-in');
+    var dt = el('b', 'pu-disc-t'); dt.id = 'puDiscT';
+    var db = el('p', 'pu-disc-b'); db.id = 'puDiscB';
+    var dn = el('p', 'pu-disc-note'); dn.id = 'puDiscNoteF'; dn.hidden = true;
+    var more = el('button', 'pu-disc-more'); more.type = 'button'; more.id = 'puDiscTerms';
+    more.addEventListener('click', openTerms);
+    inb.appendChild(dt); inb.appendChild(db); inb.appendChild(dn); inb.appendChild(more);
+    discEl.appendChild(inb);
+    if (host) host.appendChild(discEl);
+    else D.body.appendChild(discEl);
+  }
+
+  /* ---------- 이용약관 · 면책 고지 전문 모달 (모든 앱 공용) ---------- */
+  var termsWrap = null;
+  function termsNow() { var l = langNow(); return TERMS[l] || TERMS.ko; }
+  function buildTerms() {
+    if (termsWrap) return;
+    termsWrap = el('div'); termsWrap.id = 'puTerms'; termsWrap.hidden = true;
+    termsWrap.setAttribute('role', 'dialog'); termsWrap.setAttribute('aria-modal', 'true');
+    termsWrap.setAttribute('aria-labelledby', 'puTermsT');
+    var bd = el('div', 'pu-terms-bd'); bd.addEventListener('click', closeTerms);
+    var box = el('div', 'pu-terms-box');
+    var hd = el('div', 'pu-terms-hd');
+    var tt = el('b', ''); tt.id = 'puTermsT';
+    var x = el('button', 'pu-terms-x'); x.type = 'button'; x.id = 'puTermsX';
+    x.innerHTML = '<span aria-hidden="true">✕</span>';
+    x.addEventListener('click', closeTerms);
+    hd.appendChild(tt); hd.appendChild(x);
+    var body = el('div', 'pu-terms-body'); body.id = 'puTermsBody';
+    var eff = el('p', 'pu-terms-eff'); eff.id = 'puTermsEff';
+    var secs = el('div', 'pu-terms-secs'); secs.id = 'puTermsSecs';
+    var nw = el('section', 'pu-terms-secw'); nw.id = 'puTermsNoteWrap'; nw.hidden = true;
+    var nh = el('h3', ''); nh.id = 'puTermsNoteH';
+    var np = el('p', ''); np.id = 'puTermsNote';
+    nw.appendChild(nh); nw.appendChild(np);
+    body.appendChild(eff); body.appendChild(secs); body.appendChild(nw);
+    var ft = el('div', 'pu-terms-ft');
+    var cb = el('button', 'pu-terms-close'); cb.type = 'button'; cb.id = 'puTermsClose';
+    cb.addEventListener('click', closeTerms);
+    ft.appendChild(cb);
+    box.appendChild(hd); box.appendChild(body); box.appendChild(ft);
+    termsWrap.appendChild(bd); termsWrap.appendChild(box);
+    D.body.appendChild(termsWrap);
+    D.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && termsWrap && !termsWrap.hidden) { e.preventDefault(); closeTerms(); }
+    });
+  }
+  function syncTerms() {
+    if (!termsWrap) return;
+    var T = termsNow();
+    var tt = D.getElementById('puTermsT'); if (tt) tt.textContent = T.title;
+    var eff = D.getElementById('puTermsEff'); if (eff) eff.textContent = T.eff;
+    var secs = D.getElementById('puTermsSecs');
+    if (secs) {
+      secs.innerHTML = '';
+      for (var i = 0; i < T.sections.length; i++) {
+        var sec = el('section', 'pu-terms-sec');
+        sec.appendChild(el('h3', '', T.sections[i][0]));
+        sec.appendChild(el('p', '', T.sections[i][1]));
+        secs.appendChild(sec);
+      }
+    }
+    var nn = noteNow();
+    var nw = D.getElementById('puTermsNoteWrap'); if (nw) nw.hidden = !nn;
+    if (nn) {
+      var nh = D.getElementById('puTermsNoteH'); if (nh) nh.textContent = T.noteH;
+      var np = D.getElementById('puTermsNote'); if (np) np.textContent = nn;
+    }
+    var x = D.getElementById('puTermsX'); if (x) x.setAttribute('aria-label', t('close'));
+    var cb = D.getElementById('puTermsClose'); if (cb) cb.textContent = t('close');
+  }
+  function openTerms() {
+    buildTerms();
+    syncTerms();
+    termsWrap.hidden = false;
+    try { D.getElementById('puTermsX').focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeTerms() {
+    if (!termsWrap) return;
+    termsWrap.hidden = true;
+  }
+
+  /* ---------- 첫 방문 면책 동의 (CFG.consentGate, DO/DO NOT: 기본 off) ---------- */
+  var CONSENT_KEY = APP + '.pu.consent.v1';
+  var consentPrevBody = '', consentPrevHtml = '';
+  function consentRec() { try { var raw = W.localStorage.getItem(CONSENT_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+  function hasConsent() { var o = consentRec(); return !!(o && o.v === TERMS_VER); }
+  function saveConsent() {
+    try { W.localStorage.setItem(CONSENT_KEY, JSON.stringify({ v: TERMS_VER, termsVersion: TERMS_VER, at: new Date().toISOString(), app: APP })); } catch (e) {}
+  }
+  function agreeConsent() {
+    if (!consentWrap) return;
+    saveConsent();
+    consentWrap.hidden = true;
+    D.body.style.overflow = consentPrevBody || '';
+    D.documentElement.style.overflow = consentPrevHtml || '';
+    syncAll();
+    try { if (consentBtn && consentBtn.blur) consentBtn.blur(); } catch (e) {}
+  }
+  function buildConsent() {
+    if (!CFG.consentGate || hasConsent()) return;
+    consentWrap = el('div'); consentWrap.id = 'puConsent';
+    consentWrap.setAttribute('role', 'dialog');
+    consentWrap.setAttribute('aria-modal', 'true');
+    consentWrap.setAttribute('aria-labelledby', 'puConsentT');
+    var box = el('div', 'pu-consent-box');
+    var ico = el('div', 'pu-consent-ico', '⚖️'); ico.setAttribute('aria-hidden', 'true');
+    var ttl = el('h2', ''); ttl.id = 'puConsentT';
+    var msg = el('p', 'pu-consent-b'); msg.id = 'puConsentB';
+    if (LANGS.length > 1) {
+      var lrow = el('div', 'pu-consent-langs'); lrow.id = 'puConsentLangs'; lrow.setAttribute('role', 'group');
+      for (var i = 0; i < LANGS.length; i++) {
+        (function (lg) {
+          var lb = el('button'); lb.type = 'button'; lb.setAttribute('data-l', lg);
+          lb.setAttribute('lang', lg === 'zh' ? 'zh-CN' : lg);
+          lb.textContent = LANG_NAME[lg] || lg;
+          lb.addEventListener('click', function () { setLang(lg); });
+          lrow.appendChild(lb);
+        })(LANGS[i]);
+      }
+      box.appendChild(ico); box.appendChild(ttl); box.appendChild(lrow);
+    } else {
+      box.appendChild(ico); box.appendChild(ttl);
+    }
+    var full = el('p', 'pu-consent-d'); full.id = 'puConsentD';
+    var free = el('p', 'pu-consent-f'); free.id = 'puConsentF';
+    var note = el('p', 'pu-consent-n'); note.id = 'puConsentN'; note.hidden = true;
+    box.appendChild(msg); box.appendChild(full); box.appendChild(free); box.appendChild(note);
+    var ctb = el('button', 'pu-consent-terms'); ctb.type = 'button'; ctb.id = 'puConsentTerms';
+    ctb.addEventListener('click', openTerms);
+    box.appendChild(ctb);
+    consentBtn = el('button', 'pu-consent-btn'); consentBtn.type = 'button'; consentBtn.id = 'puConsentBtn';
+    consentBtn.addEventListener('click', agreeConsent);
+    box.appendChild(consentBtn);
+    consentWrap.appendChild(box);
+    D.body.appendChild(consentWrap);
+    consentPrevBody = D.body.style.overflow; consentPrevHtml = D.documentElement.style.overflow;
+    D.body.style.overflow = 'hidden'; D.documentElement.style.overflow = 'hidden';
+    syncAll();
+    setTimeout(function () { try { consentBtn.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    D.addEventListener('focusin', function (e) {
+      if (consentWrap && !consentWrap.hidden && !consentWrap.contains(e.target)) {
+        try { consentBtn.focus({ preventScroll: true }); } catch (e2) {}
+      }
+    });
+  }
+
+  /* ---------- 정보 기준일 배너 (CFG.asOf) ---------- */
+  function buildAsOf() {
+    if (!CFG.asOf) return;
+    var a = el('div', 'pu-asof'); a.id = 'puAsOf'; a.setAttribute('role', 'note');
+    var ic = el('span', 'pu-asof-ic', '🗓️'); ic.setAttribute('aria-hidden', 'true');
+    var tx = el('span', 'pu-asof-t'); tx.id = 'puAsOfT';
+    a.appendChild(ic); a.appendChild(tx);
+    D.body.insertBefore(a, D.body.firstChild);
   }
 
   function init() {
@@ -892,7 +1283,10 @@ window.PU_CFG={"app": "so", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
     buildLangs();
     applyRootFont();
     applyScale();
+    buildDisc();
+    buildAsOf();
     syncAll();
+    if (CFG.consentGate) buildConsent();
     W.addEventListener('scroll', updTop, { passive: true });
     updTop();
     /* 앱이 스스로 언어를 바꾼 경우(html lang 변경)에도 시트 문구를 맞춘다 */
@@ -1028,6 +1422,7 @@ window.PU_CFG={"app": "so", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
   W.PU = {
     open: openSheet, close: closeSheet,
     copy: copy, copyText: copy, showCopy: showCopySheet,
+    hasConsent: hasConsent,
     setFont: function (v) { if (FONT[v]) { state.font = v; save(); applyRootFont(); applyScale(); syncAll(); } },
     setDens: function (v) { if (DENS[v]) { state.dens = v; save(); applyScale(); syncAll(); } },
     refresh: function () { BASE = null; applyScale(); syncAll(); }
