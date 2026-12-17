@@ -229,6 +229,53 @@ html[data-pu] .pu-selectable{
 .pu-navbtn[aria-expanded="true"]{ color:var(--pu-accent); }
 .pu-navbtn .g{ font-size:18px; line-height:1; }
 
+/* ── 허브로 돌아가기 링크 (CFG.back) ── */
+#puBar .pu-back{
+  width:auto; min-width:44px; padding:0 12px; gap:5px; display:flex; align-items:center; justify-content:center;
+  text-decoration:none; font-size:13.5px; font-weight:800; letter-spacing:-.01em;
+}
+#puBar .pu-back .pu-bl{ white-space:nowrap; }
+#puBar .pu-back:active{ transform:scale(.96); }
+
+/* ── 복사 토스트 ── */
+.pu-toast{
+  position:fixed; left:50%; transform:translateX(-50%) translateY(10px);
+  bottom:calc(76px + env(safe-area-inset-bottom)); z-index:120;
+  max-width:78vw; padding:9px 15px; border-radius:999px;
+  background:rgba(16,20,28,.94); color:#F6F3EC; border:1px solid rgba(255,255,255,.14);
+  font:600 12.5px/1.35 var(--f-read, 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif);
+  opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; text-align:center;
+}
+.pu-toast[data-on]{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ── 복사 선택 모달 (자동 복사가 막힌 기기) ── */
+.pu-copy{ position:fixed; inset:0; z-index:130; display:flex; align-items:flex-end; justify-content:center; }
+.pu-copy[hidden]{ display:none !important; }
+.pu-copy-bd{ position:absolute; inset:0; background:rgba(4,6,10,.55); }
+.pu-copy-box{
+  position:relative; width:100%; max-width:560px;
+  background:var(--pu-surface, #FFFDF8); color:var(--pu-ink, #1F1B16);
+  border-radius:20px 20px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+  box-shadow:0 -14px 40px rgba(0,0,0,.35);
+  font-family:var(--f-read, 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif);
+}
+html[data-theme="dark"] .pu-copy-box{ background:#1E1B18; color:#F4EFE6; }
+.pu-copy-h{ display:block; font-size:16px; font-weight:800; margin:0 0 6px; }
+.pu-copy-hint{ margin:0 0 10px; font-size:12px; line-height:1.5; opacity:.75; }
+.pu-copy-ta{
+  display:block; width:100%; box-sizing:border-box; min-height:84px; resize:none;
+  padding:10px 12px; border-radius:12px; border:1px solid rgba(128,128,128,.45);
+  background:rgba(128,128,128,.10); color:inherit; font:500 13px/1.5 inherit;
+  -webkit-user-select:text; user-select:text;
+}
+.pu-copy-row{ display:flex; gap:8px; margin-top:10px; }
+.pu-copy-btn{
+  flex:1 1 auto; min-height:44px; border-radius:12px; border:1px solid rgba(128,128,128,.45);
+  background:rgba(128,128,128,.14); color:inherit; font-size:14px; font-weight:800;
+  -webkit-tap-highlight-color:transparent;
+}
+.pu-copy-btn.pu-copy-x{ background:transparent; }
+
 </style>
 </head>
 <body>
@@ -429,22 +476,22 @@ window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
 
   /* ---------- 문구 ---------- */
   var TX = {
-    ko: { bar: '화면 설정', barShort: '설정', title: '화면 설정', close: '닫기', top: '맨 위로',
+    ko: { bar: '화면 설정', barShort: '설정', title: '화면 설정', close: '닫기', top: '맨 위로', list: '목록', copied: '복사했어요', copyHint: '이 기기에서는 자동 복사가 막혀 있어요. 아래 글자를 길게 눌러 복사해 주세요.', copySel: '전체 선택', copyTitle: '복사할 내용',
       theme: '테마', light: '라이트', dark: '다크',
       font: '글자 크기', fsm: '작게', fmd: '보통', flg: '크게',
       dens: '화면 여백', dt: '촘촘', dn: '보통', dl: '여유',
       lang: '언어', note: '설정은 이 기기에 저장되어 다음에도 그대로 적용됩니다.' },
-    en: { bar: 'Display', barShort: 'Display', title: 'Display settings', close: 'Close', top: 'Back to top',
+    en: { bar: 'Display', barShort: 'Display', title: 'Display settings', close: 'Close', top: 'Back to top', list: 'List', copied: 'Copied', copyHint: 'Automatic copy is blocked on this device. Press and hold the text below to copy it.', copySel: 'Select all', copyTitle: 'Text to copy',
       theme: 'Theme', light: 'Light', dark: 'Dark',
       font: 'Text size', fsm: 'Small', fmd: 'Default', flg: 'Large',
       dens: 'Spacing', dt: 'Tight', dn: 'Default', dl: 'Roomy',
       lang: 'Language', note: 'Saved on this device and applied next time too.' },
-    ja: { bar: '画面設定', barShort: '設定', title: '画面設定', close: '閉じる', top: 'ページ上部へ',
+    ja: { bar: '画面設定', barShort: '設定', title: '画面設定', close: '閉じる', top: 'ページ上部へ', list: '一覧', copied: 'コピーしました', copyHint: 'この端末では自動コピーが使えません。下の文字を長押ししてコピーしてください。', copySel: 'すべて選択', copyTitle: 'コピーする内容',
       theme: 'テーマ', light: 'ライト', dark: 'ダーク',
       font: '文字サイズ', fsm: '小', fmd: '標準', flg: '大',
       dens: '余白', dt: '詰める', dn: '標準', dl: 'ゆったり',
       lang: '言語', note: '設定はこの端末に保存され、次回も適用されます。' },
-    zh: { bar: '屏幕设置', barShort: '设置', title: '屏幕设置', close: '关闭', top: '回到顶部',
+    zh: { bar: '屏幕设置', barShort: '设置', title: '屏幕设置', close: '关闭', top: '回到顶部', list: '列表', copied: '已复制', copyHint: '此设备无法自动复制，请长按下方文字复制。', copySel: '全选', copyTitle: '要复制的内容',
       theme: '主题', light: '浅色', dark: '深色',
       font: '字号', fsm: '小', fmd: '标准', flg: '大',
       dens: '行距', dt: '紧凑', dn: '标准', dl: '宽松',
@@ -667,6 +714,17 @@ window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
     btnOpen.appendChild(ico); btnOpen.appendChild(lbl);
     btnOpen.addEventListener('click', openSheet);
 
+    if (CFG.back) {
+      try {
+        var back = D.createElement('a');
+        back.id = 'puBack';
+        back.className = 'pu-ic pu-back';
+        back.href = String(CFG.back);
+        back.innerHTML = '<span aria-hidden="true">‹</span><span class="pu-bl">' + (CFG.backLabel || t('list')) + '</span>';
+        back.setAttribute('aria-label', t('list'));
+        bar.appendChild(back);
+      } catch (e0) {}
+    }
     bar.appendChild(btnTop); bar.appendChild(btnOpen);
 
     /* 시트 */
@@ -886,9 +944,124 @@ window.PU_CFG={"app": "cf", "hide": ["#segLang", "#segLang2", "#btnTheme"], "vis
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init);
   else init();
 
+
+  /* ---------- 복사: 클립보드 → textarea+execCommand → 선택 모달 (iOS 샌드박스 WebView 대비) ---------- */
+  var copyTa = null, copyWrap = null;
+  function copyToast(msg) {
+    try {
+      var el = D.getElementById('puToast');
+      if (!el) {
+        el = el0('div', 'pu-toast'); el.id = 'puToast';
+        el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+        D.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.setAttribute('data-on', '1');
+      if (copyToast.tm) clearTimeout(copyToast.tm);
+      copyToast.tm = setTimeout(function () { el.removeAttribute('data-on'); }, 2200);
+    } catch (e) {}
+  }
+  function el0(tag, cls, txt) {
+    var e = D.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function buildCopySheet() {
+    if (copyWrap) return copyWrap;
+    copyWrap = el0('div', 'pu-copy'); copyWrap.id = 'puCopy'; copyWrap.hidden = true;
+    copyWrap.setAttribute('role', 'dialog'); copyWrap.setAttribute('aria-modal', 'true');
+    var bd = el0('div', 'pu-copy-bd');
+    bd.addEventListener('click', hideCopySheet);
+    var box = el0('div', 'pu-copy-box');
+    var h = el0('b', 'pu-copy-h', t('copyTitle'));
+    var hint = el0('p', 'pu-copy-hint', t('copyHint'));
+    copyTa = D.createElement('textarea');
+    copyTa.id = 'puCopyTa'; copyTa.className = 'pu-copy-ta';
+    copyTa.setAttribute('readonly', ''); copyTa.setAttribute('rows', '3');
+    copyTa.setAttribute('aria-label', t('copyTitle'));
+    var row = el0('div', 'pu-copy-row');
+    var sel = el0('button', 'pu-copy-btn', t('copySel')); sel.type = 'button';
+    sel.addEventListener('click', function () { selectCopyText(); });
+    var cls = el0('button', 'pu-copy-btn pu-copy-x', t('close')); cls.type = 'button';
+    cls.addEventListener('click', hideCopySheet);
+    row.appendChild(sel); row.appendChild(cls);
+    box.appendChild(h); box.appendChild(hint); box.appendChild(copyTa); box.appendChild(row);
+    copyWrap.appendChild(bd); copyWrap.appendChild(box);
+    D.body.appendChild(copyWrap);
+    return copyWrap;
+  }
+  function selectCopyText() {
+    if (!copyTa) return false;
+    try {
+      copyTa.focus({ preventScroll: true });
+      copyTa.select();
+      if (copyTa.setSelectionRange) copyTa.setSelectionRange(0, String(copyTa.value || '').length);
+      return true;
+    } catch (e) { return false; }
+  }
+  function hideCopySheet() {
+    if (!copyWrap) return;
+    copyWrap.hidden = true;
+    try { copyWrap.className = 'pu-copy'; } catch (e) {}
+  }
+  function showCopySheet(text) {
+    try {
+      buildCopySheet();
+      var h = copyWrap.querySelector('.pu-copy-h');
+      var hint = copyWrap.querySelector('.pu-copy-hint');
+      var sel = copyWrap.querySelector('.pu-copy-btn');
+      var cls = copyWrap.querySelector('.pu-copy-x');
+      if (h) h.textContent = t('copyTitle');
+      if (hint) hint.textContent = t('copyHint');
+      if (sel) sel.textContent = t('copySel');
+      if (cls) cls.textContent = t('close');
+      if (copyTa) copyTa.value = String(text == null ? '' : text);
+      copyWrap.hidden = false;
+      copyWrap.className = 'pu-copy on';
+      setTimeout(selectCopyText, 60);
+    } catch (e) {}
+  }
+  function copyLegacy(text) {
+    var ok = false;
+    try {
+      var ta = D.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+      D.body.appendChild(ta);
+      try { ta.focus(); ta.select(); if (ta.setSelectionRange) ta.setSelectionRange(0, String(text).length); } catch (e) {}
+      try { ok = !!(D.execCommand && D.execCommand('copy')); } catch (e) { ok = false; }
+      D.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    return ok;
+  }
+  function copy(text, cb) {
+    var str = String(text == null ? '' : text);
+    var finished = false;
+    function done(ok) {
+      if (finished) return;
+      finished = true;
+      if (ok) copyToast(t('copied'));
+      try { if (cb) cb(!!ok); } catch (e) {}
+    }
+    function legacy() {
+      if (copyLegacy(str)) { done(true); return; }
+      showCopySheet(str); done(false);
+    }
+    try {
+      if (W.navigator && W.navigator.clipboard && W.navigator.clipboard.writeText) {
+        var pr = W.navigator.clipboard.writeText(str);
+        if (pr && pr.then) { pr.then(function () { done(true); }, legacy); return; }
+        legacy(); return;
+      }
+    } catch (e) {}
+    legacy();
+  }
+
   /* 바깥에서 설정을 바꿀 수 있게 */
   W.PU = {
     open: openSheet, close: closeSheet,
+    copy: copy, copyText: copy, showCopy: showCopySheet,
     setFont: function (v) { if (FONT[v]) { state.font = v; save(); applyRootFont(); applyScale(); syncAll(); } },
     setDens: function (v) { if (DENS[v]) { state.dens = v; save(); applyScale(); syncAll(); } },
     refresh: function () { BASE = null; applyScale(); syncAll(); }

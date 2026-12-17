@@ -455,14 +455,26 @@
       d.innerHTML = '<span class="cn">' + T('noTile') + '</span>';
       tray.appendChild(d);
     } else {
+      /* 같은 모양 타일이 손패에 둘이면 카드도 하나로 묶고 '×2' 로 표기한다
+         (예전엔 똑같은 'D2' 카드가 두 장 나와 중복 버그처럼 보였다) */
+      var groups = [], byId = {};
       hand.forEach(function (tile, hi) {
-        var card = el('button', 'tilecard p' + (p + 1) + (anyFor(hi) ? '' : ' dead'));
-        card.setAttribute('aria-pressed', UI.sel.tile === hi ? 'true' : 'false');
-        card.innerHTML = tileSVG(tile.id, UI.sel.tile === hi ? UI.sel.rot : 0) + '<span class="cn">' + tile.id.toUpperCase() + '</span>';
+        var gr = byId[tile.id];
+        if (!gr) { gr = byId[tile.id] = { id: tile.id, idx: [] }; groups.push(gr); }
+        gr.idx.push(hi);
+      });
+      groups.forEach(function (gr) {
+        var anyPl = gr.idx.some(function (hi) { return anyFor(hi); });
+        var card = el('button', 'tilecard p' + (p + 1) + (anyPl ? '' : ' dead'));
+        var isSel = gr.idx.indexOf(UI.sel.tile) >= 0;
+        card.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+        var label = gr.id.toUpperCase() + (gr.idx.length > 1 ? ' ×' + gr.idx.length : '');
+        card.innerHTML = tileSVG(gr.id, isSel ? UI.sel.rot : 0) + '<span class="cn">' + label + '</span>';
+        card.setAttribute('aria-label', label);
         card.addEventListener('click', function () {
           if (!myTurn || UI.busy) return;
-          if (UI.sel.tile === hi) { UI.sel.rot = (UI.sel.rot + 1) % 4; }
-          else { UI.sel.tile = hi; UI.sel.rot = 0; UI.sel.piece = -1; UI.sel.card = -1; }
+          if (gr.idx.indexOf(UI.sel.tile) >= 0) { UI.sel.rot = (UI.sel.rot + 1) % 4; }
+          else { UI.sel.tile = gr.idx[0]; UI.sel.rot = 0; UI.sel.piece = -1; UI.sel.card = -1; }
           UI.hint = null;
           sfx('tap'); render();
         });
