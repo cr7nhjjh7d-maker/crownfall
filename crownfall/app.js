@@ -879,6 +879,57 @@
     $('btnHome').addEventListener('click', function () {
       $('sheetEnd').classList.add('hide'); $('scGame').classList.add('hide'); $('scHome').classList.remove('hide'); sfx('tap');
     });
+
+    /* ---------- 결과 공유 (2026-12-17): 결과 복사 · 링크 공유 ---------- */
+    var shareCopyBtn = $('btnShareCopy'), shareLinkBtn = $('btnShareLink');
+    function cfShareUrl() {
+      var lk = document.querySelector('link[rel="canonical"]');
+      return (lk && lk.href) ? lk.href : (location.origin + location.pathname);
+    }
+    function cfShareText() {
+      var g = UI.endG || UI.game;
+      if (!g || g.winner < 0) return '';
+      var res = CFG.mode === '2p'
+        ? ((g.winner === 0 ? T('p1') : T('p2')) + ' · ' + T('win'))
+        : (g.winner === HUMAN ? T('win') : T('lose'));
+      var why = g.reason === 'trap' ? T('winTrap') : g.reason === 'throne' ? T('winThrone') :
+        g.reason === 'crown' ? T('winCrown') : T('winTerr');
+      var lines = [];
+      lines.push(T('title') + ' · ' + T('sub') + ' — ' + T('tagline'));
+      lines.push(res + (why ? ' · ' + why : ''));
+      lines.push(T('statTurn') + ' ' + g.round + ' · ' + T('statTerr') + ' ' +
+        E.territoryCount(g, 0) + ':' + E.territoryCount(g, 1) + ' · ' + T('statCap') + ' ' +
+        g.cap[0] + ':' + g.cap[1]);
+      lines.push(T('shareTail'));
+      lines.push(cfShareUrl());
+      return lines.join('\n');
+    }
+    function cfCopy(text, okKey) {
+      if (window.PU && typeof window.PU.copy === 'function') {
+        try { window.PU.copy(text, function (ok) { if (ok) toast(T(okKey)); }); return; } catch (e0) {}
+      }
+      try {
+        navigator.clipboard.writeText(text).then(function () { toast(T(okKey)); },
+          function () { toast(T('shareFailed')); });
+      } catch (e) { toast(T('shareFailed')); }
+    }
+    if (shareCopyBtn) shareCopyBtn.addEventListener('click', function () {
+      sfx('tap');
+      var txt = cfShareText();
+      if (txt) cfCopy(txt, 'shareCopied');
+    });
+    if (shareLinkBtn) shareLinkBtn.addEventListener('click', function () {
+      sfx('tap');
+      var url = cfShareUrl(), txt = cfShareText();
+      if (navigator.share) {
+        try {
+          var pr = navigator.share({ title: T('title') + ' · ' + T('sub'), text: txt, url: url });
+          if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === 'AbortError') return; cfCopy(url, 'shareLinkCopied'); });
+          return;
+        } catch (e) {}
+      }
+      cfCopy(url, 'shareLinkCopied');
+    });
     document.querySelectorAll('[data-close]').forEach(function (b) {
       b.addEventListener('click', function () { $(b.getAttribute('data-close')).classList.add('hide'); sfx('tap'); });
     });

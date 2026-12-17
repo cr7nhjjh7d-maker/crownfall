@@ -1,6 +1,6 @@
 /* Service Worker — StackOmok (정적 에셋만 캐시 · 외부 요청 0) */
 'use strict';
-var VERSION = 'stackomok-v3-20261217';
+var VERSION = 'stackomok-v3-20261217-og1';
 var PRECACHE = [
   './', './index.html', './style.css', './engine-omok.js', './i18n.js', './app.js', './pwa.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './og-image.png'

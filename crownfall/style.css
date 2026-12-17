@@ -411,3 +411,10 @@ html[data-theme="light"] .toast { background: rgba(36, 31, 23, .93); }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001s !important; transition-duration: .001s !important; }
 }
+
+/* ---------- 결과 공유 (2026-12-17) ---------- */
+.sharerow { display: flex; gap: 8px; margin: 2px 0 10px; }
+.sharerow .ghostbtn { flex: 1 1 0; min-width: 0; min-height: 44px; font-family: var(--f-read, inherit);
+  border-radius: 14px; font-weight: 700; font-size: 13.5px;
+  background: var(--panel2); border: 1px solid var(--line); color: var(--ink2); }
+.sharerow .ghostbtn:active { background: var(--panel); }
