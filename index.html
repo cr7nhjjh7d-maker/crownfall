@@ -528,13 +528,29 @@ html[data-theme="dark"] .pu-copy-box{ background:#1E1B18; color:#F4EFE6; }
     body.innerHTML = '<p>' + t('i1') + '</p><p>' + t('i2') + '</p><p>' + t('i3') + '</p>' +
       '<p>' + t('i4') + '</p><p>' + t('i5') + '</p><p>' + t('i6') + '</p>';
   }
-  function setLang(l) { st.lang = norm(l); try { localStorage.setItem('gh.lang', st.lang); } catch (e) {} apply(); }
+  /* 허브에서 고른 언어·테마를 게임들의 저장키에도 그대로 적어 둔다
+     (게임마다 자기 키로 기억하므로, 허브에서 영어를 고르면 들어간 게임도 영어로 열린다) */
+  function syncGamePrefs() {
+    var langs = ['cf', 'so', 'sl'];
+    var th = themeNow();
+    for (var i = 0; i < langs.length; i++) {
+      try { localStorage.setItem(langs[i] + '.lang', st.lang); } catch (e) {}
+      try { localStorage.setItem(langs[i] + '.theme', th); } catch (e2) {}
+    }
+  }
+  function setLang(l) {
+    st.lang = norm(l);
+    try { localStorage.setItem('gh.lang', st.lang); } catch (e) {}
+    apply();
+    syncGamePrefs();
+  }
   function getLang() { return st.lang; }
   function themeNow() { return D.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   function setTheme(v) {
     D.documentElement.setAttribute('data-theme', v === 'dark' ? 'dark' : 'light');
     try { localStorage.setItem('gh.theme', v === 'dark' ? 'dark' : 'light'); } catch (e) {}
     var m = D.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', v === 'dark' ? '#10131c' : '#f4f1ea');
+    syncGamePrefs();
   }
   W.__PU_APP = { getLang: getLang, setLang: setLang, getTheme: themeNow, setTheme: setTheme };
 
@@ -558,6 +574,7 @@ html[data-theme="dark"] .pu-copy-box{ background:#1E1B18; color:#F4EFE6; }
     if (localStorage.getItem('gh.theme')) setTheme(localStorage.getItem('gh.theme'));
   } catch (e) {}
   apply();
+  syncGamePrefs();
 })();
 </script>
 <script>
