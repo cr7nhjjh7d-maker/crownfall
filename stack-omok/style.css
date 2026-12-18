@@ -90,6 +90,8 @@ button { font-family: inherit; color: inherit; border: 0; background: none; curs
   transition: transform .12s ease, background .15s ease;
 }
 .ico:active { transform: scale(.94); background: var(--panel2); }
+/* 추천(힌트) 상시 토글 켜짐 상태 */
+.ico.on, .ico[aria-pressed="true"] { background: linear-gradient(160deg, var(--gold), #e0a032); border-color: transparent; color: #1b1305; box-shadow: 0 3px 12px rgba(237,193,108,.42); }
 
 /* ---------- 홈 ---------- */
 .topbar { display: flex; align-items: center; gap: 10px; padding-top: 2px; }

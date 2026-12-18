@@ -27,18 +27,68 @@
     mode: LS('cf.mode') || 'ai',
     variant: LS('cf.variant') === 'cards' ? 'cards' : 'classic',
     obs: LS('cf.obs') === '1',
-    hintDone: LS('cf.hintDone') === '1'
+    hintDone: LS('cf.hintDone') === '1',
+    hint: LS('cf.hint') === '1'
   };
 
-  /* ---------------- 사운드 (iPhone 안전 try/catch) ---------------- */
-  var actx = null;
-  function tone(freq, dur, type, vol, delay) {
-    if (!CFG.sound) return;
+  /* ---------------- 사운드 (iPhone 안전 try/catch) ----------------
+     iOS는 백그라운드·화면 잠금 뒤 AudioContext를 'interrupted'/'suspended'/'closed'로 만든다.
+     복귀(visibilitychange·pageshow·focus)와 첫 터치(touchstart·pointerdown·click)에서 상태를 확인해
+     resume 실패·'interrupted'/'closed'면 컨텍스트를 새로 만들어 1샘플 무음 버퍼로 잠금을 다시 푼다. */
+  var actx = null, audioArmed = false;
+  function newAC() {
+    try { var C = window.AudioContext || window.webkitAudioContext; return C ? new C() : null; } catch (e) { return null; }
+  }
+  function silentPing(c) {
+    if (!c) return;
     try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!actx) actx = new AC();
-      if (actx.state === 'suspended' && actx.resume) actx.resume();
+      var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+      s.buffer = b; s.connect(c.destination);
+      var p = s.start(0);
+      if (p && typeof p.then === 'function') p.then(function () { }, function () { });
+    } catch (e) { }
+  }
+  function callResume(c, ok, fail) {
+    if (!c || !c.resume) { if (fail) fail(); return; }
+    try {
+      var p = c.resume();
+      if (p && typeof p.then === 'function') p.then(function () { if (ok) ok(); }, function () { if (fail) fail(); });
+      else if (ok) ok();
+    } catch (e) { if (fail) fail(); }
+  }
+  function rebuildAudio() {
+    var old = actx;
+    actx = null;
+    try { if (old && old.close) { var cp = old.close(); if (cp && typeof cp.catch === 'function') cp.catch(function () { }); } } catch (e) { }
+    actx = newAC();
+    if (!actx) return null;
+    silentPing(actx);
+    callResume(actx, function () { }, function () { });
+    return actx;
+  }
+  function reviveAudio(gesture) {
+    try {
+      if (!actx) {
+        if (!gesture || !CFG.sound) return;
+        actx = newAC();
+        if (!actx) return;
+        silentPing(actx);
+        callResume(actx, function () { }, function () { });
+        return;
+      }
+      var st = actx.state;
+      if (!st || st === 'running') return;
+      if (st === 'interrupted' || st === 'closed') { rebuildAudio(); return; }
+      var cur = actx;
+      callResume(cur, function () {
+        if (actx === cur && actx.state && actx.state !== 'running') rebuildAudio();
+      }, function () { rebuildAudio(); });
+      if (gesture) silentPing(cur);
+    } catch (e) { }
+  }
+  function playTone(freq, dur, type, vol, delay) {
+    if (!actx) return;
+    try {
       var t0 = actx.currentTime + (delay || 0);
       var o = actx.createOscillator(), g = actx.createGain();
       o.type = type || 'sine';
@@ -49,6 +99,53 @@
       o.connect(g); g.connect(actx.destination);
       o.start(t0); o.stop(t0 + dur + 0.02);
     } catch (e) { /* 조용히 무시 */ }
+  }
+  function tone(freq, dur, type, vol, delay) {
+    if (!CFG.sound) return;
+    try {
+      if (!actx) {
+        actx = newAC();
+        if (!actx) return;
+        silentPing(actx);
+      }
+      var st = actx.state;
+      if (st && st !== 'running') {
+        if (st === 'interrupted' || st === 'closed') {
+          if (!rebuildAudio()) return;
+          playTone(freq, dur, type, vol, delay);
+          return;
+        }
+        var cur = actx, done = false;
+        callResume(cur, function () {
+          if (done) return; done = true;
+          if (actx === cur && actx.state && actx.state !== 'running') rebuildAudio();
+          playTone(freq, dur, type, vol, delay);
+        }, function () {
+          if (done) return; done = true;
+          rebuildAudio();
+          playTone(freq, dur, type, vol, delay);
+        });
+        return;
+      }
+      playTone(freq, dur, type, vol, delay);
+    } catch (e) { /* 조용히 무시 */ }
+  }
+  /* 복귀·첫 제스처에서 오디오 깨우기 */
+  function onAudioGesture() { reviveAudio(true); }
+  function onAudioReturn() { reviveAudio(false); }
+  function onAudioVisible() { if (document.visibilityState === 'visible') reviveAudio(false); }
+  function armAudio() {
+    if (audioArmed) return;
+    audioArmed = true;
+    try {
+      ['touchstart', 'pointerdown', 'click'].forEach(function (ev) {
+        try { document.addEventListener(ev, onAudioGesture, { passive: true, capture: true }); }
+        catch (e) { try { document.addEventListener(ev, onAudioGesture, true); } catch (e2) { } }
+      });
+      document.addEventListener('visibilitychange', onAudioVisible, false);
+      window.addEventListener('pageshow', onAudioReturn, false);
+      window.addEventListener('focus', onAudioReturn, false);
+    } catch (e) { }
   }
   function sfx(kind) {
     if (!CFG.sound) return;
@@ -175,7 +272,8 @@
 
   var UI = {
     game: null, sel: { piece: -1, tile: -1, rot: 0, card: -1 }, busy: false,
-    undo: [], hint: null, cells: [], lastMove: null, pop: -1, flash: [], rewardP: -1, endG: null
+    undo: [], hint: null, cells: [], lastMove: null, pop: -1, flash: [], rewardP: -1, endG: null,
+    hintSel: false, hintCard: -1
   };
 
   /* ---------------- i18n ---------------- */
@@ -187,6 +285,7 @@
     for (var i = 0; i < nodes.length; i++) nodes[i].textContent = T(nodes[i].getAttribute('data-i18n'));
     $('btnRules').setAttribute('aria-label', T('rules'));
     $('btnHint').setAttribute('aria-label', T('hint'));
+    syncHintBtn();
     $('btnUndo').setAttribute('aria-label', T('undo'));
     $('btnRot').setAttribute('aria-label', T('rotate'));
     $('btnSound').setAttribute('aria-label', T('sound'));
@@ -618,6 +717,7 @@
       setTimeout(function () { toast('⚠ ' + T('checkWarn')); }, 260);
     }
     if (CFG.mode === 'ai' && g.turn === AI_P) aiTurn();
+    else if (CFG.hint && g.winner < 0 && hintMyTurn(g)) scheduleHint(40);
   }
 
   /* ---------------- 보상 카드 (3턴마다 덱빌딩) ---------------- */
@@ -657,6 +757,7 @@
     render();
     if (!g.winner && g.cards && showPendingReward()) return;
     if (CFG.mode === 'ai' && g.turn === AI_P && !UI.busy && g.winner < 0) aiTurn();
+    else if (CFG.hint && g.winner < 0 && hintMyTurn(g)) scheduleHint(40);
   }
 
   /* ---------------- AI ---------------- */
@@ -681,6 +782,7 @@
       sfx('tap');
       render();
       if (g.winner >= 0) setTimeout(showEnd, 460);
+      else if (CFG.hint) scheduleHint(40);
     }, 300 + Math.random() * 220);
   }
 
@@ -726,7 +828,7 @@
       autoReward: CFG.mode === 'ai' ? [false, true] : [false, false]
     });
     UI.sel = { piece: -1, tile: -1, rot: 0, card: -1 };
-    UI.undo = []; UI.hint = null; UI.lastMove = null; UI.busy = false; UI.rewardP = -1; UI.endG = null;
+    UI.undo = []; UI.hint = null; UI.hintSel = false; UI.hintCard = -1; UI.lastMove = null; UI.busy = false; UI.rewardP = -1; UI.endG = null;
     $('endTitle').textContent = ''; $('endWhy').textContent = ''; $('endMark').innerHTML = '';
     $('scHome').classList.add('hide');
     $('scGame').classList.remove('hide');
@@ -735,8 +837,82 @@
     hideRewardSheet();
     window.scrollTo(0, 0);
     render();
-    /* 첫 방문: 첫 수 AI 추천 하이라이트 */
-    if (!CFG.hintDone) { setTimeout(autoHint, 480); }
+    /* 힌트 토글이 켜져 있으면 내 차례마다 자동 추천. 첫 방문 1회 안내는 토글이 꺼져 있을 때만 */
+    if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
+    if (CFG.hint) { scheduleHint(80); }
+    else if (!CFG.hintDone) { setTimeout(autoHint, 480); }
+  }
+
+  /* ---------------- 힌트 (상시 ON/OFF 토글) ---------------- */
+  var hintTimer = 0;
+  function syncHintBtn() {
+    var b = $('btnHint'); if (!b) return;
+    b.setAttribute('aria-pressed', CFG.hint ? 'true' : 'false');
+    b.classList.toggle('on', !!CFG.hint);
+  }
+  function hintMyTurn(g) {
+    if (!g || g.winner >= 0 || UI.busy) return false;
+    return CFG.mode === '2p' ? true : (g.turn === HUMAN);
+  }
+  function clearHintNow() {
+    var hadHint = !!UI.hint;
+    UI.hint = null;
+    if (UI.hintSel && hadHint) UI.sel = { piece: -1, tile: -1, rot: 0, card: -1 };
+    UI.hintSel = false;
+    if (UI.hintCard >= 0) {
+      if (UI.sel.card === UI.hintCard) UI.sel.card = -1;
+      if ($('sheetCard') && !$('sheetCard').classList.contains('hide')) hideCardSheet();
+      UI.hintCard = -1;
+    }
+  }
+  /* 지금 국면의 추천 수를 계산해 표시. UI.hint(보드 강조) 또는 카드 선택(전술 카드)으로 보여준다 */
+  function showHintNow(silent) {
+    var g = UI.game;
+    if (!hintMyTurn(g)) return false;
+    var ch = E.chooseTurn(g, Math.max(1, CFG.diff), Math.random);
+    if (!ch) return false;
+    UI.hint = null; UI.hintSel = false; UI.hintCard = -1;
+    if (ch.card && g.cards) {
+      UI.sel = { piece: -1, tile: -1, rot: 0, card: ch.card.chi };
+      UI.hintCard = ch.card.chi;
+      render();
+      toast('💡 ' + T('cname_' + ch.card.id) + ' · ' + T('cdesc_' + ch.card.id));
+      return true;
+    }
+    if (ch.move && ch.move.t === 'move') {
+      UI.hint = { cells: [ch.move.from, ch.move.to] };
+      UI.sel.piece = ch.move.from; UI.sel.tile = -1; UI.sel.card = -1; UI.hintSel = true;
+    } else if (ch.place) {
+      UI.hint = { cells: ch.place.cells.slice() };
+      UI.sel.tile = ch.place.hi; UI.sel.rot = ch.place.rot; UI.sel.piece = -1; UI.sel.card = -1; UI.hintSel = true;
+    }
+    render();
+    if (!silent) toast('💡 ' + (T('hr_' + ch.reason[0]) || T('hr_center')));
+    return !!UI.hint;
+  }
+  function scheduleHint(delay) {
+    if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
+    if (!CFG.hint) return;
+    hintTimer = setTimeout(function () {
+      hintTimer = 0;
+      if (!CFG.hint) return;
+      var g = UI.game;
+      if (!hintMyTurn(g)) return;
+      if ($('sheetReward') && !$('sheetReward').classList.contains('hide')) return;
+      showHintNow(false);
+    }, delay == null ? 60 : delay);
+  }
+  function toggleHint() {
+    if (CFG.hint) {
+      CFG.hint = false; LS('cf.hint', '0');
+      if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
+      syncHintBtn(); clearHintNow(); render(); sfx('tap');
+      toast(T('hintOff'));
+      return;
+    }
+    CFG.hint = true; LS('cf.hint', '1');
+    syncHintBtn(); sfx('tap');
+    if (!showHintNow(false)) toast(T('hintOn'));
   }
 
   function autoHint() {
@@ -787,6 +963,7 @@
     sfx('tap');
     render();
     toast(T('undo'));
+    if (CFG.hint) scheduleHint(40);
   }
 
   /* ---------------- 토스트 ---------------- */
@@ -845,24 +1022,7 @@
       hideRewardSheet();
       UI.busy = false; sfx('tap');
     });
-    $('btnHint').addEventListener('click', function () {
-      var g = UI.game;
-      if (!g || g.winner >= 0 || UI.busy) return;
-      var myTurn = CFG.mode === '2p' ? true : (g.turn === HUMAN);
-      if (!myTurn) return;
-      var ch = E.chooseTurn(g, Math.max(1, CFG.diff), Math.random);
-      UI.hint = null;
-      if (ch.card && g.cards) {
-        UI.sel = { piece: -1, tile: -1, rot: 0, card: ch.card.chi };
-        sfx('tap'); render();
-        toast('💡 ' + T('cname_' + ch.card.id) + ' · ' + T('cdesc_' + ch.card.id));
-        return;
-      }
-      if (ch.move && ch.move.t === 'move') { UI.hint = { cells: [ch.move.from, ch.move.to] }; UI.sel.piece = ch.move.from; UI.sel.card = -1; }
-      if (ch.place) { UI.hint = { cells: ch.place.cells.slice() }; UI.sel.tile = ch.place.hi; UI.sel.rot = ch.place.rot; UI.sel.card = -1; }
-      sfx('tap'); render();
-      toast('💡 ' + (T('hr_' + ch.reason[0]) || T('hr_center')));
-    });
+    $('btnHint').addEventListener('click', toggleHint);
     $('btnUndo').addEventListener('click', doUndo);
     $('btnRot').addEventListener('click', function () {
       if (UI.sel.tile < 0) return;
@@ -941,6 +1101,8 @@
     document.documentElement.setAttribute('data-theme', CFG.theme);
     setTheme(CFG.theme);
     $('btnSound').textContent = CFG.sound ? '♪' : '✕';
+    syncHintBtn();
+    armAudio();
     Array.prototype.forEach.call($('segDiff').children, function (b) {
       b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-d'), 10) === CFG.diff ? 'true' : 'false');
     });
@@ -957,7 +1119,7 @@
     if (window.innerWidth >= 720) document.documentElement.setAttribute('data-wide', '');
     if (!CFG.obs) $('sheetObs').classList.remove('hide');
     /* 디버그/검증용 노출 */
-    window.__CF = { UI: UI, E: E, CFG: CFG, start: startGame, render: render, T: T, end: showEnd, after: afterAction };
+    window.__CF = { UI: UI, E: E, CFG: CFG, start: startGame, render: render, T: T, end: showEnd, after: afterAction, hint: toggleHint, showHint: showHintNow, scheduleHint: scheduleHint };
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

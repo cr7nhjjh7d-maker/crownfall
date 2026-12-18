@@ -57,6 +57,8 @@ button{font:inherit; color:inherit; border:0; background:none; cursor:pointer; t
   border:1px solid var(--line); background:var(--panel);
 }
 .ico:active{transform:scale(.95); background:var(--panel2)}
+/* 힌트 상시 토글 켜짐 상태 */
+.ico.on, .ico[aria-pressed="true"]{background:linear-gradient(160deg,var(--gold),#e0a032); border-color:transparent; color:#1b1305; box-shadow:0 3px 12px rgba(242,179,61,.42)}
 .cta{
   width:100%; min-height:56px; border-radius:18px; font-weight:800; font-size:17px;
   color:#04121A; letter-spacing:.01em;

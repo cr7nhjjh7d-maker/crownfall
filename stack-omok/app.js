@@ -8,7 +8,7 @@
   var html = document.documentElement;
   function $(id) { return document.getElementById(id); }
 
-  var PRE = { lang: 'ko', theme: 'dark', sound: true, diff: 1, mode: 'ai' };
+  var PRE = { lang: 'ko', theme: 'dark', sound: true, diff: 1, mode: 'ai', hint: false };
   var REC = { w: 0, l: 0 };
   var G = null;          // 현재 대국 상태
   var HIST = [];         // 무르기 스택
@@ -26,6 +26,8 @@
       if (th === 'light' || th === 'dark') PRE.theme = th;
       var sd = localStorage.getItem('so.sound');
       if (sd === '0' || sd === '1') PRE.sound = sd === '1';
+      var hn = localStorage.getItem('so.hint');
+      if (hn === '0' || hn === '1') PRE.hint = hn === '1';
       var df = localStorage.getItem('so.diff');
       if (df !== null && df !== '' && +df >= 0 && +df <= 2) PRE.diff = +df;
       var md = localStorage.getItem('so.mode');
@@ -39,23 +41,74 @@
   }
   function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-  /* ---------------- 소리 ---------------- */
-  var AC = null;
-  function audio() {
-    if (AC) return AC;
+  /* ---------------- 소리 ----------------
+     iOS는 백그라운드·화면 잠금 뒤 AudioContext를 'interrupted'/'suspended'/'closed'로 만든다.
+     복귀(visibilitychange·pageshow·focus)와 첫 터치(touchstart·pointerdown·click)에서 상태를 확인해
+     resume 실패·'interrupted'/'closed'면 컨텍스트를 새로 만들어 1샘플 무음 버퍼로 잠금을 다시 푼다. */
+  var AC = null, audioArmed = false;
+  function newAC() {
     try {
       var C = self.AudioContext || self.webkitAudioContext;
-      if (!C) return null;
-      AC = new C();
-    } catch (e) { AC = null; }
+      return C ? new C() : null;
+    } catch (e) { return null; }
+  }
+  function silentPing(c) {
+    if (!c) return;
+    try {
+      var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+      s.buffer = b; s.connect(c.destination);
+      var p = s.start(0);
+      if (p && typeof p.then === 'function') p.then(function () { }, function () { });
+    } catch (e) { }
+  }
+  function audio() {
+    if (AC) return AC;
+    AC = newAC();
+    if (AC) silentPing(AC);
     return AC;
   }
-  function beep(kind) {
-    if (!PRE.sound) return;
-    var ac = audio();
-    if (!ac) return;
+  function callResume(c, ok, fail) {
+    if (!c || !c.resume) { if (fail) fail(); return; }
     try {
-      if (ac.state === 'suspended') ac.resume();
+      var p = c.resume();
+      if (p && typeof p.then === 'function') p.then(function () { if (ok) ok(); }, function () { if (fail) fail(); });
+      else if (ok) ok();
+    } catch (e) { if (fail) fail(); }
+  }
+  function rebuildAudio() {
+    var old = AC;
+    AC = null;
+    try { if (old && old.close) { var cp = old.close(); if (cp && typeof cp.catch === 'function') cp.catch(function () { }); } } catch (e) { }
+    AC = newAC();
+    if (!AC) return null;
+    silentPing(AC);
+    callResume(AC, function () { }, function () { });
+    return AC;
+  }
+  function reviveAudio(gesture) {
+    try {
+      if (!AC) {
+        if (!gesture || !PRE.sound) return;
+        AC = newAC();
+        if (!AC) return;
+        silentPing(AC);
+        callResume(AC, function () { }, function () { });
+        return;
+      }
+      var st = AC.state;
+      if (!st || st === 'running') return;
+      if (st === 'interrupted' || st === 'closed') { rebuildAudio(); return; }
+      var cur = AC;
+      callResume(cur, function () {
+        if (AC === cur && AC.state && AC.state !== 'running') rebuildAudio();
+      }, function () { rebuildAudio(); });
+      if (gesture) silentPing(cur);
+    } catch (e) { }
+  }
+  function playSeq(kind) {
+    if (!AC) return;
+    try {
+      var ac = AC;
       var t0 = ac.currentTime;
       var seq = kind === 'merge' ? [[520, 0], [700, 0.09]] :
         kind === 'capture' ? [[300, 0], [180, 0.07]] :
@@ -74,6 +127,48 @@
         o.start(st); o.stop(st + 0.17);
       }
     } catch (e) {}
+  }
+  function beep(kind) {
+    if (!PRE.sound) return;
+    if (!audio()) return;
+    try {
+      var st = AC.state;
+      if (st && st !== 'running') {
+        if (st === 'interrupted' || st === 'closed') {
+          if (!rebuildAudio()) return;
+          playSeq(kind);
+          return;
+        }
+        var cur = AC, done = false;
+        callResume(cur, function () {
+          if (done) return; done = true;
+          if (AC === cur && AC.state && AC.state !== 'running') rebuildAudio();
+          playSeq(kind);
+        }, function () {
+          if (done) return; done = true;
+          rebuildAudio();
+          playSeq(kind);
+        });
+        return;
+      }
+      playSeq(kind);
+    } catch (e) {}
+  }
+  function onAudioGesture() { reviveAudio(true); }
+  function onAudioReturn() { reviveAudio(false); }
+  function onAudioVisible() { if (document.visibilityState === 'visible') reviveAudio(false); }
+  function armAudio() {
+    if (audioArmed) return;
+    audioArmed = true;
+    try {
+      ['touchstart', 'pointerdown', 'click'].forEach(function (ev) {
+        try { document.addEventListener(ev, onAudioGesture, { passive: true, capture: true }); }
+        catch (e) { try { document.addEventListener(ev, onAudioGesture, true); } catch (e2) { } }
+      });
+      document.addEventListener('visibilitychange', onAudioVisible, false);
+      self.addEventListener('pageshow', onAudioReturn, false);
+      self.addEventListener('focus', onAudioReturn, false);
+    } catch (e) { }
   }
 
   /* ---------------- 그림(기물·튜토리얼) ---------------- */
@@ -209,6 +304,7 @@
     $('btnSound').setAttribute('aria-label', PRE.sound ? t('soundOn') : t('soundOff'));
     $('btnTheme').setAttribute('aria-label', t('themeLabel'));
     $('btnHint').setAttribute('aria-label', t('hint'));
+    syncHintBtn();
     var zw = document.querySelector('.boardwrap');
     $('btnZoom').setAttribute('aria-label', (zw && zw.classList.contains('zoom')) ? t('zoomOn') : t('zoom'));
     $('btnUndo').setAttribute('aria-label', t('undo'));
@@ -376,7 +472,9 @@
     $('scGame').classList.remove('hide');
     buildBoard();
     renderAll();
-    if (PRE.mode === 'ai' && G.turn === 0) setTimeout(function () { if (G && G.ply === 0 && !ST.ended) applyHint(false); }, 120);
+    if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
+    if (PRE.hint) scheduleHint(120);
+    else if (PRE.mode === 'ai' && G.turn === 0) setTimeout(function () { if (G && G.ply === 0 && !ST.ended) applyHint(false); }, 120);
   }
   function goHome() {
     $('scGame').classList.add('hide');
@@ -466,6 +564,7 @@
     renderAll();
     if (G.winner >= 0) { ST.busy = false; setTimeout(endGame, 460); return; }
     if (isAI(G.turn)) queueAI();
+    else if (PRE.hint) scheduleHint(60);
   }
 
   function queueAI() {
@@ -485,6 +584,7 @@
       if (G.last && G.last.captured) beep('capture');
       renderAll();
       if (G.winner >= 0) setTimeout(endGame, 460);
+      else if (PRE.hint) scheduleHint(60);
     }, 300);
   }
 
@@ -504,6 +604,7 @@
     $('sheetEnd').classList.add('hide');
     renderAll();
     beep('tick');
+    if (PRE.hint) scheduleHint(60);
   }
 
   /* ---------------- 확대 ---------------- */
@@ -522,7 +623,42 @@
     beep('tick');
   }
 
-  /* ---------------- 힌트 ---------------- */
+  /* ---------------- 힌트 (상시 ON/OFF 토글) ----------------
+     켜 두면 내 차례마다 추천 수를 자동으로 계산해 보여주고, 끄면 즉시 지운다. */
+  var hintTimer = 0;
+  function syncHintBtn() {
+    var b = $('btnHint'); if (!b) return;
+    b.setAttribute('aria-pressed', PRE.hint ? 'true' : 'false');
+    b.classList.toggle('on', !!PRE.hint);
+  }
+  function hintMyTurn() {
+    if (!G || G.winner >= 0 || ST.busy || ST.ended) return false;
+    if (PRE.mode === 'ai') return G.turn === 0;
+    return true;
+  }
+  function scheduleHint(delay) {
+    if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
+    if (!PRE.hint) return;
+    hintTimer = setTimeout(function () {
+      hintTimer = 0;
+      if (!PRE.hint || !hintMyTurn()) return;
+      applyHint(false);
+    }, delay == null ? 60 : delay);
+  }
+  function toggleHint() {
+    if (PRE.hint) {
+      PRE.hint = false; put('so.hint', '0');
+      if (hintTimer) { clearTimeout(hintTimer); hintTimer = 0; }
+      ST.hint = null;
+      syncHintBtn(); renderAll(); beep('tick');
+      toast(t('hintOff'));
+      return;
+    }
+    PRE.hint = true; put('so.hint', '1');
+    syncHintBtn(); beep('tick');
+    if (hintMyTurn()) { applyHint(false); }
+    toast(t('hintOn'));
+  }
   function applyHint(showToast) {
     if (!G || G.winner >= 0) return;
     var act = E.aiChoose(G, 2, Math.random);
@@ -610,7 +746,7 @@
       PRE.theme = PRE.theme === 'dark' ? 'light' : 'dark'; put('so.theme', PRE.theme); applyTheme(); beep('tick');
     });
     // 대전
-    $('btnHint').addEventListener('click', useHint);
+    $('btnHint').addEventListener('click', toggleHint);
     $('btnZoom').addEventListener('click', toggleZoom);
     $('btnUndo').addEventListener('click', undo);
     $('btnQuit').addEventListener('click', function () {
@@ -643,6 +779,8 @@
     bind();
     applyLang();
     $('btnSound').style.opacity = PRE.sound ? '1' : '.45';
+    syncHintBtn();
+    armAudio();
     updateHome();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -652,6 +790,7 @@
   self.StackOmokApp = {
     state: function () { return G; }, prefs: function () { return PRE; },
     newGame: newGame, goHome: goHome, hint: function () { applyHint(false); return ST.hint; },
+    toggleHint: toggleHint, scheduleHint: scheduleHint,
     setGame: function (g) { G = g; ST.busy = false; ST.ended = false; ST.sel = -1; ST.pair = -1; ST.lands = []; ST.hint = null; },
     render: function () { renderAll(); },
     act: function (a) { doAction(a); },
