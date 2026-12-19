@@ -1594,6 +1594,8 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
 
 </script>
 
+
+
 <!--VOICE-START-->
 <style id="vbStyle">
 /* ============================================================
@@ -1693,6 +1695,13 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
 }
 #vbModal .vb-modal-acts .vb-yes{background:#c94040;border-color:#c94040;color:#ffffff;}
 #vbModal .vb-modal-hint{margin:10px 2px 0;font-size:11.5px;line-height:1.45;color:#5a6575;}
+#vbModal .vb-modal-mic{
+  margin-top:8px;width:100%;min-height:44px;padding:0 14px;border-radius:12px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid #d4dbe4;background:#ffffff;color:#1d4ed8;font:inherit;font-weight:800;font-size:13.5px;
+}
+#vbModal .vb-modal-mic svg{width:18px;height:18px;display:block;}
+#vbModal .vb-modal-mic[hidden]{display:none !important;}
 
 @keyframes vbPulse{0%,100%{opacity:1}50%{opacity:.62}}
 @media (prefers-reduced-motion: reduce){
@@ -1733,7 +1742,7 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
       unknown: '무슨 명령인지 못 알아들었어요: "{text}" · 예: 설정 열기, 전체 초기화',
       needYesNo: '확인 또는 취소라고 말해 주세요.',
       confirmTitle: '정말 실행할까요?', confirmBody: '이 기기에 저장된 내용이 모두 지워지고 되돌릴 수 없어요. 계속할까요?',
-      confirmYes: '확인', confirmNo: '취소', confirmHint: '마이크에 "확인" 또는 "취소"라고 말해도 돼요.',
+      confirmYes: '확인', confirmNo: '취소', confirmHint: '마이크에 "확인" 또는 "취소"라고 말해도 돼요.', modalMic: '말로 확인·취소하기',
       settingsOpened: '화면 설정을 열었어요.', selected: '"{name}" 실행했어요.', copied: '복사했어요.',
       copyNo: '지금 화면에는 복사할 결과가 없어요.', resetDone: '초기화했어요.', resetNo: '지금은 초기화할 수 없어요.',
       runDone: '실행했어요.', runNo: '지금 화면에는 실행할 동작이 없어요.', notFound: '"{q}"에 맞는 항목을 찾지 못했어요.',
@@ -1762,7 +1771,7 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
       unknown: 'I didn’t understand "{text}". Try "open settings" or "reset all".',
       needYesNo: 'Please say confirm or cancel.',
       confirmTitle: 'Are you sure?', confirmBody: 'Everything stored on this device will be erased and cannot be undone. Continue?',
-      confirmYes: 'Confirm', confirmNo: 'Cancel', confirmHint: 'You can also say "confirm" or "cancel" into the mic.',
+      confirmYes: 'Confirm', confirmNo: 'Cancel', confirmHint: 'You can also say "confirm" or "cancel" into the mic.', modalMic: 'Say confirm or cancel',
       settingsOpened: 'Opened display settings.', selected: 'Ran "{name}".', copied: 'Copied.',
       copyNo: 'There is nothing to copy on this screen.', resetDone: 'Reset done.', resetNo: 'Nothing to reset here.',
       runDone: 'Done.', runNo: 'There is nothing to run on this screen.', notFound: 'Couldn’t find anything matching "{q}".',
@@ -1790,7 +1799,7 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
       unknown: 'コマンドを理解できませんでした: "{text}" · 例: 設定を開く、全リセット',
       needYesNo: '「確認」または「キャンセル」と話してください。',
       confirmTitle: '本当に実行しますか？', confirmBody: 'この端末に保存された内容がすべて消え、元に戻せません。続けますか？',
-      confirmYes: '確認', confirmNo: 'キャンセル', confirmHint: 'マイクに「確認」「キャンセル」と話しても大丈夫です。',
+      confirmYes: '確認', confirmNo: 'キャンセル', confirmHint: 'マイクに「確認」「キャンセル」と話しても大丈夫です。', modalMic: '声で確認・キャンセル',
       settingsOpened: '画面設定を開きました。', selected: '「{name}」を実行しました。', copied: 'コピーしました。',
       copyNo: 'この画面にコピーできる結果がありません。', resetDone: '初期化しました。', resetNo: 'ここでは初期化できません。',
       runDone: '実行しました。', runNo: 'この画面には実行できる操作がありません。', notFound: '「{q}」に合う項目が見つかりません。',
@@ -1818,7 +1827,7 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
       unknown: '没听懂这条指令：“{text}” · 例如：打开设置、全部重置',
       needYesNo: '请说“确认”或“取消”。',
       confirmTitle: '确定要执行吗？', confirmBody: '此设备上保存的内容将被全部清除，且无法恢复。要继续吗？',
-      confirmYes: '确认', confirmNo: '取消', confirmHint: '也可以对着麦克风说“确认”或“取消”。',
+      confirmYes: '确认', confirmNo: '取消', confirmHint: '也可以对着麦克风说“确认”或“取消”。', modalMic: '用语音确认·取消',
       settingsOpened: '已打开屏幕设置。', selected: '已执行“{name}”。', copied: '已复制。',
       copyNo: '当前画面没有可复制的结果。', resetDone: '已重置。', resetNo: '这里无法重置。',
       runDone: '已执行。', runNo: '当前画面没有可执行的操作。', notFound: '没有找到与“{q}”相符的项目。',
@@ -2197,6 +2206,68 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
         zh: ['咖啡因', '睡眠', '复制结果', '全部重置', '夜猫型']
       }
     },
+    'tax-refund-checker': {
+      mount: '#main', copy: ['#btnCopy'],
+      reset: { steps: ['#btnReset', '#cfYes'] },
+      syn: [
+        { w: ['진단', 'diag', 'check', '診断', '诊断'], sel: '.tab[data-tab="diag"]' },
+        { w: ['결과', 'result'], sel: '.tab[data-tab="result"]' },
+        { w: ['준비물', '서류', 'checklist', 'docs', 'documents', '書類', '材料'], sel: '.tab[data-tab="check"]' },
+        { w: ['안내', 'guide', '案内', '指南'], sel: '.tab[data-tab="guide"]' }
+      ],
+      ex: {
+        ko: ['결과', '결과 복사', '준비물', '안내', '전체 초기화'],
+        en: ['result', 'copy result', 'docs', 'guide', 'reset all'],
+        ja: ['結果', '結果をコピー', '書類', '案内', '全リセット'],
+        zh: ['结果', '复制结果', '材料', '指南', '全部重置']
+      }
+    },
+    'used-trade-guard': {
+      mount: '#main', primary: ['#btnDiag'], copy: ['#btnCopy'], summary: ['#hero'], special: 'used-trade-guard',
+      reset: { steps: ['#btnReset', '#cfYes'] },
+      fields: [
+        { w: ['평균시세', '시세', '시장가', 'averageprice', 'marketprice', 'average', 'market', '相場', '平均相場', '市価', '平均价', '市价', '均价'], sel: '#f_avg' },
+        { w: ['제시가', '판매가', '가격', '값', 'askingprice', 'asking', 'offer', 'price', '提示価格', '提示', '価格', '报价', '价格'], sel: '#f_offer' }
+      ],
+      syn: [
+        { w: ['진단', '감별', '위험도', 'diagnosis', 'diagnose', 'check', '診断', '鉴别', '诊断'], sel: '.tab[data-tab="diag"]' },
+        { w: ['수수료', '안전결제', '수수료계산', 'fees', 'fee', '手数料', '手续费'], sel: '.tab[data-tab="fee"]' },
+        { w: ['체크리스트', 'checklist', 'list', 'チェックリスト', '检查清单', '清单'], sel: '.tab[data-tab="check"]' },
+        { w: ['조회', '공식링크', '신고', '대응', 'links', 'official', 'report', '照会', '通報', 'リンク', '查询', '举报', '链接'], sel: '.tab[data-tab="links"]' }
+      ],
+      ex: {
+        ko: ['진단 실행', '수수료', '체크리스트', '조회', '시세 45만', '제시가 18만', '전체 초기화'],
+        en: ['run check', 'fees', 'checklist', 'links', 'market price 450000', 'asking price 180000', 'reset all'],
+        ja: ['診断を実行', '手数料', 'チェックリスト', '照会', '相場 45万', '提示価格 18万', '全リセット'],
+        zh: ['开始诊断', '手续费', '检查清单', '查询', '市价 45万', '报价 18万', '全部重置']
+      }
+    },
+    'char-counter': {
+      /* 글세 — 자체 인라인 음성 바(#btnDictate·#cmdIn 등)가 있어 공통 모듈은 UI를 만들지 않고,
+         아래 SPECIALS['char-counter']가 앱의 __CC_VOICE.run 으로 명령을 넘기는 어댑터만 둔다. */
+      mount: '#main', special: 'char-counter', nativeUi: true,
+      copy: ['#btnCopy', '#btnToneCopy', '#btnSumCopy', '#btnTableCopy'],
+      reset: { prefix: 'cc.' },
+      syn: [
+        { w: ['톤변환', '톤바꾸기', '톤', 'tone', 'トーン', '语气'], sel: '#qbTone' },
+        { w: ['3줄요약', '핵심요약', '요약', 'summary', '要約', '总结'], sel: '#qbSum' },
+        { w: ['목록으로', '글머리', 'bullets', '箇条書き', '转列表'], sel: '#qbList' },
+        { w: ['표로정리', '표만들기', 'table', '表に整理', '整理成表'], sel: '#qbTable' },
+        { w: ['찾기바꾸기', '찾기', 'find', '検索', '查找'], sel: '#qbFind' },
+        { w: ['상용구', 'phrases', '定型文', '常用语'], sel: '#qbPhr' },
+        { w: ['읽어주기', 'readaloud', '読み上げ', '朗读'], sel: '#qbTts' },
+        { w: ['한번에다듬기', '일괄다듬기', '전체다듬기', 'polishall', '一括添削', '一键润色'] },
+        { w: ['공백정리', '연속공백정리', 'extraspaces', '空白整理', '整理空格'], sel: '#btnSpaces' },
+        { w: ['빈줄정리', 'blanklines', '空行整理', '整理空行'], sel: '#btnBlanks' },
+        { w: ['일괄정리', '전체정리', 'tidy', '一括整理', '一键整理'] }
+      ],
+      ex: {
+        ko: ['한 번에 다듬기', '핵심 요약', '격식으로 바꿔', '읽어주기', '상용구 열기'],
+        en: ['polish all', 'key summary', 'make it formal', 'read aloud', 'quick phrases'],
+        ja: ['一括添削', '要約して', '正式にして', '読み上げ', '定型文'],
+        zh: ['一键润色', '总结一下', '改成正式语气', '朗读', '常用语']
+      }
+    },
     'board-games': {
       mode: 'fab', mount: 'body', special: 'board-games',
       settingsSel: ['#btnSettingsGame', '#btnSettingsHome'],
@@ -2325,6 +2396,7 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
           '<button type="button" class="vb-yes" id="vbYes"></button>' +
         '</div>' +
         '<p class="vb-modal-hint" id="vbModalH"></p>' +
+        '<button type="button" class="vb-modal-mic" id="vbModalMic">' + MIC_SVG + '<span id="vbModalMicT"></span></button>' +
       '</div>';
     D.body.appendChild(modalEl);
 
@@ -2346,6 +2418,7 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
     if (fab) fab.addEventListener('click', function () { if (state.open) closePanel(); else openPanel(); });
     $('vbYes').addEventListener('click', confirmYes);
     $('vbNo').addEventListener('click', confirmNo);
+    if ($('vbModalMic')) $('vbModalMic').addEventListener('click', onMic);
     modalEl.addEventListener('click', function (e) { if (e.target === modalEl) confirmNo(); });
     D.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
@@ -2461,6 +2534,8 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
     $('vbYes').textContent = T('confirmYes');
     $('vbNo').textContent = T('confirmNo');
     if ($('vbModalH')) $('vbModalH').textContent = T('confirmHint');
+    if ($('vbModalMicT')) $('vbModalMicT').textContent = T('modalMic');
+    if ($('vbModalMic')) $('vbModalMic').hidden = !voice.supported;
   }
 
   /* ---------- 음성 인식 ---------- */
@@ -2555,6 +2630,7 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
   /* ---------- 확인 모달 ---------- */
   function askConfirm(act, body, kind) {
     state.modal = { act: act, body: body || '', kind: kind || 'reset' };
+    if (!modalEl) { toast(T('confirmTitle')); return; } /* 자체 UI 앱(nativeUi): 확인 모달이 없으면 실행하지 않는다 */
     fillModal();
     modalEl.hidden = false;
     try { $('vbNo').focus(); } catch (e) {}
@@ -3389,6 +3465,21 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
     }
     return false;
   }
+  /* --- 글세(char-counter): 앱 자체 음성 명령(__CC_VOICE.run)으로 넘긴다 --- */
+  SPECIALS['char-counter'] = function (raw, s, c) {
+    var CC = W.__CC_VOICE;
+    if (!CC || typeof CC.run !== 'function') return false;
+    try { return CC.run(raw) === true; } catch (e) { return false; }
+  };
+  /* --- 중고거래 30초 감별기: 어느 탭에서든 '진단 실행' → 진단 탭으로 이동 후 진단 버튼 실행 --- */
+  SPECIALS['used-trade-guard'] = function (raw, s, c) {
+    if (!matchAny(c, W_RUN)) return false;
+    var sc = $('scDiag');
+    if (sc && sc.hidden) { var tb = D.querySelector('.tab[data-tab="diag"]'); if (tb) click(tb); }
+    setTimeout(function () { var el = $('btnDiag'); if (el) click(el); }, 140);
+    toast(T('runDone'));
+    return true;
+  };
   SPECIALS.crownReset = function () {
     var prefix = APP === 'crownfall' ? 'cf.' : (APP === 'stack-omok' ? 'so.' : 'sl.');
     clearKeys(function (k) { return k.indexOf(prefix) === 0 && k !== prefix + 'lang' && k !== prefix + 'theme'; });
@@ -3510,6 +3601,18 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
     if (W.__VOICE_BOOTED) return;
     W.__VOICE_BOOTED = 1;
     MODE = (CFG.mode || A.mode || 'inline') === 'fab' ? 'fab' : 'inline';
+    if (A.nativeUi) {
+      /* 앱이 자체 음성 바를 이미 그린다(글세 등): 공통 UI를 만들지 않고 명령만 앱으로 넘긴다 */
+      state.lang = curLang();
+      state.theme = detectTheme();
+      voice.supported = !MINI && !!(W.SpeechRecognition || W.webkitSpeechRecognition);
+      W.__VOICE_API = {
+        run: function (raw, fromMic) { runVoiceCommand(raw, fromMic); },
+        open: function () {}, close: function () {}, supported: function () { return voice.supported; },
+        state: state, native: true
+      };
+      return;
+    }
     buildUI();
   }
   var MODE = 'inline';

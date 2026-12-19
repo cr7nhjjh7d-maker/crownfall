@@ -1,6 +1,6 @@
 /* Service Worker — ShiftLink (정적 에셋만 캐시 · 외부 요청 0) */
 'use strict';
-var VERSION = 'shift-link-v5-20261219';
+var VERSION = 'shift-link-v6-20261220';
 var PRECACHE = [
   './', './index.html', './style.css', './engine-shiftlink.js', './i18n.js', './app.js', './pwa.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './og-image.png'
