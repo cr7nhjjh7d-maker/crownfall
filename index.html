@@ -1593,5 +1593,1933 @@ window.PU_CFG={"app": "gh", "hide": [], "visibleWhen": "__puHomeVisible", "discE
 })();
 
 </script>
+
+<!--VOICE-START-->
+<style id="vbStyle">
+/* ============================================================
+   VOICE — 전체 UI 음성 명령 바 (Web Speech API + 자동 폴백)
+   · 앱의 변수에 의존하지 않고 자체 팔레트(--vb-*)를 쓴다.
+   · html 테마에 따라 JS가 [data-vb-theme=light|dark|sepia]를 갱신한다.
+   ============================================================ */
+#voiceWrap{
+  --vb-bg:#ffffff; --vb-ink:#18212c; --vb-muted:#5a6575; --vb-line:#d4dbe4;
+  --vb-accent:#2563eb; --vb-accent-ink:#ffffff; --vb-soft:#f2f5fa;
+  box-sizing:border-box; width:100%; max-width:100%;
+  margin:8px 0 10px; padding:10px 10px 9px;
+  border:1px solid var(--vb-line); border-radius:14px;
+  background:var(--vb-bg); color:var(--vb-ink);
+  font-family:inherit; font-size:14px; line-height:1.4; text-align:left;
+  position:relative; z-index:5;
+}
+#voiceWrap[data-vb-theme="dark"]{
+  --vb-bg:#1b2330; --vb-ink:#eff3f8; --vb-muted:#a6b1c0; --vb-line:#3a475e;
+  --vb-accent:#6ea8fe; --vb-accent-ink:#0a1220; --vb-soft:#253044;
+}
+#voiceWrap[data-vb-theme="sepia"]{
+  --vb-bg:#f7eedc; --vb-ink:#3c3122; --vb-muted:#6f604a; --vb-line:#d9c9a8;
+  --vb-accent:#8a5a24; --vb-accent-ink:#ffffff; --vb-soft:#eee2ca;
+}
+#voiceWrap *{box-sizing:border-box;}
+#voiceWrap .vb-bar{display:flex;align-items:center;gap:6px;min-width:0;}
+#voiceWrap .vb-mic,#voiceWrap .vb-go,#voiceWrap .vb-close{
+  flex:0 0 auto;min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;
+  border:1px solid var(--vb-line);background:var(--vb-soft);color:var(--vb-ink);
+  font:inherit;font-weight:700;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  -webkit-tap-highlight-color:transparent;
+}
+#voiceWrap .vb-mic svg{width:20px;height:20px;display:block;}
+#voiceWrap .vb-mic.listening{background:var(--vb-accent);border-color:var(--vb-accent);color:var(--vb-accent-ink);animation:vbPulse 1.1s ease-in-out infinite;}
+#voiceWrap .vb-go{background:var(--vb-accent);border-color:var(--vb-accent);color:var(--vb-accent-ink);}
+#voiceWrap .vb-mic:active,#voiceWrap .vb-go:active,#voiceWrap .vb-chip:active{transform:scale(.98);}
+#voiceWrap #cmdIn{
+  flex:1 1 auto;min-width:0;width:100%;min-height:44px;padding:0 12px;border-radius:12px;
+  border:1px solid var(--vb-line);background:var(--vb-bg);color:var(--vb-ink);
+  font:inherit;font-size:14px;line-height:1.3;
+  -webkit-appearance:none;appearance:none;
+}
+#voiceWrap #cmdIn::placeholder{color:var(--vb-muted);opacity:1;}
+#voiceWrap .vb-env{margin:6px 2px 0;font-size:11.5px;line-height:1.45;color:var(--vb-muted);word-break:keep-all;overflow-wrap:anywhere;}
+#voiceWrap .vb-env.is-fallback{color:var(--vb-accent);font-weight:700;}
+#voiceWrap .vb-help{margin:6px 2px 0;}
+#voiceWrap .vb-exlabel{display:block;font-size:11px;font-weight:700;color:var(--vb-muted);}
+#voiceWrap .vb-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+#voiceWrap .vb-chip{
+  min-height:44px;max-width:100%;padding:6px 12px;border-radius:999px;
+  border:1px solid var(--vb-line);background:var(--vb-soft);color:var(--vb-ink);
+  font:inherit;font-size:12.5px;font-weight:700;line-height:1.25;text-align:left;cursor:pointer;
+  word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent;
+}
+#voiceWrap .vb-heard{margin:6px 2px 0;font-size:11.5px;font-weight:700;color:var(--vb-accent);overflow-wrap:anywhere;}
+
+/* ── FAB(게임처럼 화면을 아끼는 앱) ── */
+#voiceFab{display:none;}
+#voiceFab.vb-on{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  position:fixed;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:90;
+  min-width:52px;height:52px;padding:0 15px;border-radius:999px;
+  border:1px solid rgba(120,140,170,.55);background:#101827;color:#f2f6fb;
+  box-shadow:0 8px 24px rgba(0,0,0,.38);font:inherit;font-weight:800;font-size:13px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#voiceFab.vb-on svg{width:20px;height:20px;display:block;}
+#voiceFab.vb-on.listening{background:#2563eb;border-color:#2563eb;color:#fff;animation:vbPulse 1.1s ease-in-out infinite;}
+#voiceWrap.vb-fabmode{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(76px + env(safe-area-inset-bottom));z-index:92;
+  width:min(92vw,440px);max-height:72vh;overflow:auto;margin:0;
+  box-shadow:0 14px 40px rgba(0,0,0,.42);
+}
+#voiceWrap.vb-fabmode[hidden]{display:none;}
+#voiceWrap.vb-fabmode .vb-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
+#voiceWrap.vb-fabmode .vb-hd b{font-size:12.5px;font-weight:800;color:var(--vb-muted);}
+#voiceWrap.vb-fabmode .vb-close{min-width:44px;min-height:44px;padding:0 12px;}
+#voiceWrap.vb-fabmode .vb-bar{flex-wrap:nowrap;}
+
+/* ── 확인 모달 (파괴적 동작 안전 가드) ── */
+#vbModal{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,12,20,.58);}
+#vbModal[hidden]{display:none !important;}
+#vbModal .vb-modal-box{
+  width:min(100%,390px);background:#ffffff;color:#17202a;border-radius:16px;
+  padding:18px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.42);
+  font-family:inherit;text-align:left;
+}
+#vbModal .vb-modal-title{font-size:16px;font-weight:800;margin:0 0 6px;line-height:1.35;}
+#vbModal .vb-modal-body{font-size:13.5px;line-height:1.55;margin:0 0 14px;color:#3c4654;word-break:keep-all;overflow-wrap:anywhere;}
+#vbModal .vb-modal-acts{display:flex;gap:8px;}
+#vbModal .vb-modal-acts button{
+  flex:1 1 0;min-height:44px;border-radius:12px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;
+  border:1px solid #d4dbe4;background:#f2f5fa;color:#17202a;
+}
+#vbModal .vb-modal-acts .vb-yes{background:#c94040;border-color:#c94040;color:#ffffff;}
+#vbModal .vb-modal-hint{margin:10px 2px 0;font-size:11.5px;line-height:1.45;color:#5a6575;}
+
+@keyframes vbPulse{0%,100%{opacity:1}50%{opacity:.62}}
+@media (prefers-reduced-motion: reduce){
+  #voiceWrap .vb-mic.listening,#voiceFab.vb-on.listening{animation:none;}
+}
+
+</style>
+<script>window.__VOICE_CFG={"app": "crownfall-hub", "mini": false};</script>
+<script id="vbScript">
+/* ============================================================
+   VOICE — 전체 UI 음성 명령 공통 모듈 (2026-12-19)
+   · Web Speech API(SpeechRecognition) 로 수동 클릭 조작을 음성으로 대체한다.
+   · 외부 유료 API 0건: 브라우저 내장 인식만 사용한다.
+   · 미지원 브라우저·인앱 WebView(미니앱·메신저 내장 브라우저)에서는 오류 없이
+     "키보드 받아쓰기·직접 입력으로 전환" 안내 + 입력칸 포커스 + 예시 칩 1탭 실행으로 폴백한다.
+   · 파괴적 동작(전체 초기화·기록 삭제)은 자체 확인 모달(#vbModal)을 거치며
+     "확인"/"취소" 음성 응답으로도 고를 수 있다.
+   ============================================================ */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  var CFG = W.__VOICE_CFG || {};
+  var APP = CFG.app || '';
+  var MINI = !!CFG.mini;
+  var LANGS = ['ko', 'en', 'ja', 'zh'];
+  var BCP = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN' };
+  var MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/></svg>';
+
+  /* ---------- 공통 문구 (4개국어) ---------- */
+  var TX = {
+    ko: {
+      barAria: '음성 명령', micAria: '음성 명령 듣기', micStop: '음성 듣기 멈추기',
+      ph: '명령을 입력하거나 마이크로 말하세요 (예: 설정 열기)', run: '실행',
+      envWeb: '브라우저 내장 음성 인식을 사용해요 — 외부 유료 API 없이 이 브라우저 안에서만 처리됩니다.',
+      envFallback: '이 브라우저에서는 음성 인식을 지원하지 않아요 — 키보드 받아쓰기·직접 입력으로 전환해 주세요.',
+      fallbackToast: '키보드 받아쓰기·직접 입력으로 전환했어요. 입력칸에 쓰거나 아래 예시를 눌러 보세요.',
+      examplesLabel: '예시 명령 (탭하면 바로 실행)', heard: '들은 말: {text}', typed: '입력한 명령: {text}',
+      unknown: '무슨 명령인지 못 알아들었어요: "{text}" · 예: 설정 열기, 전체 초기화',
+      needYesNo: '확인 또는 취소라고 말해 주세요.',
+      confirmTitle: '정말 실행할까요?', confirmBody: '이 기기에 저장된 내용이 모두 지워지고 되돌릴 수 없어요. 계속할까요?',
+      confirmYes: '확인', confirmNo: '취소', confirmHint: '마이크에 "확인" 또는 "취소"라고 말해도 돼요.',
+      settingsOpened: '화면 설정을 열었어요.', selected: '"{name}" 실행했어요.', copied: '복사했어요.',
+      copyNo: '지금 화면에는 복사할 결과가 없어요.', resetDone: '초기화했어요.', resetNo: '지금은 초기화할 수 없어요.',
+      runDone: '실행했어요.', runNo: '지금 화면에는 실행할 동작이 없어요.', notFound: '"{q}"에 맞는 항목을 찾지 못했어요.',
+      micNotAllowed: '마이크 권한이 없어요. 브라우저 설정에서 마이크를 허용해 주세요.',
+      micNoSpeech: '소리가 잘 들리지 않았어요. 다시 말하거나 직접 입력해 주세요.',
+      micFailed: '음성 인식에 실패했어요. 직접 입력으로 다시 시도해 주세요.',
+      fabLabel: '음성 명령', close: '닫기', searching: '"{q}" 검색했어요.',
+      notYourTurn: '지금은 상대 차례예요.', moveDone: '음성 착수를 실행했어요.',
+      needCoord: '좌표를 알아듣지 못했어요. 예: "E4", "3열 4행", "천원".',
+      noMove: '그 수는 지금 둘 수 없어요.', selectedPiece: '기물을 골랐어요 — 갈 칸을 말해 주세요.',
+      sayDest: '갈 칸을 말해 주세요. 예: "E5".', placed: '놓을 자리를 찾지 못했어요.',
+      recordsCleared: '기록을 지웠어요.', noRecord: '아직 기록이 없어요.', recordInfo: '전적: {w}승 {l}패',
+      autoReplayOn: '복기 자동 재생을 시작했어요.', autoReplayOff: '자동 재생을 멈췄어요.',
+      stopped: '멈췄어요.', opened: '열었어요.', closed: '닫았어요.', nothing: '지금은 할 수 없어요.',
+      gameChanged: '{name} 게임으로 전환했어요.', home: '홈으로 이동했어요.',
+      needStart: '먼저 "새 판"이라고 말해 게임을 시작해 주세요.',
+      resignBody: '기권하면 이 판은 패배로 기록되고 홈으로 돌아가요. 계속할까요?', resigned: '기권했어요.'
+    },
+    en: {
+      barAria: 'Voice commands', micAria: 'Listen for a voice command', micStop: 'Stop listening',
+      ph: 'Type a command or tap the mic (e.g. open settings)', run: 'Run',
+      envWeb: 'Uses your browser’s built-in speech recognition — processed in this browser, with no paid external API.',
+      envFallback: 'Voice recognition isn’t available in this browser — switch to keyboard dictation or type below.',
+      fallbackToast: 'Switched to keyboard dictation / typing. Type in the box or tap an example below.',
+      examplesLabel: 'Example commands (tap to run)', heard: 'Heard: {text}', typed: 'Typed command: {text}',
+      unknown: 'I didn’t understand "{text}". Try "open settings" or "reset all".',
+      needYesNo: 'Please say confirm or cancel.',
+      confirmTitle: 'Are you sure?', confirmBody: 'Everything stored on this device will be erased and cannot be undone. Continue?',
+      confirmYes: 'Confirm', confirmNo: 'Cancel', confirmHint: 'You can also say "confirm" or "cancel" into the mic.',
+      settingsOpened: 'Opened display settings.', selected: 'Ran "{name}".', copied: 'Copied.',
+      copyNo: 'There is nothing to copy on this screen.', resetDone: 'Reset done.', resetNo: 'Nothing to reset here.',
+      runDone: 'Done.', runNo: 'There is nothing to run on this screen.', notFound: 'Couldn’t find anything matching "{q}".',
+      micNotAllowed: 'Microphone permission is blocked. Allow the mic in your browser settings.',
+      micNoSpeech: 'I didn’t catch that. Try again or type it instead.', micFailed: 'Voice recognition failed. Please type your command instead.',
+      fabLabel: 'Voice', close: 'Close', searching: 'Searched for "{q}".',
+      notYourTurn: 'It’s the opponent’s turn.', moveDone: 'Voice move played.',
+      needCoord: 'I couldn’t read that square. Try "E4", "column 3 row 4" or "center".',
+      noMove: 'That move isn’t possible right now.', selectedPiece: 'Piece selected — say the destination square.',
+      sayDest: 'Say the destination square, e.g. "E5".', placed: 'No legal spot to place there.',
+      recordsCleared: 'Records cleared.', noRecord: 'No records yet.', recordInfo: 'Record: {w}W {l}L',
+      autoReplayOn: 'Replay autoplay started.', autoReplayOff: 'Autoplay stopped.',
+      stopped: 'Stopped.', opened: 'Opened.', closed: 'Closed.', nothing: 'Can’t do that right now.',
+      gameChanged: 'Switched to the {name} game.', home: 'Back to home.',
+      needStart: 'Say "new game" first to start a round.',
+      resignBody: 'Resigning counts this round as a loss and returns home. Continue?', resigned: 'Resigned.'
+    },
+    ja: {
+      barAria: '音声コマンド', micAria: '音声コマンドを聞く', micStop: '音声入力を止める',
+      ph: 'コマンドを入力するかマイクで話してください（例: 設定を開く）', run: '実行',
+      envWeb: 'ブラウザ内蔵の音声認識を使います — 有料の外部APIなしでこのブラウザ内だけで処理します。',
+      envFallback: 'このブラウザは音声認識に対応していません — キーボードの音声入力・直接入力に切り替えてください。',
+      fallbackToast: 'キーボード入力に切り替えました。入力欄に書くか、下の例をタップしてください。',
+      examplesLabel: '例のコマンド（タップで実行）', heard: '聞いた言葉: {text}', typed: '入力したコマンド: {text}',
+      unknown: 'コマンドを理解できませんでした: "{text}" · 例: 設定を開く、全リセット',
+      needYesNo: '「確認」または「キャンセル」と話してください。',
+      confirmTitle: '本当に実行しますか？', confirmBody: 'この端末に保存された内容がすべて消え、元に戻せません。続けますか？',
+      confirmYes: '確認', confirmNo: 'キャンセル', confirmHint: 'マイクに「確認」「キャンセル」と話しても大丈夫です。',
+      settingsOpened: '画面設定を開きました。', selected: '「{name}」を実行しました。', copied: 'コピーしました。',
+      copyNo: 'この画面にコピーできる結果がありません。', resetDone: '初期化しました。', resetNo: 'ここでは初期化できません。',
+      runDone: '実行しました。', runNo: 'この画面には実行できる操作がありません。', notFound: '「{q}」に合う項目が見つかりません。',
+      micNotAllowed: 'マイクの権限がありません。ブラウザ設定で許可してください。',
+      micNoSpeech: 'よく聞き取れませんでした。もう一度話すか直接入力してください。', micFailed: '音声認識に失敗しました。直接入力でお試しください。',
+      fabLabel: '音声', close: '閉じる', searching: '「{q}」を検索しました。',
+      notYourTurn: '今は相手の番です。', moveDone: '音声の着手を実行しました。',
+      needCoord: '座標を聞き取れませんでした。例: 「E4」「3列4行」「天元」。',
+      noMove: 'その手は今打てません。', selectedPiece: '駒を選びました — 移動先を話してください。',
+      sayDest: '移動先を話してください。例: 「E5」。', placed: '置ける場所が見つかりません。',
+      recordsCleared: '記録を消しました。', noRecord: 'まだ記録がありません。', recordInfo: '戦績: {w}勝 {l}敗',
+      autoReplayOn: '棋譜の自動再生を開始しました。', autoReplayOff: '自動再生を止めました。',
+      stopped: '止めました。', opened: '開きました。', closed: '閉じました。', nothing: '今はできません。',
+      gameChanged: '{name} に切り替えました。', home: 'ホームに戻りました。',
+      needStart: 'まず「新しい対局」と言ってゲームを始めてください。',
+      resignBody: '投了するとこの対局は敗北として記録され、ホームに戻ります。続けますか？', resigned: '投了しました。'
+    },
+    zh: {
+      barAria: '语音指令', micAria: '听取语音指令', micStop: '停止听取',
+      ph: '输入指令或点麦克风说出（例：打开设置）', run: '执行',
+      envWeb: '使用浏览器内置语音识别 — 不依赖任何付费外部 API，只在此浏览器内处理。',
+      envFallback: '此浏览器不支持语音识别 — 请改用键盘听写或直接输入。',
+      fallbackToast: '已切换到键盘听写·直接输入。请在输入框输入或点击下方示例。',
+      examplesLabel: '示例指令（点击即可执行）', heard: '听到的内容：{text}', typed: '输入的指令：{text}',
+      unknown: '没听懂这条指令：“{text}” · 例如：打开设置、全部重置',
+      needYesNo: '请说“确认”或“取消”。',
+      confirmTitle: '确定要执行吗？', confirmBody: '此设备上保存的内容将被全部清除，且无法恢复。要继续吗？',
+      confirmYes: '确认', confirmNo: '取消', confirmHint: '也可以对着麦克风说“确认”或“取消”。',
+      settingsOpened: '已打开屏幕设置。', selected: '已执行“{name}”。', copied: '已复制。',
+      copyNo: '当前画面没有可复制的结果。', resetDone: '已重置。', resetNo: '这里无法重置。',
+      runDone: '已执行。', runNo: '当前画面没有可执行的操作。', notFound: '没有找到与“{q}”相符的项目。',
+      micNotAllowed: '没有麦克风权限。请在浏览器设置中允许麦克风。',
+      micNoSpeech: '没有听清。请再说一次或直接输入。', micFailed: '语音识别失败。请改用直接输入。',
+      fabLabel: '语音', close: '关闭', searching: '已搜索“{q}”。',
+      notYourTurn: '现在是对手的回合。', moveDone: '已执行语音落子。',
+      needCoord: '没听懂坐标。例如：“E4”“3列4行”“天元”。',
+      noMove: '现在不能这样走。', selectedPiece: '已选中棋子 — 请说出目标位置。',
+      sayDest: '请说出目标位置，例如“E5”。', placed: '找不到可落子的位置。',
+      recordsCleared: '已清除记录。', noRecord: '还没有记录。', recordInfo: '战绩：{w}胜 {l}负',
+      autoReplayOn: '开始自动回放。', autoReplayOff: '已停止自动回放。',
+      stopped: '已停止。', opened: '已打开。', closed: '已关闭。', nothing: '现在无法执行。',
+      gameChanged: '已切换到{name}。', home: '已回到首页。',
+      needStart: '请先说“新对局”开始游戏。',
+      resignBody: '认输后本局记为失败并返回首页。要继续吗？', resigned: '已认输。'
+    }
+  };
+
+  /* ---------- 상태 ---------- */
+  var state = { listening: false, open: false, lang: '', theme: '', modal: null, replayTimer: null };
+  var autoCloseT = 0;
+  var voice = { supported: false, SR: null, rec: null };
+  var wrap = null, fab = null, modalEl = null, toastEl = null, toastTimer = 0;
+
+  function $(id) { return D.getElementById(id); }
+  function txt(el) { return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+
+  /* ---------- 언어·테마 ---------- */
+  function detectLang() {
+    try {
+      if (W.__PU_APP && typeof W.__PU_APP.getLang === 'function') {
+        var l0 = W.__PU_APP.getLang();
+        if (LANGS.indexOf(l0) >= 0) return l0;
+      }
+    } catch (e) {}
+    try {
+      if (W.I18N && typeof W.I18N.lang === 'function') {
+        var l1 = W.I18N.lang();
+        if (LANGS.indexOf(l1) >= 0) return l1;
+      }
+    } catch (e2) {}
+    try { if (W.__CF && W.__CF.CFG && LANGS.indexOf(W.__CF.CFG.lang) >= 0) return W.__CF.CFG.lang; } catch (e3) {}
+    try {
+      var h = String(D.documentElement.lang || 'ko').slice(0, 2).toLowerCase();
+      if (LANGS.indexOf(h) >= 0) return h;
+    } catch (e4) {}
+    return 'ko';
+  }
+  function detectTheme() {
+    try {
+      if (W.__PU_APP && typeof W.__PU_APP.getTheme === 'function') {
+        var t = W.__PU_APP.getTheme();
+        if (t === 'dark' || t === 'light' || t === 'sepia') return t;
+      }
+    } catch (e) {}
+    var a = D.documentElement.getAttribute('data-theme') || D.documentElement.getAttribute('data-pu-theme') || '';
+    if (a === 'dark') return 'dark';
+    if (a === 'sepia') return 'sepia';
+    return 'light';
+  }
+  function curLang() { return detectLang(); }
+  function T(k, vars) {
+    var l = state.lang || curLang();
+    var d = TX[l] || TX.ko;
+    var s = d[k] != null ? d[k] : TX.ko[k];
+    if (s == null) s = k;
+    if (vars) s = s.replace(/\{(\w+)\}/g, function (m, n) { return vars[n] != null ? String(vars[n]) : m; });
+    return s;
+  }
+
+  /* ---------- 정규화·유틸 ---------- */
+  function norm(s) {
+    return String(s == null ? '' : s).normalize('NFKC').toLowerCase()
+      .replace(/[\u200B-\u200D\uFE0F]/g, '')
+      .replace(/[\uD800-\uDFFF]/g, '')
+      .replace(/[’‘“”"`'"「」『』\[\]{}]/g, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function compact(s) {
+    var n = norm(s);
+    try { return n.replace(/[^\p{L}\p{N}]+/gu, ''); }
+    catch (e) { return n.replace(/[\s.,!?~·:;()<>_\-/\\|✅⭐️★☆→←↑↓•]+/g, ''); }
+  }
+  function isVis(el) {
+    if (!el) return false;
+    if (el.hidden) return false;
+    try { if (el.closest('[hidden]')) return false; } catch (e) {}
+    var cs = getComputedStyle(el);
+    if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse') return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+  function qAll(sel, root) { try { return Array.prototype.slice.call((root || D).querySelectorAll(sel)); } catch (e) { return []; } }
+  function qVis(sel, root) {
+    var arr = qAll(sel, root);
+    for (var i = 0; i < arr.length; i++) if (isVis(arr[i])) return arr[i];
+    return null;
+  }
+  function click(el) {
+    if (!el) return false;
+    try { el.click(); return true; } catch (e) { return false; }
+  }
+  function clickSel(sel, allowHidden) {
+    if (allowHidden) { var a = D.querySelector(sel); return click(a); }
+    var el = qVis(sel); return click(el);
+  }
+  function setNativeValue(el, value) {
+    try {
+      var proto = (el.tagName === 'TEXTAREA') ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      var desc = Object.getOwnPropertyDescriptor(proto, 'value');
+      if (desc && desc.set) desc.set.call(el, value); else el.value = value;
+    } catch (e) { try { el.value = value; } catch (e2) {} }
+  }
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = D.createElement('div');
+      toastEl.id = 'vbToast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      toastEl.style.cssText = 'position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10003;max-width:90vw;padding:10px 14px;border-radius:12px;background:rgba(16,22,32,.95);color:#fff;font:700 12.5px/1.45 system-ui,sans-serif;text-align:center;word-break:keep-all;box-shadow:0 10px 28px rgba(0,0,0,.35);pointer-events:none;transition:opacity .18s;opacity:1';
+      D.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.style.opacity = '1';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { if (toastEl) toastEl.style.opacity = '0'; }, 2400);
+  }
+
+  /* ---------- 어댑터 (앱별 설정) ---------- */
+  var APPS = {
+    'youth-benefit-checker': {
+      mount: 'main', primary: ['#cta'], copy: ['[data-act="copy-line"]'],
+      reset: { prefix: 'ybc.' },
+      syn: [
+        { w: ['제도고르기', '제도선택', '다시고르기', '처음으로', '뒤로', 'back', '戻る', '返回', '再选'], sel: '[data-act="back"]' },
+        { w: ['결과보기', '결과확인', '신청순서', 'showresult', 'result', '結果を見る', '查看结果'], sel: '#cta' }
+      ],
+      ex: {
+        ko: ['청년 월세', '결과 보기', '결과 복사', '찜한 제도만', '전체 초기화'],
+        en: ['youth rent', 'show result', 'copy result', 'bookmarked only', 'reset all'],
+        ja: ['青年家賃', '結果を見る', '結果をコピー', 'お気に入りだけ表示', '全リセット'],
+        zh: ['青年房租', '查看结果', '复制结果', '只看收藏的制度', '全部重置']
+      }
+    },
+    'lease-trap-checker': {
+      mount: '#main', primary: ['#saveBtn'], copyFn: 'lease',
+      reset: { steps: ['#tab-clause', '#clearAll', '#cfYes'] },
+      syn: [
+        { w: ['체크리스트', '함정체크', 'trapcheck', 'チェックリスト', 'チェック', '检查清单', '检查'], sel: '#tab-check' },
+        { w: ['특약서', '특약10', 'clause', 'clauses', '特約', '特约'], sel: '#tab-clause' },
+        { w: ['근거링크', '참고자료', 'reference', 'sources', '根拠', '依据'], sel: '#tab-ref' },
+        { w: ['안전한아파트', 'safeapartment', '安全なアパート', '安全公寓'], sel: '#presetSafe' },
+        { w: ['위험한다가구', 'riskyhouse', '危ない多世帯', '危险多户'], sel: '#presetRisk' }
+      ],
+      fields: [
+        { w: ['보증금', 'deposit', '敷金', '押金'], sel: '#fDeposit' },
+        { w: ['월세', 'monthlyrent', 'rent', '家賃', '月租'], sel: '#fMonthly' },
+        { w: ['매매가', '시세', 'marketprice', '相場', '市价'], sel: '#fMarket' },
+        { w: ['공시가격', 'publicprice', '公示価格', '公告价'], sel: '#fPublic' }
+      ],
+      ex: {
+        ko: ['안전한 아파트', '함정 체커', '이 진단 저장', '특약 10종', '전체 초기화'],
+        en: ['safe apartment', 'trap check', 'save this check', 'clause list', 'reset all'],
+        ja: ['安全なアパート', '罠チェック', 'この診断を保存', '特約', '全リセット'],
+        zh: ['安全公寓', '陷阱检查', '保存这次诊断', '特约', '全部重置']
+      }
+    },
+    'sub-leak-detector': {
+      mount: '#main', summary: ['#eqRow', '.card.eqcard'],
+      reset: { steps: ['#clearAll', '#clrYes'] },
+      syn: [
+        { w: ['해지액션', '해지', 'cancelaction', '解約', '取消订阅'], sel: '#tab-act' },
+        { w: ['절약시뮬', '시뮬레이터', 'savingssim', 'simulator', '節約', '节省模拟'], sel: '#tab-sim' }
+      ],
+      ex: {
+        ko: ['넷플릭스', '직장인 묶음', '절약 시뮬', '결과 복사', '전체 초기화'],
+        en: ['netflix', 'office bundle', 'savings simulator', 'copy result', 'reset all'],
+        ja: ['Netflix', '会社員', '節約シミュレーター', '結果をコピー', '全リセット'],
+        zh: ['Netflix', '上班族', '节省模拟', '复制结果', '全部重置']
+      }
+    },
+    'portfolio-master': {
+      mount: '#main', copy: ['#outCopy', '#invCopyReport'],
+      reset: { prefix: 'pm.' },
+      syn: [
+        { w: ['커리어', '취업', 'career', 'キャリア', '职业'], sel: '#hubCareer' },
+        { w: ['투자', '자산', 'invest', '投資', '投资'], sel: '#hubInvest' },
+        { w: ['내정보', 'myinfo', 'マイ情報', '我的信息'], sel: '#tab-me' },
+        { w: ['회사맞추기', '회사', 'company', '企業に合わせる', '匹配公司'], sel: '#tab-co' },
+        { w: ['변환결과', '결과', 'result', '変換結果', '转换结果'], sel: '#tab-out' }
+      ],
+      ex: {
+        ko: ['커리어 포트폴리오', '투자 포트폴리오', '회사 맞추기', '전체 복사', '전체 초기화'],
+        en: ['career portfolio', 'invest portfolio', 'company match', 'copy all', 'reset all'],
+        ja: ['キャリア', '投資ポートフォリオ', '企業に合わせる', 'すべてコピー', '全リセット'],
+        zh: ['求职作品集', '投资组合', '匹配公司', '全部复制', '全部重置']
+      }
+    },
+    'electrician-cbt-2027': {
+      mountBefore: '#view', copy: [],
+      reset: { steps: ['[data-action="home"]', '[data-action="settings"]', '[data-action="reset"]', '[data-action="confirmOk"]'] },
+      syn: [
+        { w: ['뒤로', 'back', '戻る', '返回'], sel: '[data-action="back"]' },
+        { w: ['오답노트', 'wronganswers', '間違いノート', '错题本'], sel: '[data-action="wrong"]' }
+      ],
+      ex: {
+        ko: ['이 자격증 시작하기', '가이드 보기', 'IT/사무', '설정', '전체 초기화'],
+        en: ['start this certificate', 'view guide', 'safety/machine', 'settings', 'reset all'],
+        ja: ['この資格を始める', 'ガイドを見る', '安全/機械', '設定', '全リセット'],
+        zh: ['开始这个证书', '查看指南', '安全/机械', '设置', '全部重置']
+      }
+    },
+    'world-taxfree-calc': {
+      mount: 'main', search: { input: '#ctySearch', btn: null }, copy: ['#btnCopyLine'],
+      reset: { steps: ['#btnResetAll', '#confirmOk'] },
+      fields: [{ w: ['금액', 'amount', '金額', '金额'], sel: '#inAmt' }],
+      syn: [
+        { w: ['즐겨찾기국가', 'favoritecountries', 'favourites', 'お気に入り', '收藏国家'], sel: '#filterFav' },
+        { w: ['전체국가', 'allcountries', 'すべての国', '全部国家'], sel: '#filterAll' }
+      ],
+      ex: {
+        ko: ['일본', '즐겨찾기 국가', '내 결과 복사', '전체 초기화'],
+        en: ['japan', 'favorite countries', 'copy result', 'reset all'],
+        ja: ['日本', 'お気に入り', '結果をコピー', '全リセット'],
+        zh: ['日本', '收藏国家', '复制结果', '全部重置']
+      }
+    },
+    'multi-game-planner': {
+      mount: '#main', copy: ['[data-act2="copy-line"]', '#btnCopyPrompt'],
+      reset: { steps: ['[data-tab="mastery"]', '[data-ms-reset="1"]', '[data-ms-confirm="1"]'] },
+      syn: [
+        { w: ['원신', 'genshin', '原神'], sel: '.gchip[data-game="genshin"]' },
+        { w: ['스타레일', '붕괴', 'starrail', 'hsr', 'スターレイル', '星穹铁道'], sel: '.gchip[data-game="hsr"]' },
+        { w: ['명조', 'wuthering', 'wuwa', '鳴潮', '鸣潮'], sel: '.gchip[data-game="wuwa"]' },
+        { w: ['젠레스', 'zzz', 'ゼンレス', '绝区零'], sel: '.gchip[data-game="zzz"]' },
+        { w: ['육성계산', '육성', 'growth', 'planner', '育成計算', '育成', '养成计算', '养成'], sel: '[data-tab="calc"]' },
+        { w: ['도구', 'gear', 'tools', 'ツール', '工具'], sel: '[data-tab="gear"]' },
+        { w: ['리딤코드', '리딤', 'redeem', 'codes', '引き換え', 'コード', '兑换码'], sel: '[data-tab="redeem"]' },
+        { w: ['기준안내', '기준', 'guide', 'basics', '基準', '标准'], sel: '[data-tab="guide"]' },
+        { w: ['초보고수', '고수', 'mastery', '初心者', '達人', '新手', '高手'], sel: '[data-tab="mastery"]' }
+      ],
+      ex: {
+        ko: ['리딤코드', '육성 계산', '내 결과 복사', '스타레일', '전체 초기화'],
+        en: ['redeem codes', 'growth calc', 'copy result', 'star rail', 'reset all'],
+        ja: ['引き換えコード', '育成計算', '結果をコピー', 'スターレイル', '全リセット'],
+        zh: ['兑换码', '养成计算', '复制结果', '星穹铁道', '全部重置']
+      }
+    },
+    'info-organizer': {
+      mount: '#main', primary: ['#compRun'],
+      summary: ['.card.sumcard', '#compSummary', '#cmpRecBody', '#clipList'],
+      reset: { prefix: 'io.' },
+      syn: [
+        { w: ['3줄압축', '압축', 'compress', 'summary', '圧縮', '压缩'], sel: '#tab-comp' },
+        { w: ['avsb', '비교', 'compare', '比較', '对比'], sel: '#tab-cmp' },
+        { w: ['3초클리퍼', '클리퍼', 'clip', 'クリッパー', '剪藏'], sel: '#tab-clip' }
+      ],
+      ex: {
+        ko: ['3줄 압축', '압축하기', 'A vs B 비교', '결과 복사', '전체 초기화'],
+        en: ['compress', 'compress now', 'compare', 'copy result', 'reset all'],
+        ja: ['3行圧縮', '圧縮する', '比較', '結果をコピー', '全リセット'],
+        zh: ['3行压缩', '开始压缩', '对比', '复制结果', '全部重置']
+      }
+    },
+    'personal-word-dictionary': {
+      mount: 'main', search: { input: '#q', btn: '#goBtn' },
+      reset: { steps: ['#bReset', '#dlgY'] },
+      syn: [
+        { w: ['사전찾기', '검색', 'search', '辞書', '查词'], sel: '#tabSearch' },
+        { w: ['내단어장', '단어장', 'mywords', '単語帳', '单词本'], sel: '#tabWords' },
+        { w: ['복습', 'review'], sel: '#tabReview' },
+        { w: ['통계', 'stats'], sel: '#tabStats' }
+      ],
+      ex: {
+        ko: ['apple 검색', '내 단어장', '복습', '통계', '전체 초기화'],
+        en: ['search apple', 'my words', 'review', 'stats', 'reset all'],
+        ja: ['apple 検索', 'マイ単語帳', '復習', '統計', '全リセット'],
+        zh: ['搜索 apple', '我的单词本', '复习', '统计', '全部重置']
+      }
+    },
+    'universal-data-hub': {
+      mount: '#main', primary: ['#addBtn'], copy: ['#copyBtn'],
+      reset: { steps: ['#resetBtn', '#rsGo', '#rsGo'] },
+      syn: [
+        { w: ['담기', 'import', '取り込み', '导入'], sel: '#tab-import' },
+        { w: ['서랍', 'shelf', '棚', '抽屉'], sel: '#tab-shelf' },
+        { w: ['변환', 'convert', '変換', '转换'], sel: '#tab-convert' },
+        { w: ['병합', 'merge', '結合', '合并'], sel: '#tab-merge' }
+      ],
+      ex: {
+        ko: ['서랍', '변환', '병합', '담기', '전체 초기화'],
+        en: ['shelf', 'convert', 'merge', 'import', 'reset all'],
+        ja: ['棚', '変換', '結合', '取り込み', '全リセット'],
+        zh: ['抽屉', '转换', '合并', '导入', '全部重置']
+      }
+    },
+    'notification-organizer': {
+      mount: '#main', primary: ['#goBtn'], copy: ['#aiCopy'],
+      summary: ['#resWrap'],
+      reset: { steps: ['#resetBtn', '#modalActs [data-m="yes"]'] },
+      syn: [
+        { w: ['정리', 'inbox'], sel: '.tab[data-tab="inbox"]' },
+        { w: ['오늘', 'today', '今日', '今天'], sel: '.tab[data-tab="today"]' },
+        { w: ['통계', 'stats', 'insights', '統計', '集計', '统计'], sel: '.tab[data-tab="stats"]' },
+        { w: ['보관', 'keep', 'archive', 'saved', '保管', '保存', '归档'], sel: '.tab[data-tab="keep"]' }
+      ],
+      ex: {
+        ko: ['정리하고 할 일 뽑기', '오늘 할 일', '통계', '요약 복사', '전체 초기화'],
+        en: ['sort and pull to-dos', 'today', 'stats', 'copy summary', 'reset all'],
+        ja: ['整理してやることを抽出', '今日', '統計', '要約をコピー', '全リセット'],
+        zh: ['整理并抽出待办', '今天', '统计', '复制摘要', '全部重置']
+      }
+    },
+    'webapp-safety-scanner': {
+      mount: '#main', primary: ['#scanBtn'], copy: ['#copyBtn'],
+      summary: ['#hero', '.card.result', '#panel-find'],
+      reset: { steps: ['#clearAllBtn', '#cfYes'] },
+      syn: [
+        { w: ['안전감별', '안전검사', 'wss', '安全鉴别'], sel: '#hubModeWss' },
+        { w: ['출시검수', '출시전', 'lpc', '发布检查'], sel: '#hubModeLpc' },
+        { w: ['발견항목', '발견', 'findings', '検出項目', '发现项'], sel: '#tabFind' },
+        { w: ['검사이력', '이력', 'history', '履歴', '历史'], sel: '#tabHist' },
+        { w: ['기준안내', '기준', 'guide', '基準', '标准'], sel: '#tabGuide' }
+      ],
+      ex: {
+        ko: ['안전 검사 시작', '발견 항목', '기준·안내', '검사 이력', '전체 초기화'],
+        en: ['start scan', 'findings', 'guide', 'history', 'reset all'],
+        ja: ['検査開始', '検出項目', '基準', '履歴', '全リセット'],
+        zh: ['开始检查', '发现项', '标准', '历史', '全部重置']
+      }
+    },
+    'medical-refund-checker': {
+      mount: '#main', copy: ['#btnCopy'],
+      reset: { steps: ['#btnReset', '#cfYes'] },
+      syn: [
+        { w: ['진단', 'diag', 'check', '診断', '诊断'], sel: '.tab[data-tab="diag"]' },
+        { w: ['결과', 'result'], sel: '.tab[data-tab="result"]' },
+        { w: ['서류', 'docs', 'documents', '書類', '材料'], sel: '.tab[data-tab="check"]' },
+        { w: ['안내', 'guide', '案内', '指南'], sel: '.tab[data-tab="guide"]' }
+      ],
+      ex: {
+        ko: ['결과', '결과 복사', '서류', '안내', '전체 초기화'],
+        en: ['result', 'copy result', 'docs', 'guide', 'reset all'],
+        ja: ['結果', '結果をコピー', '書類', '案内', '全リセット'],
+        zh: ['结果', '复制结果', '材料', '指南', '全部重置']
+      }
+    },
+    'meal-decision-calc': {
+      mount: '#main', copy: ['#btnCopy'],
+      reset: { steps: ['#btnReset', '#cfYes'] },
+      syn: [
+        { w: ['비교', 'compare'], sel: '.tab[data-tab="compare"]' },
+        { w: ['메뉴', 'menu'], sel: '.tab[data-tab="menu"]' },
+        { w: ['기준', 'guide', '基準', '标准'], sel: '.tab[data-tab="guide"]' }
+      ],
+      ex: {
+        ko: ['메뉴', '기준', '결과 복사', '전체 초기화', '바쁜 직장인'],
+        en: ['menu', 'guide', 'copy result', 'reset all', 'busy worker'],
+        ja: ['メニュー', '基準', '結果をコピー', '全リセット', '忙しい社会人'],
+        zh: ['菜单', '基准', '复制结果', '全部重置', '忙碌上班族']
+      }
+    },
+    'sleep-cycle-calc': {
+      mount: '#main', copy: ['#btnCopy'],
+      reset: { steps: ['#btnReset', '#cfYes'] },
+      syn: [
+        { w: ['수면', 'sleep'], sel: '.tab[data-tab="sleep"]' },
+        { w: ['카페인', 'caffeine'], sel: '.tab[data-tab="caf"]' },
+        { w: ['기준도구', '기준', 'guide', '基準', '标准'], sel: '.tab[data-tab="guide"]' }
+      ],
+      ex: {
+        ko: ['카페인', '수면', '결과 복사', '전체 초기화', '야간형'],
+        en: ['caffeine', 'sleep', 'copy result', 'reset all', 'night owl'],
+        ja: ['カフェイン', '睡眠', '結果をコピー', '全リセット', '夜型'],
+        zh: ['咖啡因', '睡眠', '复制结果', '全部重置', '夜猫型']
+      }
+    },
+    'board-games': {
+      mode: 'fab', mount: 'body', special: 'board-games',
+      settingsSel: ['#btnSettingsGame', '#btnSettingsHome'],
+      copy: ['[data-act="share"]'],
+      reset: { custom: 'bgReset' }, records: { custom: 'bgClearRecords' },
+      ex: {
+        ko: ['오목 시작', '새 대국', '무르기', '힌트 켜기', 'E5 두기', '기록 삭제'],
+        en: ['start chess', 'new game', 'undo', 'hint on', 'play E5', 'delete records'],
+        ja: ['五目を開始', '新しい対局', '待った', 'ヒントをオン', 'E5 に打つ', '記録を削除'],
+        zh: ['开始围棋', '新对局', '悔棋', '打开提示', '下在 E5', '删除记录']
+      }
+    },
+    'crownfall': {
+      mode: 'fab', mount: 'body', special: 'crown',
+      copy: ['#btnShareCopy'],
+      reset: { custom: 'crownReset' }, records: { custom: 'crownClearRecords' },
+      ex: {
+        ko: ['새 판', '무르기', '힌트 켜기', '4열 4행', '스택오목으로 전환', '전체 초기화'],
+        en: ['new game', 'undo', 'hint on', 'column 4 row 4', 'switch to stack omok', 'reset all'],
+        ja: ['新しい対局', '待った', 'ヒントをオン', '4列4行', 'スタック五目へ', '全リセット'],
+        zh: ['新对局', '悔棋', '打开提示', '4列4行', '切换到堆叠五子棋', '全部重置']
+      }
+    },
+    'stack-omok': {
+      mode: 'fab', mount: 'body', special: 'crown',
+      summary: ['#sheetEnd'],
+      reset: { custom: 'crownReset' }, records: { custom: 'crownClearRecords' },
+      ex: {
+        ko: ['새 판', '무르기', '힌트 켜기', '5열 5행', '크라운폴로 전환', '전체 초기화'],
+        en: ['new game', 'undo', 'hint on', 'column 5 row 5', 'switch to crownfall', 'reset all'],
+        ja: ['新しい対局', '待った', 'ヒントをオン', '5列5行', 'クラウンフォールへ', '全リセット'],
+        zh: ['新对局', '悔棋', '打开提示', '5列5行', '切换到皇冠陨落', '全部重置']
+      }
+    },
+    'shift-link': {
+      mode: 'fab', mount: 'body', special: 'crown',
+      summary: ['#sheetEnd'],
+      reset: { custom: 'crownReset' }, records: { custom: 'crownClearRecords' },
+      ex: {
+        ko: ['새 판', '무르기', '힌트 켜기', '3열 3행', '위로 밀기', '전체 초기화'],
+        en: ['new game', 'undo', 'hint on', 'column 3 row 3', 'shift up', 'reset all'],
+        ja: ['新しい対局', '待った', 'ヒントをオン', '3列3行', '上に押す', '全リセット'],
+        zh: ['新对局', '悔棋', '打开提示', '3列3行', '向上推', '全部重置']
+      }
+    },
+    'crownfall-hub': {
+      mode: 'fab', mount: 'body', special: 'crown-hub',
+      ex: {
+        ko: ['크라운폴', '스택오목', '시프트링크'],
+        en: ['crownfall', 'stack omok', 'shift link'],
+        ja: ['クラウンフォール', 'スタック五目', 'シフトリンク'],
+        zh: ['皇冠陨落', '堆叠五子棋', '移位连线']
+      }
+    }
+  };
+  var A = APPS[APP] || {};
+
+  /* ---------- 명령 의도 단어 (4개국어) ---------- */
+  var W_HELP = ['도움말', '도움', '명령어', '사용법', 'help', 'commands', 'ヘルプ', '使い方', '帮助', '说明'];
+  var W_RESET = ['전체초기화', '전체삭제', '모두지우', '모두삭제', '모두초기화', '전체리셋', '초기화', '리셋', 'resetall', 'reset', 'clearall', 'deleteall', 'eraseall', 'wipe', 'startover', '初期化', 'リセット', '全消去', '全部削除', '重置', '清空', '全部清除', '清除全部', '全部删除'];
+  var W_RECORDS = ['기록삭제', '기록지우', '기록을지우', '기록을삭제', '지난기보삭제', '전적초기화', '전적삭제', 'deleterecords', 'clearrecords', 'clearhistory', 'deletehistory', '記録削除', '記録を消', '记录删除', '删除记录', '清除记录', '清除战绩'];
+  var W_SETTINGS = ['설정열기', '화면설정', '환경설정', '설정', 'settings', 'displaysettings', 'setting', 'preferences', '設定', '设置'];
+  var W_COPY = ['복사', '복사해', '카피', 'copy', 'コピー', '复制', '複製'];
+  var W_RUN = ['실행', '계산', '계산해', '압축하기', '압축해', '정리해', '정리하고', '검사시작', '검사해', '시작하기', '시작', '결과보기', '결과확인', '추천', 'run', 'calculate', 'calc', 'start', 'scan', 'analyze', 'execute', '実行', '計算', '開始', '検索', '运行', '开始', '计算', '检查'];
+  var W_YES = ['확인', '예', '네', '응', '맞아', '좋아', '진행', '초기화', '삭제', 'yes', 'yeah', 'ok', 'okay', 'confirm', 'sure', 'do it', 'delete', 'reset', 'はい', '確認', '是', '确认', '确定', '好的', '可以', '刪除', '删除'];
+  var W_NO = ['취소', '아니', '아니야', '아니오', '그만', '안돼', '안 돼', 'no', 'nope', 'cancel', 'stop', 'キャンセル', 'いいえ', '取消', '不要', '不行', '否'];
+  var W_SEARCH_NOISE = ['검색', '찾아', '찾기', '조회', 'search', 'find', 'lookup', '検索', '探して', '搜索', '查找'];
+
+  function matchAny(c, list) {
+    for (var i = 0; i < list.length; i++) {
+      var w = compact(list[i]);
+      if (w && c.indexOf(w) >= 0) return list[i];
+    }
+    return '';
+  }
+
+  /* ---------- DOM 구성 ---------- */
+  function buildUI() {
+    if ($('voiceWrap')) { wrap = $('voiceWrap'); fab = $('voiceFab'); return; }
+    wrap = D.createElement('div');
+    wrap.id = 'voiceWrap';
+    wrap.setAttribute('role', 'search');
+    wrap.dataset.vbTheme = 'light';
+    if (MODE === 'fab') { wrap.className = 'vb-fabmode'; wrap.hidden = true; }
+    wrap.innerHTML =
+      '<div class="vb-hd" id="vbHd"' + (MODE === 'fab' ? '' : ' hidden') + '>' +
+        '<b id="vbHdTitle"></b>' +
+        '<button type="button" class="vb-close" id="vbClose"></button>' +
+      '</div>' +
+      '<div class="vb-bar">' +
+        '<button type="button" class="vb-mic" id="btnMic" aria-pressed="false">' + MIC_SVG + '</button>' +
+        '<input type="text" id="cmdIn" maxlength="90" autocomplete="off" enterkeyhint="go">' +
+        '<button type="button" class="vb-go" id="btnCmd"></button>' +
+      '</div>' +
+      '<p class="vb-env" id="voiceEnv"></p>' +
+      '<div class="vb-help" id="voiceHelp">' +
+        '<span class="vb-exlabel" id="vbExLabel"></span>' +
+        '<div class="vb-chips" id="cmdChips"></div>' +
+      '</div>' +
+      '<p class="vb-heard" id="voiceHeard" hidden></p>';
+    if (MODE === 'fab') {
+      fab = D.createElement('button');
+      fab.type = 'button';
+      fab.id = 'voiceFab';
+      fab.className = 'vb-on';
+      fab.setAttribute('aria-expanded', 'false');
+      fab.innerHTML = MIC_SVG + '<span id="vbFabTxt"></span>';
+      D.body.appendChild(fab);
+      D.body.appendChild(wrap);
+    } else {
+      mountWrap();
+    }
+    /* 확인 모달 */
+    modalEl = D.createElement('div');
+    modalEl.id = 'vbModal';
+    modalEl.hidden = true;
+    modalEl.setAttribute('role', 'dialog');
+    modalEl.setAttribute('aria-modal', 'true');
+    modalEl.setAttribute('aria-labelledby', 'vbModalT');
+    modalEl.innerHTML =
+      '<div class="vb-modal-box">' +
+        '<h2 class="vb-modal-title" id="vbModalT"></h2>' +
+        '<p class="vb-modal-body" id="vbModalB"></p>' +
+        '<div class="vb-modal-acts">' +
+          '<button type="button" id="vbNo"></button>' +
+          '<button type="button" class="vb-yes" id="vbYes"></button>' +
+        '</div>' +
+        '<p class="vb-modal-hint" id="vbModalH"></p>' +
+      '</div>';
+    D.body.appendChild(modalEl);
+
+    /* 이벤트 */
+    $('btnMic').addEventListener('click', onMic);
+    $('btnCmd').addEventListener('click', runTyped);
+    $('cmdIn').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); runTyped(); }
+    });
+    $('cmdIn').addEventListener('focus', function () { openHelp(); });
+    $('cmdChips').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.vb-chip') : null;
+      if (!b) return;
+      var cmd = b.getAttribute('data-cmd') || '';
+      try { $('cmdIn').value = cmd; } catch (e2) {}
+      runVoiceCommand(cmd, false);
+    });
+    if ($('vbClose')) $('vbClose').addEventListener('click', function () { closePanel(); });
+    if (fab) fab.addEventListener('click', function () { if (state.open) closePanel(); else openPanel(); });
+    $('vbYes').addEventListener('click', confirmYes);
+    $('vbNo').addEventListener('click', confirmNo);
+    modalEl.addEventListener('click', function (e) { if (e.target === modalEl) confirmNo(); });
+    D.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (modalEl && !modalEl.hidden) { confirmNo(); return; }
+      if (MODE === 'fab' && state.open) closePanel();
+    });
+
+    /* 미니앱/미지원 감지 */
+    var SR = null;
+    try { SR = W.SpeechRecognition || W.webkitSpeechRecognition || null; } catch (e) { SR = null; }
+    voice.SR = SR;
+    voice.supported = !MINI && typeof SR === 'function';
+    state.lang = curLang();
+    state.theme = detectTheme();
+    syncText();
+    /* 언어·테마 변화 감시 (앱이 DOM을 다시 그려도 따라간다) */
+    try {
+      new MutationObserver(function () {
+        if (langOrThemeChanged()) syncText();
+      }).observe(D.documentElement, { attributes: true, attributeFilter: ['lang', 'data-theme', 'data-pu-theme', 'class'] });
+    } catch (e5) {}
+    setInterval(function () {
+      try { keepMounted(); if (langOrThemeChanged()) syncText(); } catch (e6) {}
+    }, 700);
+    W.__VOICE_API = { run: runVoiceCommand, open: openPanel, close: closePanel, supported: function () { return voice.supported; }, state: state, dbg: function (t) {
+      var cleaned = cleanQuery(t), q = compact(cleaned), cands = collectClickables(), top = [];
+      for (var i = 0; i < cands.length; i++) {
+        var el = cands[i], c = compact(txt(el));
+        var sc = scoreLabel(c, q); if (!sc) sc = scoreLabelTokens(c, cleaned);
+        if (sc) top.push({ id: el.id, tag: el.tagName, cls: String(el.className).slice(0, 24), sc: sc, label: txt(el).slice(0, 30) });
+      }
+      top.sort(function (a, b) { return b.sc - a.sc; });
+      return { cleaned: cleaned, q: q, top: top.slice(0, 5) };
+    } };
+  }
+
+  function langOrThemeChanged() {
+    var l = curLang(), t = detectTheme();
+    if (l !== state.lang || t !== state.theme) return true;
+    return false;
+  }
+
+  function resolveMountTarget() {
+    if (A.mountBefore) return { before: D.querySelector(A.mountBefore) };
+    var sel = A.mount || '#main';
+    var el = D.querySelector(sel);
+    if (!el) el = D.querySelector('main');
+    return { parent: el || D.body };
+  }
+  function mountWrap() {
+    if (!wrap || MODE === 'fab') return;
+    var t = resolveMountTarget();
+    if (t.before && t.before.parentNode) {
+      if (wrap.nextSibling !== t.before || wrap.parentNode !== t.before.parentNode) t.before.parentNode.insertBefore(wrap, t.before);
+      return;
+    }
+    var p = t.parent;
+    if (wrap.parentNode !== p) p.insertBefore(wrap, p.firstChild);
+  }
+  function keepMounted() {
+    if (!wrap) return;
+    if (MODE !== 'fab' && !D.body.contains(wrap)) mountWrap();
+  }
+
+  function renderChips() {
+    var host = $('cmdChips'); if (!host) return;
+    var ex = A.ex || {};
+    var arr = ex[state.lang] || ex.ko || [];
+    var html = '';
+    for (var i = 0; i < arr.length; i++) {
+      html += '<button type="button" class="vb-chip" data-cmd="' + escAttr(arr[i]) + '">' + escHtml(arr[i]) + '</button>';
+    }
+    host.innerHTML = html;
+  }
+  function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function escAttr(s) { return escHtml(s).replace(/'/g, '&#39;'); }
+
+  function syncText() {
+    if (!wrap) return;
+    state.lang = curLang();
+    state.theme = detectTheme();
+    wrap.setAttribute('data-vb-theme', state.theme);
+    wrap.setAttribute('aria-label', T('barAria'));
+    var mic = $('btnMic');
+    if (mic) {
+      mic.classList.toggle('listening', !!state.listening);
+      mic.setAttribute('aria-pressed', state.listening ? 'true' : 'false');
+      mic.setAttribute('aria-label', state.listening ? T('micStop') : T('micAria'));
+    }
+    var inp = $('cmdIn');
+    if (inp) { inp.setAttribute('placeholder', T('ph')); inp.setAttribute('aria-label', T('ph')); }
+    if ($('btnCmd')) $('btnCmd').textContent = T('run');
+    var env = $('voiceEnv');
+    if (env) {
+      env.textContent = voice.supported ? T('envWeb') : T('envFallback');
+      env.classList.toggle('is-fallback', !voice.supported);
+    }
+    if ($('vbExLabel')) $('vbExLabel').textContent = T('examplesLabel');
+    if ($('vbHdTitle')) $('vbHdTitle').textContent = T('barAria');
+    if ($('vbClose')) $('vbClose').textContent = '✕ ' + T('close');
+    if (fab) {
+      fab.setAttribute('aria-label', T('fabLabel'));
+      if ($('vbFabTxt')) $('vbFabTxt').textContent = T('fabLabel');
+    }
+    renderChips();
+    if (modalEl && !modalEl.hidden) fillModal();
+  }
+
+  function fillModal() {
+    if (!modalEl) return;
+    $('vbModalT').textContent = T('confirmTitle');
+    $('vbModalB').textContent = (state.modal && state.modal.body) ? state.modal.body : T('confirmBody');
+    $('vbYes').textContent = T('confirmYes');
+    $('vbNo').textContent = T('confirmNo');
+    if ($('vbModalH')) $('vbModalH').textContent = T('confirmHint');
+  }
+
+  /* ---------- 음성 인식 ---------- */
+  function updateMic() {
+    var mic = $('btnMic');
+    if (!mic) return;
+    mic.classList.toggle('listening', !!state.listening);
+    mic.setAttribute('aria-pressed', state.listening ? 'true' : 'false');
+    mic.setAttribute('aria-label', state.listening ? T('micStop') : T('micAria'));
+    if (fab) {
+      fab.classList.toggle('listening', !!state.listening);
+      fab.setAttribute('aria-pressed', state.listening ? 'true' : 'false');
+    }
+  }
+  function openHelp() {
+    var h = $('voiceHelp');
+    if (h) h.hidden = false;
+  }
+  function openPanel() {
+    if (MODE !== 'fab') return;
+    state.open = true;
+    wrap.hidden = false;
+    if (fab) fab.setAttribute('aria-expanded', 'true');
+    syncText();
+    try { $('cmdIn').focus(); } catch (e) {}
+  }
+  function closePanel() {
+    if (MODE !== 'fab') return;
+    state.open = false;
+    wrap.hidden = true;
+    if (fab) fab.setAttribute('aria-expanded', 'false');
+    stopVoice();
+  }
+  function stopVoice() {
+    state.listening = false;
+    if (voice.rec) {
+      try { voice.rec.onend = null; voice.rec.onerror = null; voice.rec.onresult = null; voice.rec.stop(); } catch (e) {}
+      voice.rec = null;
+    }
+    updateMic();
+  }
+  function startVoice() {
+    var Ctor = voice.SR;
+    if (!voice.supported || !Ctor) return false;
+    if (state.listening) stopVoice();
+    try {
+      var rec = new Ctor();
+      rec.lang = BCP[state.lang] || 'ko-KR';
+      rec.interimResults = false;
+      rec.maxAlternatives = 3;
+      rec.continuous = false;
+      rec.onresult = function (ev) {
+        var t = '';
+        try { t = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || ''; } catch (e) {}
+        stopVoice();
+        if (t) runVoiceCommand(t, true);
+      };
+      rec.onerror = function (ev) {
+        var code = ev && ev.error;
+        stopVoice();
+        if (code === 'aborted') return;
+        if (code === 'not-allowed' || code === 'service-not-allowed') toast(T('micNotAllowed'));
+        else if (code === 'no-speech') toast(T('micNoSpeech'));
+        else toast(T('micFailed'));
+        openHelp();
+        try { $('cmdIn').focus(); } catch (e) {}
+      };
+      rec.onend = function () { if (state.listening) stopVoice(); };
+      voice.rec = rec;
+      state.listening = true;
+      updateMic();
+      rec.start();
+      return true;
+    } catch (e) {
+      stopVoice();
+      toast(T('micFailed'));
+      openHelp();
+      try { $('cmdIn').focus(); } catch (e2) {}
+      return false;
+    }
+  }
+  function onMic() {
+    openHelp();
+    if (!voice.supported) {
+      toast(T('fallbackToast'));
+      try { $('cmdIn').focus(); } catch (e) {}
+      return;
+    }
+    if (state.listening) stopVoice(); else startVoice();
+  }
+
+  /* ---------- 확인 모달 ---------- */
+  function askConfirm(act, body, kind) {
+    state.modal = { act: act, body: body || '', kind: kind || 'reset' };
+    fillModal();
+    modalEl.hidden = false;
+    try { $('vbNo').focus(); } catch (e) {}
+  }
+  function confirmYes() {
+    if (!state.modal) { modalEl.hidden = true; return; }
+    var m = state.modal;
+    state.modal = null;
+    modalEl.hidden = true;
+    if (MODE === 'fab' && state.open) { clearTimeout(autoCloseT); autoCloseT = setTimeout(function () { if (!state.modal) closePanel(); }, 700); }
+    try { if (typeof m.act === 'function') m.act(); } catch (e) {}
+  }
+  function confirmNo() {
+    state.modal = null;
+    modalEl.hidden = true;
+    if (MODE === 'fab' && state.open) { clearTimeout(autoCloseT); autoCloseT = setTimeout(function () { if (!state.modal) closePanel(); }, 500); }
+  }
+  function parseYesNo(text) {
+    var c = compact(text);
+    if (!c) return '';
+    var i;
+    for (i = 0; i < W_NO.length; i++) {
+      var nw = compact(W_NO[i]);
+      if (c === nw) return 'no';
+    }
+    for (i = 0; i < W_YES.length; i++) {
+      var yw = compact(W_YES[i]);
+      if (c === yw) return 'yes';
+    }
+    var nHit = matchAny(c, W_NO), yHit = matchAny(c, W_YES);
+    if (nHit && !yHit) return 'no';
+    if (yHit && !nHit) return 'yes';
+    if (nHit && yHit) return c.length <= 4 ? '' : (c.indexOf(compact(nHit)) < c.indexOf(compact(yHit)) ? 'no' : 'yes');
+    return '';
+  }
+
+  /* ---------- 초기화·복사·설정·실행 ---------- */
+  function clearKeys(pred) {
+    try {
+      var ks = [];
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && pred(k)) ks.push(k); }
+      for (var j = 0; j < ks.length; j++) localStorage.removeItem(ks[j]);
+    } catch (e) {}
+  }
+  function reloadSoon(msg) {
+    try { if (msg) toast(msg); } catch (e) {}
+    setTimeout(function () { try { W.location.reload(); } catch (e2) {} }, 250);
+  }
+  function runSteps(steps, fnAfter) {
+    var i = 0;
+    function next() {
+      if (i >= steps.length) { if (fnAfter) fnAfter(); return; }
+      var sel = steps[i++];
+      var el = null;
+      try { el = D.querySelector(sel); } catch (e) { el = null; }
+      if (el) { try { el.click(); } catch (e2) {} }
+      setTimeout(next, 110);
+    }
+    next();
+  }
+  function askReset(text) {
+    var c = compact(text);
+    var isRec = !!matchAny(c, W_RECORDS);
+    var recDef = isRec && A.records ? A.records : null;
+    var def = recDef || A.reset || null;
+    var label = isRec ? (A.recordsLabel || T('recordsCleared')) : null;
+    askConfirm(function () {
+      if (recDef && recDef.custom && SPECIALS[recDef.custom]) { SPECIALS[recDef.custom](); return; }
+      if (def && def.custom && SPECIALS[def.custom]) { SPECIALS[def.custom](); return; }
+      if (def && def.steps) { runSteps(def.steps, function () { toast(T('resetDone')); }); return; }
+      if (def && def.prefix) {
+        var pre = def.prefix;
+        clearKeys(function (k) { return k.indexOf(pre) === 0 && k.indexOf('.pu.') < 0; });
+        reloadSoon(T('resetDone'));
+        return;
+      }
+      /* 기본값: 앱 로컬 저장소 전체(화면 설정·동의 제외) 삭제 후 새로고침 */
+      clearKeys(function (k) { return !/\.pu\.|pu\.v\d|consent/.test(k); });
+      reloadSoon(T('resetDone'));
+    }, isRec ? null : null, isRec ? 'records' : 'reset');
+  }
+  function copyTextCb(text, cb) {
+    if (W.PU && typeof W.PU.copy === 'function') {
+      try { W.PU.copy(text, function (ok) { if (cb) cb(!!ok); }); return; } catch (e) {}
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { if (cb) cb(true); }, function () { fallbackCopy(text, cb); });
+        return;
+      }
+    } catch (e2) {}
+    fallbackCopy(text, cb);
+  }
+  function fallbackCopy(text, cb) {
+    var ok = false;
+    try {
+      var ta = D.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      D.body.appendChild(ta); ta.select();
+      ok = D.execCommand('copy');
+      D.body.removeChild(ta);
+    } catch (e) {}
+    if (cb) cb(ok);
+  }
+  function getSummaryText() {
+    var sels = A.summary || [];
+    for (var i = 0; i < sels.length; i++) {
+      var arr = qAll(sels[i]);
+      for (var j = 0; j < arr.length; j++) {
+        if (!isVis(arr[j])) continue;
+        var t = String(arr[j].innerText || arr[j].textContent || '').replace(/\n{2,}/g, '\n').trim();
+        if (t.length > 8) return t.slice(0, 1200);
+      }
+    }
+    return '';
+  }
+  function doCopy(raw) {
+    var sels = A.copy || [];
+    for (var i = 0; i < sels.length; i++) {
+      var arr = qAll(sels[i]);
+      for (var j = 0; j < arr.length; j++) {
+        if (isVis(arr[j]) && !arr[j].disabled) { click(arr[j]); toast(T('copied')); return true; }
+      }
+    }
+    if (A.copyFn && SPECIALS[A.copyFn] && SPECIALS[A.copyFn](raw)) return true;
+    /* 화면에 보이는 "복사" 버튼 찾기 */
+    var cands = collectClickables();
+    for (var k = 0; k < cands.length; k++) {
+      var lab = compact(txt(cands[k]));
+      if (lab && (lab.indexOf('복사') >= 0 || lab.indexOf('copy') >= 0 || lab.indexOf('コピー') >= 0 || lab.indexOf('复制') >= 0 || lab.indexOf('複製') >= 0)) {
+        click(cands[k]); toast(T('copied')); return true;
+      }
+    }
+    var st = getSummaryText();
+    if (st) { copyTextCb(st, function () {}); toast(T('copied')); return true; }
+    toast(T('copyNo'));
+    return false;
+  }
+  function openSettings() {
+    try { if (W.PU && typeof W.PU.open === 'function') { W.PU.open(); toast(T('settingsOpened')); return true; } } catch (e) {}
+    var sels = (A.settingsSel || []).concat(['#puOpen', '#puBar .pu-main', '#btnSettingsHome', '#btnSettingsGame']);
+    for (var i = 0; i < sels.length; i++) {
+      var el = qVis(sels[i]);
+      if (el) { click(el); toast(T('settingsOpened')); return true; }
+    }
+    var el2 = qAll('[data-action="settings"]').filter(isVis)[0];
+    if (el2) { click(el2); toast(T('settingsOpened')); return true; }
+    return false;
+  }
+  function doPrimary() {
+    var sels = (A.primary || []);
+    if (!sels.length) return false;
+    for (var i = 0; i < sels.length; i++) {
+      var arr = qAll(sels[i]);
+      for (var j = 0; j < arr.length; j++) {
+        var el = arr[j];
+        if (isVis(el) && !el.disabled && el.getAttribute('aria-disabled') !== 'true') {
+          click(el); toast(T('runDone')); return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /* ---------- 항목 클릭(라벨 매칭) ---------- */
+  var CAND_SEL = 'button, [role="button"], [role="tab"], summary, [data-act], [data-act2], [data-tab], [data-game], [data-cat], [data-sid], [data-cc], [data-opt], [data-preset], [data-sample], [data-quick], [data-try], [data-dir], [data-mode], [data-d], [data-m], [data-v], [data-id]';
+  function collectClickables() {
+    var out = [], seen = [];
+    var arr = qAll(CAND_SEL);
+    var links = qAll('a[href]');
+    for (var l = 0; l < links.length; l++) {
+      var a = links[l];
+      var href = a.getAttribute('href') || '';
+      if (/^(https?:)?\/\//i.test(href) && href.indexOf(location.host) < 0) continue;
+      arr.push(a);
+    }
+    for (var i = 0; i < arr.length; i++) {
+      var el = arr[i];
+      if (el === D.body || el === D.documentElement) continue;
+      var tg = (el.tagName || '').toUpperCase();
+      if (tg === 'HTML' || tg === 'BODY' || tg === 'MAIN' || tg === 'SECTION') continue;
+      if (!isVis(el)) continue;
+      if (el.disabled) continue;
+      if (el.getAttribute('aria-disabled') === 'true') continue;
+      try {
+        if (el.closest('#voiceWrap, #voiceFab, #vbModal, #puWrap, #puConsent, #puTerms, #puBar')) continue;
+      } catch (e) {}
+      /* 내부 자식이 같은 목록에 있으면 대표만 */
+      var dup = false;
+      for (var s = 0; s < seen.length; s++) {
+        if (seen[s] === el) { dup = true; break; }
+        if (seen[s].contains && seen[s].contains(el)) { dup = true; break; }
+      }
+      if (dup) continue;
+      var lblFull = compact(txt(el));
+      if (lblFull.length > 160) continue;
+      var len = lblFull.length;
+      if (len === 0) {
+        var al = compact(el.getAttribute('aria-label') || el.getAttribute('title') || '');
+        if (!al) continue;
+      }
+      seen.push(el); out.push(el);
+    }
+    return out;
+  }
+  function scoreLabel(label, q) {
+    if (!label || !q) return 0;
+    if (label === q) return 100;
+    if (label.indexOf(q) === 0) return 88 - Math.min(22, label.length - q.length);
+    if (label.indexOf(q) >= 0) return 68 - Math.min(22, label.length - q.length);
+    var toks = q.split(' ').filter(Boolean);
+    if (toks.length > 1) {
+      var all = true;
+      for (var i = 0; i < toks.length; i++) if (label.indexOf(toks[i]) < 0) { all = false; break; }
+      if (all) return 56;
+    }
+    if (q.length >= 3 && label.length >= 2 && q.indexOf(label) >= 0) return 46;
+    return 0;
+  }
+  function cleanQuery(raw) {
+    var s = norm(raw);
+    s = s.replace(/^(?:좀|그|저|내|제발|please|pls|can you|could you)\s+/, '');
+    var verbs = /(?:보여\s*줘|보여\s*주세요|열어\s*줘|열어\s*주세요|해\s*줘|해\s*주세요|해줘|해|줘|주세요|누르기|눌러|열기|보기|가기|보여|열어|선택하기|선택|골라|고르기|탭으로|탭|화면으로|화면|으로|로|를|을|이|가|은|는|의|please|now|for me|tab|screen|button|menu|へ|に|を|の|は|が|打开|切换|选择|点击|一下|吧|请|開く|開いて|押して|表示|移動|切替|切り替え)\s*$/;
+    for (var i = 0; i < 5; i++) { var n = s.replace(verbs, '').trim(); if (n === s) break; s = n; }
+    s = s.replace(/^(?:open|show|go to|goto|switch to|switch|select|choose|click|press|tap|run|do)\s+/, '');
+    return s.trim();
+  }
+  function scoreLabelTokens(label, cleaned) {
+    /* 띄어쓰기 토큰 매칭: "직장인 묶음" ↔ "직장인·자취생 묶음" 처럼 사이에 말이 끼어도 찾는다 */
+    var toks = norm(cleaned).split(' ').filter(function (t) { return t.length >= 2; });
+    if (toks.length < 2) return 0;
+    for (var i = 0; i < toks.length; i++) {
+      if (label.indexOf(compact(toks[i])) < 0) return 0;
+    }
+    return 56;
+  }
+  function clickByText(raw) {
+    var cleaned = cleanQuery(raw);
+    var q = compact(cleaned);
+    if (!q) return null;
+    var cands = collectClickables();
+    var best = null, bs = 0, bl = '';
+    for (var i = 0; i < cands.length; i++) {
+      var el = cands[i];
+      var labels = [compact(txt(el)), compact(el.getAttribute('aria-label') || ''), compact(el.getAttribute('title') || '')];
+      for (var k = 0; k < labels.length; k++) {
+        var c = labels[k];
+        if (!c || c.length > 400) continue;
+        var sc = scoreLabel(c, q);
+        if (!sc) sc = scoreLabelTokens(c, cleaned);
+        if (sc > bs) { bs = sc; best = el; bl = labels[k]; }
+      }
+    }
+    if (best && bs >= 46) {
+      click(best);
+      var lbl = txt(best) || best.getAttribute('aria-label') || best.getAttribute('title') || '';
+      return { el: best, label: lbl.slice(0, 30) };
+    }
+    return null;
+  }
+  function matchSyn(c) {
+    var syn = A.syn || [];
+    for (var i = 0; i < syn.length; i++) {
+      var ws = syn[i].w || [];
+      for (var j = 0; j < ws.length; j++) {
+        var w = compact(ws[j]);
+        if (w && c.indexOf(w) >= 0) return syn[i];
+      }
+    }
+    return null;
+  }
+
+  /* ---------- 검색어 추출 ---------- */
+  function extractSearch(raw) {
+    var t = String(raw == null ? '' : raw).trim();
+    var pats = [
+      /^(?:검색|찾아줘|찾아|찾기|검색해줘|검색해)\s*[:：]?\s*(.+)$/i,
+      /^(.+?)\s*(?:검색해줘|검색해|검색|찾아줘|찾아|찾기)$/i,
+      /^(?:search|find|look up|lookup)\s+(?:for\s+)?(.+)$/i,
+      /^(.+?)\s+(?:search|find)$/i,
+      /^(?:検索|さがして|探して)\s*[:：]?\s*(.+)$/,
+      /^(.+?)\s*(?:を検索|検索|探して)$/,
+      /^(?:搜索|查找|找)\s*[:：]?\s*(.+)$/,
+      /^(.+?)\s*(?:搜索|查找)$/
+    ];
+    for (var i = 0; i < pats.length; i++) {
+      var m = pats[i].exec(t);
+      if (m && m[1] && m[1].trim()) return m[1].trim().replace(/^[\'\"“”‘’「」]+|[\'\"“”‘’「」]+$/g, '').trim();
+    }
+    return '';
+  }
+  function doSearch(q) {
+    if (!A.search) return false;
+    var inp = D.querySelector(A.search.input);
+    if (!inp) return false;
+    try { inp.focus(); } catch (e) {}
+    setNativeValue(inp, q);
+    try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e2) {}
+    try { inp.dispatchEvent(new Event('change', { bubbles: true })); } catch (e3) {}
+    if (A.search.btn) { var b = D.querySelector(A.search.btn); if (b) click(b); }
+    toast(T('searching', { q: q }));
+    return true;
+  }
+
+  /* ---------- 금액 입력(숫자 필드) ---------- */
+  function parseMoney(text) {
+    var s = norm(text).replace(/,/g, '');
+    var m = /(\d+(?:\.\d+)?)\s*억/.exec(s);
+    var w = /(\d+(?:\.\d+)?)\s*만/.exec(s);
+    if (m) {
+      var v = Math.round(parseFloat(m[1]) * 100000000);
+      if (w) v += Math.round(parseFloat(w[1]) * 10000);
+      return v;
+    }
+    if (w) return Math.round(parseFloat(w[1]) * 10000);
+    m = /(\d+(?:\.\d+)?)\s*(?:million|m\b)/.exec(s);
+    if (m) return Math.round(parseFloat(m[1]) * 1000000);
+    m = /(\d+(?:\.\d+)?)\s*(?:k\b|천)/.exec(s);
+    if (m) return Math.round(parseFloat(m[1]) * 1000);
+    m = /(\d+(?:\.\d+)?)\s*十/.exec(s);
+    if (m) return Math.round(parseFloat(m[1]) * 10);
+    m = /(\d+(?:\.\d+)?)\s*(万|萬)/.exec(s);
+    if (m) return Math.round(parseFloat(m[1]) * 10000);
+    m = /(\d+(?:\.\d+)?)/.exec(s);
+    if (m) return Math.round(parseFloat(m[1]));
+    return null;
+  }
+  function tryFields(text) {
+    var fields = A.fields || [];
+    if (!fields.length) return false;
+    var s = norm(text);
+    for (var i = 0; i < fields.length; i++) {
+      var f = fields[i], hit = false;
+      for (var j = 0; j < f.w.length; j++) { if (s.indexOf(norm(f.w[j])) >= 0) { hit = true; break; } }
+      if (!hit) continue;
+      var val = parseMoney(s);
+      if (val == null) return false;
+      var el = D.querySelector(f.sel);
+      if (!el) return false;
+      setNativeValue(el, String(val));
+      try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+      try { el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e2) {}
+      toast(T('runDone'));
+      return true;
+    }
+    return false;
+  }
+
+  /* ---------- 좌표 파서 (4개국어) ---------- */
+  function parseCoords(raw) {
+    var s = norm(raw);
+    var out = [];
+    var pass = /패스|pass|停一手|パス|跳过|pass\b/.test(s);
+    var center = /천원|天元|tengen|中心/.test(s);
+    var m;
+    /* 1) 한국어: 3열 4행 / 3번째 열 4번째 행 */
+    var reKr = /(\d{1,2})\s*(?:번째\s*)?열\s*(?:의\s*)?(\d{1,2})\s*(?:번째\s*)?행/g;
+    while ((m = reKr.exec(s))) out.push({ kind: 'cr', col: parseInt(m[1], 10), row: parseInt(m[2], 10) });
+    /* 2) CJK: 3列4行 / 第3列 第4行 */
+    if (!out.length) {
+      var reCjk = /第?\s*(\d{1,2})\s*列\s*第?\s*(\d{1,2})\s*行/g;
+      while ((m = reCjk.exec(s))) out.push({ kind: 'cr', col: parseInt(m[1], 10), row: parseInt(m[2], 10) });
+    }
+    /* 3) 영어: column 3 row 4 / col c rank 4 / row 4 column 3 */
+    if (!out.length) {
+      m = /(?:column|col\.?|file)\s*([a-z]|\d{1,2})\s*(?:,|\s)?\s*(?:row|rank)\s*([a-z]|\d{1,2})/.exec(s);
+      if (!m) m = /(?:row|rank)\s*([a-z]|\d{1,2})\s*(?:,|\s)?\s*(?:column|col\.?|file)\s*([a-z]|\d{1,2})/.exec(s);
+      if (m) {
+        var a1 = m[1], b1 = m[2];
+        if (/^[a-z]$/.test(a1)) { /* file letter first */ out.push({ kind: 'sq', file: a1, rank: parseInt(b1, 10) }); }
+        else if (/^[a-z]$/.test(b1)) { out.push({ kind: 'sq', file: b1, rank: parseInt(a1, 10) }); }
+        else out.push({ kind: 'cr', col: parseInt(a1, 10), row: parseInt(b1, 10) });
+      }
+    }
+    /* 4) 숫자 쌍: 3,4 / 3-4 */
+    if (!out.length && !center) {
+      var rePair = /^[^\d]*(\d{1,2})\s*[,/:;\-]\s*(\d{1,2})[^\d]*$/;
+      m = rePair.exec(s);
+      if (m) out.push({ kind: 'cr', col: parseInt(m[1], 10), row: parseInt(m[2], 10) });
+    }
+    /* 5) 좌표 토큰: e4, h8, c3 */
+    if (!out.length) {
+      var reTok = /(?:^|[^a-z0-9])([a-t])\s?([1-9]|1[0-9])(?![a-z0-9])/g;
+      while ((m = reTok.exec(s))) out.push({ kind: 'sq', file: m[1], rank: parseInt(m[2], 10) });
+      /* "e 4" 처럼 한 글자만 잡힌 경우 등 보정은 위 정규식으로 충분 */
+    }
+    return { points: out, pass: pass, center: center };
+  }
+  var COL_SKIP_I = 'abcdefghjklmnopqrst'; /* I 건너뜀 (바둑·오목 표기) */
+  function letterIdx(letter, skipI) {
+    var l = String(letter || '').toLowerCase();
+    if (skipI) return COL_SKIP_I.indexOf(l);
+    return 'abcdefghijklmnopqrst'.indexOf(l);
+  }
+
+  /* ================= 앱별 특수 명령 ================= */
+  var SPECIALS = {};
+
+  /* --- 공통: 요약 복사 (일부 앱: lease) --- */
+  SPECIALS.lease = function () {
+    var parts = [];
+    var hero = qVis('#heroCard'); if (hero) parts.push(String(hero.innerText || hero.textContent || '').replace(/\s+/g, ' ').trim());
+    var extra = qVis('.card.hero') || qVis('#statRate');
+    if (extra && parts[0].indexOf(String(extra.textContent || '').slice(0, 12)) < 0) parts.push(String(extra.innerText || extra.textContent || '').replace(/\s+/g, ' ').trim());
+    var t = parts.join(' · ').trim();
+    if (!t) return false;
+    copyTextCb(t, function () {});
+    toast(T('copied'));
+    return true;
+  };
+
+  /* --- 보드게임 (board-games 공개 웹 · 미니앱) --- */
+  function bgScreen() {
+    var r = $('screenReplay'), g = $('screenGame');
+    if (r && !r.classList.contains('hidden')) return 'replay';
+    if (g && !g.classList.contains('hidden')) return 'game';
+    return 'home';
+  }
+  function stopReplayAuto() {
+    if (state.replayTimer) { clearInterval(state.replayTimer); state.replayTimer = null; return true; }
+    return false;
+  }
+  SPECIALS['board-games'] = function (raw, s, c) {
+    var BG = W.__BG;
+    if (!BG || !BG.S) return false;
+    var S = BG.S;
+    var scr = bgScreen();
+    var m, i;
+
+    /* 1) 게임 전환 */
+    var gameWords = {
+      omok: ['오목', 'omok', 'gomoku', '五目', '五子棋'],
+      chess: ['체스', 'chess', 'チェス', '国际象棋'],
+      janggi: ['장기', 'janggi', '将棋', 'チャンギ', '象棋'],
+      go: ['바둑', 'baduk', '囲碁', '围棋'],
+      tetris: ['0블록', '테트리스', 'tetris', '方块', 'ブロック']
+    };
+    var gk = '';
+    for (var key in gameWords) {
+      if (!Object.prototype.hasOwnProperty.call(gameWords, key)) continue;
+      for (i = 0; i < gameWords[key].length; i++) {
+        var w = compact(gameWords[key][i]);
+        if (!w) continue;
+        if (c === w || (w.length >= 2 && c.indexOf(w) >= 0)) { gk = key; break; }
+      }
+      if (gk) break;
+    }
+    if (gk && (c === compact(gk) || /게임|전환|시작|플레이|go|play|switch|start|ゲーム|切换|开始/.test(c) || c.length <= compact(gk).length + 6)) {
+      stopReplayAuto();
+      var nameMap = { omok: '오목', chess: '체스', janggi: '장기', go: '바둑', tetris: '0블록' };
+      if (S.game === gk && scr === 'game') { BG.startGame(gk); toast(T('gameChanged', { name: nameMap[gk] })); return true; }
+      if (scr !== 'home') { try { BG.goHome(); } catch (e) {} }
+      try { BG.startGame(gk); toast(T('gameChanged', { name: nameMap[gk] })); } catch (e2) { toast(T('nothing')); }
+      return true;
+    }
+
+    /* 2) 공통: 홈 */
+    if (c === '홈' || c === '홈으로' || c === '나가기' || c === 'home' || c === 'gohome' || c === 'ホーム' || c === '主页' || c === '首页' || c === 'ホームに戻る' || c === '回到首页') {
+      if (scr === 'replay') { try { BG.closeReplay(); } catch (e) {} toast(T('home')); return true; }
+      if (scr === 'game') { stopReplayAuto(); try { BG.goHome(); } catch (e2) {} toast(T('home')); return true; }
+      toast(T('home')); return true;
+    }
+    /* 3) 기권 */
+    if (/기권|포기|항복|resign|投了|认输|降参/.test(c)) {
+      if (scr !== 'game' || !S.st) { toast(T('nothing')); return true; }
+      try { BG.resign(); toast(T('runDone')); } catch (e) {}
+      return true;
+    }
+    /* 4) 규칙 */
+    if (/규칙|룰|도감|rules|ルール|规则/.test(c) && c.indexOf('10초') < 0) {
+      if (scr === 'game') { try { BG.openRules(); toast(T('opened')); } catch (e) {} return true; }
+      var rb = qVis('#btnRules10') || qVis('#btnRules') || qVis('#btnLearn');
+      if (rb) { click(rb); toast(T('opened')); return true; }
+      toast(T('nothing')); return true;
+    }
+    if (/10초|왕초보|룰요약|rules10/.test(c)) { if (clickSel('#btnRules10')) { toast(T('opened')); return true; } }
+    /* 5) 기록/지난 기보 */
+    if (/지난기보|기보|기록|archive|history|記録|记录/.test(c) && !matchAny(c, W_RECORDS)) {
+      if (scr === 'home') { try { BG.openArchive(); toast(T('opened')); } catch (e) {} return true; }
+      if (scr === 'replay') { try { BG.openArchive(); toast(T('opened')); } catch (e2) {} return true; }
+      toast(T('nothing')); return true;
+    }
+    /* 6) 랭킹·온라인·학습·퍼즐·화면편집 */
+    if (/랭킹|ranking|ランキング|排行榜/.test(c)) { if (clickSel('#btnRank')) { toast(T('opened')); return true; } toast(T('nothing')); return true; }
+    if (/온라인|online|オンライン|在线/.test(c)) { if (clickSel('#btnOnline')) { toast(T('opened')); return true; } toast(T('nothing')); return true; }
+    if (/학습|관전|learn|学習|学习/.test(c) && c.length <= 10) { if (clickSel('#btnLearn')) { toast(T('opened')); return true; } toast(T('nothing')); return true; }
+    if (/퍼즐|puzzle|パズル|残局/.test(c)) { if (clickSel('.daily-row') || clickSel('#todayOne')) { toast(T('opened')); return true; } toast(T('nothing')); return true; }
+    if (/화면편집|즐겨찾기편집/.test(c)) { if (clickSel('#btnFavEdit')) { toast(T('opened')); return true; } toast(T('nothing')); return true; }
+
+    /* 복기 화면 전용: 이전 수·다음 수·자동 재생·북마크 */
+    if (scr === 'replay') {
+      if (/이전수|이전|뒤로|previous|prev|back|前の手|上一手|上一步/.test(c)) { clickSel('#btnReplayPrev'); return true; }
+      if (/다음수|다음|next|次の手|下一手|下一步/.test(c)) { clickSel('#btnReplayNext'); return true; }
+      if (/자동재생|재생|반복재생|autoplay|autoreplay|再生|自动播放/.test(c)) {
+        if (stopReplayAuto()) { toast(T('autoReplayOff')); return true; }
+        var RV = BG.RV;
+        if (!RV || !RV.states || RV.states.length < 2) { toast(T('nothing')); return true; }
+        toast(T('autoReplayOn'));
+        state.replayTimer = setInterval(function () {
+          try {
+            if (!RV || RV.idx >= RV.states.length - 1) { stopReplayAuto(); return; }
+            BG.replayGo(1);
+          } catch (e) { stopReplayAuto(); }
+        }, 750);
+        return true;
+      }
+      if (/멈춰|정지|꺼|stop|pause|停止|停/.test(c) && stopReplayAuto()) { toast(T('autoReplayOff')); return true; }
+      if (/북마크|bookmark|ブックマーク|书签/.test(c)) { clickSel('#btnReplayMark'); return true; }
+      if (/처음|첫수|시작|start|first|最初|第一/.test(c)) { try { BG.setReplayIndex(0); } catch (e3) {} return true; }
+      if (/끝|마지막|end|last|最後|末尾|最后/.test(c)) { try { BG.setReplayIndex(9999); } catch (e4) {} return true; }
+      if (/복기분석|복기|분석|review|分析|検討/.test(c)) { clickSel('#btnReplayReview'); toast(T('opened')); return true; }
+    }
+
+    /* 게임 화면: 무르기·힌트·복기·새 판·자동대국 */
+    if (scr === 'game' && S.st) {
+      if (/무르기|되돌리기|undo|待った|悔棋/.test(c)) { try { BG.undo(); toast(T('runDone')); } catch (e) {} return true; }
+      if (/힌트|hint|ヒント|提示/.test(c)) {
+        if (S.game === 'tetris') { toast(T('nothing')); return true; }
+        var want = null;
+        if (/켜|on|オン|打开|开启/.test(c)) want = true;
+        if (/꺼|끄|off|オフ|关闭|关掉/.test(c)) want = false;
+        var cur = !!(BG.PREF && BG.PREF.hint);
+        if (want === null || want !== cur) { try { BG.toggleHint(); } catch (e2) {} }
+        toast(T('runDone')); return true;
+      }
+      if (/복기분석|복기|리뷰|review|分析|検討/.test(c)) { if (clickSel('#btnReview')) { toast(T('opened')); return true; } try { BG.openReview(); } catch (e3) {} return true; }
+      if (/새판|새대국|새로|다시하기|다시대국|newgame|new|restart|again|新しい対局|新对局|再来一局/.test(c) && !/리플레이/.test(c)) {
+        if (S.game === 'tetris' && $('tetBtnRestart')) { click($('tetBtnRestart')); toast(T('runDone')); return true; }
+        try { BG.startGame(S.game); toast(T('runDone')); } catch (e4) {}
+        return true;
+      }
+      if (/자동대국|관전|자동으로|auto|autoPlay|auto play|自動対局|自动对局/.test(c) && c.indexOf('재생') < 0) {
+        try { if (S.auto) { BG.stopAuto(true); } else { BG.startAuto(); } toast(T('runDone')); } catch (e5) {}
+        return true;
+      }
+      var passW = /패스|pass|停一手|パス|跳过/.test(c);
+      if (S.game === 'go' && passW) { try { BG.doPass(); toast(T('moveDone')); } catch (e6) {} return true; }
+
+      /* 좌표 음성 착수 */
+      var pc = parseCoords(raw);
+      if (pc.pass || pc.center || (pc.points && pc.points.length)) {
+        if (BG.isTwoP && BG.isTwoP()) { /* 2인 대전은 턴 제한 없음 */ }
+        else if (S.st.turn !== S.cfg.userSide) { toast(T('notYourTurn')); return true; }
+        if (S.busy) { toast(T('nothing')); return true; }
+        var size = S.game === 'omok' ? (S.st.size || 15) : (S.game === 'go' ? (S.st.size || 9) : 0);
+        var pts = pc.points || [];
+        if (pc.center) pts = [{ kind: 'center' }];
+        var mv = null;
+        if (S.game === 'omok' || S.game === 'go') {
+          if (pts.length !== 1) { toast(T('needCoord')); return true; }
+          var x = -1, y = -1;
+          if (pts[0].kind === 'center') { var cx = Math.floor((size - 1) / 2); x = cx; y = cx; }
+          else if (pts[0].kind === 'cr') { x = pts[0].col - 1; y = pts[0].row - 1; }
+          else if (pts[0].kind === 'sq') { x = letterIdx(pts[0].file, true); y = pts[0].rank - 1; }
+          if (x < 0 || y < 0 || x >= size || y >= size) { toast(T('needCoord')); return true; }
+          mv = { x: x, y: y };
+        } else if (S.game === 'chess') {
+          var idxs = [];
+          for (i = 0; i < pts.length; i++) {
+            var q0 = pts[i], fi, ri;
+            if (q0.kind === 'sq') { fi = letterIdx(q0.file, false); ri = q0.rank; }
+            else if (q0.kind === 'cr') { fi = q0.col - 1; ri = q0.row; }
+            else { toast(T('needCoord')); return true; }
+            if (fi < 0 || fi > 7 || ri < 1 || ri > 8) { toast(T('needCoord')); return true; }
+            idxs.push((8 - ri) * 8 + fi); /* 체스 표기 rank 1 = 맨 아래 줄 */
+          }
+          var legal = BG.legalListOf(S.st) || [];
+          var cand = null;
+          if (idxs.length >= 2) {
+            for (i = 0; i < legal.length; i++) if (legal[i].from === idxs[0] && legal[i].to === idxs[1]) { cand = legal[i]; break; }
+          } else if (idxs.length === 1) {
+            var toList = [];
+            for (i = 0; i < legal.length; i++) if (legal[i].to === idxs[0]) toList.push(legal[i]);
+            if (toList.length) { for (i = 0; i < toList.length; i++) if (!toList[i].promo) { cand = toList[i]; break; } if (!cand) cand = toList[0]; }
+          }
+          if (!cand) { toast(T('noMove')); return true; }
+          mv = { from: cand.from, to: cand.to, promo: cand.promo || 0 };
+        } else if (S.game === 'janggi') {
+          var jidx = [];
+          for (i = 0; i < pts.length; i++) {
+            var q1 = pts[i], jf, jr;
+            if (q1.kind === 'sq') { jf = letterIdx(q1.file, false); jr = q1.rank; }
+            else if (q1.kind === 'cr') { jf = q1.col - 1; jr = q1.row; }
+            else { toast(T('needCoord')); return true; }
+            if (jf < 0 || jf > 8 || jr < 1 || jr > 10) { toast(T('needCoord')); return true; }
+            jidx.push((jr - 1) * 9 + jf);
+          }
+          var legalJ = BG.legalListOf(S.st) || [];
+          var candJ = null;
+          if (jidx.length >= 2) {
+            for (i = 0; i < legalJ.length; i++) if (legalJ[i].from === jidx[0] && legalJ[i].to === jidx[1]) { candJ = legalJ[i]; break; }
+          } else if (jidx.length === 1) {
+            for (i = 0; i < legalJ.length; i++) if (legalJ[i].to === jidx[0]) { candJ = legalJ[i]; break; }
+          }
+          if (!candJ) { toast(T('noMove')); return true; }
+          mv = { from: candJ.from, to: candJ.to };
+        } else {
+          return false; /* 0블록은 좌표 착수 없음 */
+        }
+        var logN = (S.log && S.log.length) || 0;
+        try { BG.commit(mv); } catch (e7) {}
+        var newN = (S.log && S.log.length) || 0;
+        if (newN > logN) toast(T('moveDone'));
+        return true;
+      }
+    }
+
+    /* 홈 화면: 새 게임 시작(게임 이름 없이 시작) */
+    if (scr === 'home' && /시작|start|play|スタート|开始/.test(c)) { var anyCard = qVis('.card-btn'); if (anyCard) { click(anyCard); return true; } }
+    return false;
+  };
+
+  SPECIALS.bgReset = function () {
+    clearKeys(function (k) { return k.indexOf('bg.') === 0 && k.indexOf('bg.lang') !== 0 && k.indexOf('bg.theme') !== 0 && k.indexOf('bg.ui') !== 0; });
+    reloadSoon(T('resetDone'));
+  };
+  SPECIALS.bgClearRecords = function () {
+    clearKeys(function (k) { return k === 'bg.archive' || k.indexOf('bg.rec.') === 0 || k.indexOf('bg.badge.') === 0 || k.indexOf('bg.rate') === 0; });
+    reloadSoon(T('recordsCleared'));
+  };
+
+  /* --- 창작 3종 (crownfall · stack-omok · shift-link) --- */
+  var CROWN_SLUGS = { 'crownfall': 'crownfall', 'stack-omok': 'stack-omok', 'shift-link': 'shift-link' };
+  function crownSwitch(slug) {
+    if (slug === APP) { toast(T('nothing')); return; }
+    var path = (W.location.pathname || '/').replace(/index\.html?$/i, '');
+    var base = path.replace(/(?:crownfall|stack-omok|shift-link)\/?$/, '');
+    if (!/\/$/.test(base)) base += '/';
+    try { W.location.href = base + slug + '/'; } catch (e) {}
+  }
+  function crownScreen() {
+    var home = $('scHome'), game = $('scGame');
+    if (game && !game.classList.contains('hide')) return 'game';
+    return 'home';
+  }
+  function crownGoHome() {
+    if (APP === 'stack-omok') { clickSel('#btnQuit'); setTimeout(function () { clickSel('#btnQuit'); }, 280); }
+    else { clickSel('#btnQuit'); }
+  }
+  SPECIALS['crown'] = function (raw, s, c) {
+    var scr = crownScreen();
+    /* 게임 전환 */
+    var targets = [
+      ['crownfall', ['크라운폴', 'crownfall', 'クラウンフォール', '皇冠陨落']],
+      ['stack-omok', ['스택오목', 'stackomok', 'stack omok', 'スタック五目', '堆叠五子棋']],
+      ['shift-link', ['시프트링크', 'shiftlink', 'shift link', 'シフトリンク', '移位连线']]
+    ];
+    for (var i = 0; i < targets.length; i++) {
+      var slug = targets[i][0], ws = targets[i][1];
+      for (var j = 0; j < ws.length; j++) {
+        var w = compact(ws[j]);
+        if (w && (c === w || c.indexOf(w) >= 0)) {
+          if (slug !== APP) { crownSwitch(slug); return true; }
+          /* 같은 게임 이름이면 아무 것도 안 함(새 판은 '새 판'으로) */
+          return true;
+        }
+      }
+    }
+    /* 홈 */
+    if (c === '홈' || c === '홈으로' || c === '나가기' || c === 'home' || c === 'gohome' || c === 'ホーム' || c === '主页' || c === '首页' || /홈으로|go home|back to home|ホームへ|回到首页/.test(c)) {
+      crownGoHome(); toast(T('home')); return true;
+    }
+    /* 규칙 */
+    if (/규칙|룰|rules|ルール|规则/.test(c)) {
+      var rb = qVis('#btnRules') || qVis('#btnRules2');
+      if (rb) { click(rb); toast(T('opened')); return true; }
+      toast(T('nothing')); return true;
+    }
+    /* 전적·기록 (읽기 전용 안내 + 기록 삭제는 확인 모달) */
+    if (!matchAny(c, W_RECORDS) && /전적|기록|record|战绩|戦績/.test(c)) {
+      var rw = 0, rl = 0;
+      try {
+        if (APP === 'crownfall') { rw = parseInt(localStorage.getItem('cf.w') || '0', 10) || 0; rl = parseInt(localStorage.getItem('cf.l') || '0', 10) || 0; }
+        else if (APP === 'stack-omok') { var rc = JSON.parse(localStorage.getItem('so.rec') || '{"w":0,"l":0}'); rw = rc.w || 0; rl = rc.l || 0; }
+      } catch (e) {}
+      if (rw + rl > 0) toast(T('recordInfo', { w: rw, l: rl })); else toast(T('noRecord'));
+      return true;
+    }
+    /* 홈 화면 시작 */
+    if (scr === 'home') {
+      if (/시작|start|play|スタート|开始|새판|새대국|newgame|new\b|新しい|対局|新对局|開始/.test(c)) { if (clickSel('#btnPlay')) { toast(T('runDone')); return true; } }
+      if (/무르기|되돌리기|undo|待った|悔棋|힌트|hint|ヒント|提示|열|행|列|行|column|row|[a-t]\d|밀기|shift|push|押す|推/.test(c)) { toast(T('needStart')); return true; }
+      return false;
+    }
+    /* 게임 화면 */
+    if (/기권|포기|항복|resign|投了|认输|降参/.test(c)) {
+      askConfirm(function () {
+        try {
+          if (APP === 'crownfall') { var l0 = parseInt(localStorage.getItem('cf.l') || '0', 10) || 0; localStorage.setItem('cf.l', String(l0 + 1)); }
+          else if (APP === 'stack-omok') { var rc0 = JSON.parse(localStorage.getItem('so.rec') || '{"w":0,"l":0}'); rc0.l = (rc0.l || 0) + 1; localStorage.setItem('so.rec', JSON.stringify(rc0)); }
+        } catch (e) {}
+        crownGoHome(); toast(T('resigned'));
+      }, T('resignBody'));
+      return true;
+    }
+    if (/무르기|되돌리기|undo|待った|悔棋/.test(c)) { clickSel('#btnUndo'); toast(T('runDone')); return true; }
+    if (/힌트|hint|ヒント|提示/.test(c)) {
+      var want2 = null;
+      if (/켜|on|オン|打开|开启/.test(c)) want2 = true;
+      if (/꺼|끄|off|オフ|关闭|关掉/.test(c)) want2 = false;
+      var bs = $('btnHint');
+      var isOn = bs ? (bs.getAttribute('aria-pressed') === 'true' || bs.classList.contains('on')) : false;
+      if (want2 === null || want2 !== isOn) { click(bs); }
+      toast(T('runDone')); return true;
+    }
+    if (/복기|리뷰|review|分析|検討/.test(c)) {
+      var rv = qVis('#rvOpenBtn');
+      if (rv) { click(rv); toast(T('opened')); return true; }
+      if (W.GameReview && typeof W.GameReview.open === 'function') { try { W.GameReview.open(); toast(T('opened')); return true; } catch (e) {} }
+      toast(T('nothing')); return true;
+    }
+    if (/닫기|close|閉じる|关闭/.test(c)) {
+      if ($('rvClose')) { click($('rvClose')); toast(T('closed')); return true; }
+      toast(T('nothing')); return true;
+    }
+    if (/새판|새대국|새로|다시하기|newgame|new|restart|again|新しい対局|新对局|再来一局/.test(c)) {
+      if (qVis('#btnAgain')) { click($('btnAgain')); toast(T('runDone')); return true; }
+      if (qVis('#btnPlay')) { click($('btnPlay')); toast(T('runDone')); return true; }
+      crownGoHome();
+      setTimeout(function () { if ($('btnPlay')) click($('btnPlay')); }, 520);
+      toast(T('runDone')); return true;
+    }
+    if (/회전|rotate|rotate|回転|旋转|轉動/.test(c) && APP === 'crownfall') { clickSel('#btnRot'); return true; }
+    /* shift-link: 방향 밀기 */
+    if (APP === 'shift-link') {
+      var dir = '';
+      if (/위로|위|up|上|向上|上へ/.test(c)) dir = 'u';
+      else if (/아래로|아래|down|下|向下|下へ/.test(c)) dir = 'd';
+      else if (/왼쪽|왼|left|左|向左|左へ/.test(c)) dir = 'l';
+      else if (/오른쪽|오른|right|右|向右|右へ/.test(c)) dir = 'r';
+      if (dir) {
+        var ar = D.querySelector('.arw[data-dir="' + dir + '"]');
+        if (ar) { click(ar); toast(T('runDone')); return true; }
+        toast(T('nothing')); return true;
+      }
+    }
+    /* 좌표 착수 */
+    var pc = parseCoords(raw);
+    if (pc.center || (pc.points && pc.points.length)) {
+      return crownMove(pc, raw);
+    }
+    return false;
+  };
+  function crownMove(pc, raw) {
+    var pts = pc.points || [];
+    if (pc.center) pts = [{ kind: 'center' }];
+    if (APP === 'crownfall') {
+      var CF = W.__CF;
+      if (!CF || !CF.UI || !CF.UI.game) return false;
+      var UI = CF.UI, g = UI.game;
+      if (g.winner >= 0) { toast(T('nothing')); return true; }
+      if (CF.CFG.mode === 'ai' && g.turn !== 0) { toast(T('notYourTurn')); return true; }
+      var idxs = [];
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i], x = -1, y = -1;
+        if (p.kind === 'center') { x = 3; y = 3; }
+        else if (p.kind === 'cr') { x = p.col - 1; y = p.row - 1; }
+        else if (p.kind === 'sq') { x = letterIdx(p.file, false); y = p.rank - 1; }
+        if (x < 0 || y < 0 || x > 6 || y > 6) { toast(T('needCoord')); return true; }
+        idxs.push(y * 7 + x);
+      }
+      if (!idxs.length) { toast(T('needCoord')); return true; }
+      if (idxs.length >= 2) {
+        click(UI.cells[idxs[0]]); click(UI.cells[idxs[1]]); toast(T('moveDone')); return true;
+      }
+      var t0 = idxs[0];
+      if (UI.sel.piece >= 0) { click(UI.cells[t0]); toast(T('moveDone')); return true; }
+      if (g.moved && !g.placed) {
+        var pls = [];
+        try { pls = CF.E.legalPlacements(g, g.turn) || []; } catch (e) {}
+        var cand = null;
+        for (var k = 0; k < pls.length; k++) { if (pls[k].cells && pls[k].cells.indexOf(t0) >= 0) { cand = pls[k]; break; } }
+        if (!cand) { toast(T('placed')); return true; }
+        UI.sel.tile = cand.hi; UI.sel.rot = cand.rot || 0; UI.sel.piece = -1; UI.sel.card = -1;
+        click(UI.cells[t0]);
+        toast(T('moveDone'));
+        return true;
+      }
+      if (g.occ[t0] === g.turn) {
+        click(UI.cells[t0]);
+        if (UI.sel.piece >= 0) { toast(T('selectedPiece')); return true; }
+        toast(T('noMove')); return true;
+      }
+      /* 기물 없음: 타일 배치가 먼저일 수도 있으니 시도 */
+      if (!g.placed && g.hands && g.hands[g.turn] && g.hands[g.turn].length) {
+        var pls2 = [];
+        try { pls2 = CF.E.legalPlacements(g, g.turn) || []; } catch (e2) {}
+        var cand2 = null;
+        for (var k2 = 0; k2 < pls2.length; k2++) { if (pls2[k2].cells && pls2[k2].cells.indexOf(t0) >= 0) { cand2 = pls2[k2]; break; } }
+        if (cand2 && g.moved) {
+          UI.sel.tile = cand2.hi; UI.sel.rot = cand2.rot || 0; UI.sel.piece = -1; UI.sel.card = -1;
+          click(UI.cells[t0]); toast(T('moveDone')); return true;
+        }
+      }
+      toast(T('noMove'));
+      return true;
+    }
+    if (APP === 'stack-omok') {
+      var cells = qAll('#board .cell');
+      if (!cells.length) return false;
+      var sidxs = [];
+      for (var a = 0; a < pts.length; a++) {
+        var q = pts[a], sx = -1, sy = -1;
+        if (q.kind === 'center') { sx = 4; sy = 4; }
+        else if (q.kind === 'cr') { sx = q.col - 1; sy = q.row - 1; }
+        else if (q.kind === 'sq') { sx = letterIdx(q.file, false); sy = q.rank - 1; }
+        if (sx < 0 || sy < 0 || sx > 8 || sy > 8) { toast(T('needCoord')); return true; }
+        sidxs.push(sy * 9 + sx);
+      }
+      function soCell(ix) { return D.querySelector('#board .cell[data-i="' + ix + '"]'); }
+      if (sidxs.length === 1) { var c1 = soCell(sidxs[0]); if (c1) c1.click(); toast(T('moveDone')); return true; }
+      var cA = soCell(sidxs[0]), cB = soCell(sidxs[1]);
+      if (cA) cA.click();
+      setTimeout(function () { if (cB) cB.click(); setTimeout(function () { var land = D.querySelector('#board .cell.land'); if (land) land.click(); }, 180); }, 160);
+      toast(T('moveDone'));
+      return true;
+    }
+    if (APP === 'shift-link') {
+      var slCells = qAll('.cell[data-i]');
+      if (!slCells.length) return false;
+      if (pts.length !== 1) { toast(T('needCoord')); return true; }
+      var p2 = pts[0], x2 = -1, y2 = -1;
+      if (p2.kind === 'center') { x2 = 2; y2 = 2; }
+      else if (p2.kind === 'cr') { x2 = p2.col - 1; y2 = p2.row - 1; }
+      else if (p2.kind === 'sq') { x2 = letterIdx(p2.file, false); y2 = p2.rank - 1; }
+      if (x2 < 0 || y2 < 0 || x2 > 5 || y2 > 5) { toast(T('needCoord')); return true; }
+      var cel = D.querySelector('.cell[data-i="' + (y2 * 6 + x2) + '"]');
+      if (cel) { click(cel); toast(T('moveDone')); return true; }
+      toast(T('noMove'));
+      return true;
+    }
+    return false;
+  }
+  SPECIALS.crownReset = function () {
+    var prefix = APP === 'crownfall' ? 'cf.' : (APP === 'stack-omok' ? 'so.' : 'sl.');
+    clearKeys(function (k) { return k.indexOf(prefix) === 0 && k !== prefix + 'lang' && k !== prefix + 'theme'; });
+    reloadSoon(T('resetDone'));
+  };
+  SPECIALS.crownClearRecords = function () {
+    clearKeys(function (k) { return k === 'cf.w' || k === 'cf.l' || k === 'so.rec'; });
+    reloadSoon(T('recordsCleared'));
+  };
+
+  /* --- 크라운폴 허브: 게임 선택 --- */
+  SPECIALS['crown-hub'] = function (raw, s, c) {
+    var map = {
+      crownfall: ['크라운폴', 'crownfall', 'クラウンフォール', '皇冠陨落'],
+      'stack-omok': ['스택오목', 'stackomok', 'stack omok', 'スタック五目', '堆叠五子棋'],
+      'shift-link': ['시프트링크', 'shiftlink', 'shift link', 'シフトリンク', '移位连线']
+    };
+    for (var k in map) {
+      if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
+      for (var i = 0; i < map[k].length; i++) {
+        var w = compact(map[k][i]);
+        if (w && c.indexOf(w) >= 0) {
+          var a = D.querySelector('a.card[data-g="' + k + '"]');
+          if (a) { click(a); return true; }
+        }
+      }
+    }
+    return false;
+  };
+
+  /* ---------- 명령 실행 ---------- */
+  function heard(text, fromMic) {
+    var el = $('voiceHeard');
+    if (!el) return;
+    el.hidden = false;
+    el.textContent = T(fromMic ? 'heard' : 'typed', { text: text });
+  }
+  function runTyped() {
+    var el = $('cmdIn');
+    if (!el) return;
+    var v = el.value;
+    if (!v.trim()) { openHelp(); try { el.focus(); } catch (e) {} return; }
+    el.value = '';
+    runVoiceCommand(v, false);
+  }
+  function runVoiceCommand(raw, fromMic) {
+    var text = String(raw == null ? '' : raw).trim();
+    if (!text) return;
+    keepMounted();
+    if (langOrThemeChanged()) syncText();
+    heard(text, fromMic);
+    if (MODE === 'fab' && state.open) {
+      clearTimeout(autoCloseT);
+      autoCloseT = setTimeout(function () { if (!state.modal) closePanel(); }, 650);
+    }
+
+    /* 확인 모달이 열려 있으면 "확인/취소" 음성 응답 처리 */
+    if (modalEl && !modalEl.hidden) {
+      var yn = parseYesNo(text);
+      if (yn === 'yes') { confirmYes(); return; }
+      if (yn === 'no') { confirmNo(); return; }
+      clearTimeout(autoCloseT);
+      toast(T('needYesNo'));
+      return;
+    }
+
+    var s = norm(text), c = compact(s);
+    if (!c) return;
+
+    if (matchAny(c, W_HELP)) { openHelp(); toast(T('examplesLabel')); return; }
+
+    /* 파괴적 동작: 확인 모달 */
+    if (matchAny(c, W_RESET) || matchAny(c, W_RECORDS)) { askReset(text); return; }
+
+    if (matchAny(c, W_SETTINGS)) { if (!openSettings()) toast(T('nothing')); return; }
+
+    /* 앱별 특수 명령 (게임 조작·좌표 착수·전적 등) */
+    if (A.special && SPECIALS[A.special]) {
+      try { if (SPECIALS[A.special](text, s, c)) return; } catch (e) {}
+    }
+
+    if (matchAny(c, W_COPY)) { doCopy(text); return; }
+
+    /* 검색 의도 (검색창 있는 앱) */
+    if (A.search) {
+      var sq = extractSearch(text);
+      if (sq && doSearch(sq)) return;
+    }
+
+    /* 숫자 필드 입력 */
+    if (tryFields(text)) return;
+
+    /* 실행 동사("실행", "계산", "압축하기" 등)는 주 버튼을 먼저 시도 */
+    if (matchAny(c, W_RUN) && doPrimary()) return;
+
+    /* 동의어(탭·모드 등) 우선 매칭 */
+    var sy = matchSyn(c);
+    if (sy) {
+      if (sy.sel) { var se = qVis(sy.sel) || D.querySelector(sy.sel); if (se) { click(se); toast(T('selected', { name: cleanQuery(text).slice(0, 20) || text.slice(0, 20) })); return; } }
+    }
+
+    /* 화면에 보이는 버튼·칩·탭을 라벨로 찾아 클릭 */
+    var hit = clickByText(text);
+    if (hit) { toast(T('selected', { name: hit.label.slice(0, 24) || cleanQuery(text).slice(0, 20) })); return; }
+
+    /* 검색 의도 일반 처리 (검색창이 없는 앱은 라벨 매칭 실패 시) */
+    if (!A.search) {
+      var sq2 = extractSearch(text);
+      if (sq2) { var h2 = clickByText(sq2); if (h2) { toast(T('selected', { name: h2.label.slice(0, 24) })); return; } }
+    }
+
+    /* 그래도 안 되면 */
+    clearTimeout(autoCloseT);
+    toast(T('unknown', { text: text }));
+  }
+
+  /* ---------- 초기화 ---------- */
+  function init() {
+    if (W.__VOICE_BOOTED) return;
+    W.__VOICE_BOOTED = 1;
+    MODE = (CFG.mode || A.mode || 'inline') === 'fab' ? 'fab' : 'inline';
+    buildUI();
+  }
+  var MODE = 'inline';
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init);
+  else init();
+  /* 모듈이 뒤늦게 불려도 동작하도록 */
+  if (!W.__VOICE_BOOTED) setTimeout(function () { try { init(); } catch (e) {} }, 50);
+})();
+
+</script>
+<!--VOICE-END-->
 </body>
 </html>
