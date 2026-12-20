@@ -20,8 +20,7 @@
     if (l.indexOf('en') === 0) return 'en';
     return 'ko';
   }
-  var L = pick();
-  function S(k, lang) { var l = lang || L; return (STR[l] && STR[l][k]) || STR.ko[k]; }
+  function S(k, lang) { var l = lang || pick(); return (STR[l] && STR[l][k]) || STR.ko[k]; }
   function safe(f) { try { f(); } catch (e) {} }
 
   safe(function () {
